@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Care Multispeciality Hospital | Ghatkopar West, Mumbai</title>
+<link rel="icon" type="image/png" href="img/logo.png">
+<meta name="description" content="Care Multispeciality Hospital, Ghatkopar West, Mumbai. 17 specialities, 27 consultants, open 24 hours. Call 80979 96418 to book an appointment.">
+<script>
+  (function () {
+    var saved = localStorage.getItem("care-theme");
+    var theme = saved || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#12324a; --navy-2:#0a2132; --panel-grad:linear-gradient(135deg,#0d2a40 0%,#113c56 58%,#0e5a5f 135%);
+    --teal:#0f7f76; --teal-2:#0b655e; --btn:#0f7f76; --btn-2:#0b655e; --mint:#e7f4f2;
+    --ink:#1b2a35; --muted:#5d6e7a; --line:#e0e7ec; --bg:#f5f8fa; --white:#fff; --warm:#d6a33d;
+    --surface:#fff; --surface-soft:#f7f9fa; --input:#fff;
+    --shadow-sm:0 1px 2px rgba(16,40,61,.06),0 2px 6px rgba(16,40,61,.04);
+    --shadow-md:0 14px 34px -14px rgba(16,40,61,.22);
+    --radius:16px;
+    color-scheme:light;
+  }
+  html[data-theme="dark"]{
+    --navy:#e6f0f5; --navy-2:#06141c; --panel-grad:linear-gradient(135deg,#0a1b25 0%,#0e2a38 58%,#0d3a3e 135%);
+    --teal:#5fc4b8; --teal-2:#8ad6cc; --btn:#12857b; --btn-2:#0f6f67; --mint:#14343a;
+    --ink:#d9e6ec; --muted:#9fb2bd; --line:#223945; --bg:#0c1920; --white:#0f212b; --warm:#dfb45e;
+    --surface:#10232d; --surface-soft:#152934; --input:#0c1920;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.35);
+    --shadow-md:0 14px 34px -14px rgba(0,0,0,.7);
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:84px}
+  body{margin:0;font-family:"Inter","Segoe UI",Roboto,"Noto Sans Devanagari",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  a{color:inherit}
+  img{max-width:100%}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+
+  /* top bar */
+  .top{background:var(--navy-2);color:#c5d8e2;font-size:13.5px}
+  .top .wrap{display:flex;gap:10px 18px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding-top:7px;padding-bottom:7px}
+  .top b{color:#fff;font-weight:600}
+
+  /* header */
+  body>header{background:color-mix(in srgb,var(--white) 92%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  body>header .wrap{max-width:1296px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:12px;padding-bottom:12px}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;flex:0 1 auto;min-width:0}
+  .logo{flex:none;border-radius:8px;background:#fff;box-shadow:var(--shadow-sm)}
+  .brand strong{display:block;font-size:15.5px;font-weight:800;letter-spacing:.4px;color:var(--navy);line-height:1.2;white-space:nowrap}
+  .brand span{font-size:12.5px;color:var(--muted)}
+  nav{display:flex;gap:4px;font-size:14.5px}
+  nav a{text-decoration:none;color:var(--ink);font-weight:600;padding:8px 10px;border-radius:8px;white-space:nowrap;transition:background .15s,color .15s}
+  nav a:hover{color:var(--teal);background:var(--mint)}
+  .header-actions{display:flex;align-items:center;gap:10px;flex:none;white-space:nowrap}
+  .header-actions>.btn-primary{display:inline-flex;flex:none;white-space:nowrap;line-height:1.1;padding:11px 18px;font-size:15px}
+  .theme-toggle,.menu-toggle{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--navy);display:grid;place-items:center;font-size:18px;cursor:pointer;line-height:1;flex:none;transition:border-color .15s,color .15s}
+  .theme-toggle:hover,.menu-toggle:hover{border-color:var(--teal);color:var(--teal)}
+  .theme-toggle:focus-visible,.menu-toggle:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+  .menu-toggle{display:none}
+  .menu-toggle i,.menu-toggle i::before,.menu-toggle i::after{display:block;width:18px;height:2px;border-radius:2px;background:currentColor;position:relative}
+  .menu-toggle i::before,.menu-toggle i::after{content:"";position:absolute;left:0}
+  .menu-toggle i::before{top:-6px}.menu-toggle i::after{top:6px}
+  @media(max-width:1240px){
+    .menu-toggle{display:grid}
+    nav{display:none;position:absolute;left:0;right:0;top:100%;background:var(--white);border-bottom:1px solid var(--line);box-shadow:var(--shadow-md);flex-direction:column;gap:2px;padding:10px 24px 16px}
+    body>header.open nav{display:flex}
+    nav a{padding:12px;font-size:16px}
+  }
+  @media(max-width:640px){
+    .top .wrap>span:nth-child(2){display:none}
+    .brand strong{font-size:13px;white-space:normal}
+    .brand span span{display:none}
+    body>header .wrap{gap:10px}
+    .header-actions{gap:6px}
+    .header-actions>.btn-primary{display:none}
+    .wrap{padding:0 18px}
+  }
+
+  /* buttons */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:10px;font-weight:700;text-decoration:none;border:1.5px solid transparent;font-size:15.5px;cursor:pointer;font-family:inherit;line-height:1.2;transition:background .15s,transform .15s,box-shadow .15s,border-color .15s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn-primary{background:var(--btn);color:#fff;box-shadow:0 6px 16px -8px rgba(15,127,118,.8)}
+  .btn-primary:hover{background:var(--btn-2)}
+  .btn-light{background:#fff;color:#12324a;box-shadow:var(--shadow-sm)}
+  .btn-light:hover{background:#f0f6f8}
+  .btn-ghost{border-color:rgba(255,255,255,.4);color:#fff}
+  .btn-ghost:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.7)}
+  .btn-wa{background:#1fa855;color:#fff}.btn-wa:hover{background:#178a45}
+  .chip:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+
+  /* hero */
+  .hero{background:var(--panel-grad);color:#fff;padding:76px 0 84px;position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 420px at 88% -10%,rgba(95,196,184,.22),transparent 60%);pointer-events:none}
+  .hero::after{content:"";position:absolute;right:-140px;bottom:-200px;width:460px;height:460px;border-radius:50%;border:56px solid rgba(255,255,255,.04)}
+  .hero .wrap{position:relative;z-index:1}
+  .hero-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:52px;align-items:center}
+  .hero-pic{width:100%;height:auto;display:block;border-radius:20px;border:1px solid rgba(255,255,255,.18);box-shadow:0 30px 60px -24px rgba(0,0,0,.6)}
+  .pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:6px 14px;border-radius:999px;font-size:13.5px;font-weight:600;letter-spacing:.2px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#49d39a;box-shadow:0 0 0 4px rgba(73,211,154,.22)}
+  h1{font-size:clamp(30px,4.3vw,48px);line-height:1.12;margin:20px 0 16px;max-width:640px;letter-spacing:-.8px;font-weight:800;text-wrap:balance}
+  .hero p{font-size:17.5px;line-height:1.65;color:#d3e2ea;max-width:560px;margin:0 0 30px}
+  .cta{display:flex;gap:12px;flex-wrap:wrap}
+  .stats{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:0;margin-top:44px;border-top:1px solid rgba(255,255,255,.16);padding-top:22px}
+  .stat{padding:0 26px;border-left:1px solid rgba(255,255,255,.16)}
+  .stat:first-child{padding-left:0;border-left:0}
+  .stat b{display:block;white-space:nowrap;font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-.4px}
+  .stat span{font-size:13px;color:#b7ccd8}
+  @media(max-width:940px){.hero-grid{grid-template-columns:1fr;gap:36px}.hero{padding:52px 0 60px}}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr);row-gap:18px}.stat{padding:0 16px}.stat:nth-child(3){padding-left:0;border-left:0}.cta .btn{flex:1 1 100%}}
+
+  /* sections */
+  section{padding:84px 0}
+  h2{font-size:clamp(25px,3vw,34px);line-height:1.2;margin:0 0 10px;color:var(--navy);letter-spacing:-.5px;font-weight:800;text-wrap:balance}
+  h2::before{content:"";display:block;width:44px;height:4px;border-radius:4px;background:var(--teal);margin-bottom:16px}
+  .lead{color:var(--muted);margin:0 0 34px;max-width:640px;font-size:17px}
+  .alt{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  @media(max-width:640px){section{padding:56px 0}}
+
+  /* doctors */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+  .chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 15px;border-radius:999px;font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:border-color .15s,background .15s,color .15s}
+  .chip:hover{border-color:var(--teal);color:var(--teal)}
+  .chip[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:#fff}
+  @media(max-width:640px){.chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px 24px;padding:2px 18px 8px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chip{flex:none}}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+  .doc{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow-sm);transition:transform .18s,box-shadow .18s,border-color .18s}
+  .doc:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:color-mix(in srgb,var(--teal) 45%,var(--line))}
+  .doc .spec{font-size:11.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--teal-2);background:var(--mint);align-self:flex-start;padding:4px 10px;border-radius:999px}
+  .doc h3{margin:8px 0 0;font-size:17.5px;line-height:1.3;color:var(--navy);font-weight:700}
+  .doc .deg{font-size:13.5px;color:var(--muted);line-height:1.45}
+  .doc .time{color:var(--ink);font-size:14.5px;margin-top:6px;padding-top:12px;border-top:1px dashed var(--line);display:flex;gap:8px;align-items:flex-start}
+  .doc .time::before{content:"";flex:none;width:16px;height:16px;margin-top:3px;background:var(--teal);-webkit-mask:var(--i-clock) center/contain no-repeat;mask:var(--i-clock) center/contain no-repeat}
+  .doc a{margin-top:auto;padding-top:14px;font-weight:700;color:var(--teal-2);text-decoration:none;font-size:14.5px}
+  .doc a::after{content:" \2192"}
+  .doc a:hover{text-decoration:underline}
+  .note{margin-top:26px;font-size:14.5px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--warm);padding:13px 16px;border-radius:10px}
+  :root{--i-clock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");
+        --i-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+
+  /* facilities */
+  .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:28px}
+  .gal figure{margin:0;position:relative;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm);background:var(--surface-soft)}
+  .gal img{display:block;width:100%;height:240px;object-fit:cover;transition:transform .5s}
+  .gal figure:hover img{transform:scale(1.04)}
+  .gal figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 13px;font-weight:700;color:#fff;font-size:15px;background:linear-gradient(transparent,rgba(8,26,38,.82))}
+  .faclist{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .faclist li{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 14px 14px 44px;font-size:14.5px;line-height:1.45;position:relative;color:var(--muted)}
+  .faclist li::before{content:"";position:absolute;left:14px;top:15px;width:20px;height:20px;border-radius:50%;background:var(--mint)}
+  .faclist li::after{content:"";position:absolute;left:18px;top:19px;width:12px;height:12px;background:var(--teal);-webkit-mask:var(--i-check) center/contain no-repeat;mask:var(--i-check) center/contain no-repeat}
+  .faclist b{color:var(--navy);font-weight:700}
+  @media(max-width:900px){.gal{grid-template-columns:repeat(2,1fr)}.faclist{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.gal{gap:10px}.gal img{height:150px}.faclist{grid-template-columns:1fr}}
+
+  /* booking */
+  #book>.wrap{text-align:center}
+  #book h2::before{margin-left:auto;margin-right:auto}
+  #book>.wrap>.lead{margin-left:auto;margin-right:auto}
+  .book{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:30px;max-width:780px;margin:0 auto;text-align:left;box-shadow:var(--shadow-md)}
+  .book .f{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+  .book label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:600;color:var(--navy)}
+  .book input,.book select,.book textarea{font:inherit;font-size:15.5px;font-weight:400;border:1px solid var(--line);border-radius:10px;padding:12px 13px;background:var(--input);color:var(--ink);min-width:0;transition:border-color .15s,box-shadow .15s}
+  .book input:hover,.book select:hover{border-color:color-mix(in srgb,var(--teal) 40%,var(--line))}
+  .book input:focus,.book select:focus,.book textarea:focus{outline:0;border-color:var(--teal);box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 25%,transparent)}
+  .book input[type=checkbox]{width:18px;height:18px;padding:0;accent-color:var(--btn);flex:none}
+  .book .wide{grid-column:1/-1}
+  .book .wide .btn{width:100%;padding:15px}
+  .book .hp{position:absolute;left:-9999px}
+  .book .res{margin-top:16px;padding:13px 16px;border-radius:10px;font-weight:600}
+  .book .res.ok{background:#dff3e7;color:#1a7f4b}.book .res.err{background:#fbe9e7;color:#b3261e}
+  @media(max-width:640px){.book{padding:20px}.book .f{grid-template-columns:1fr}}
+
+  /* why */
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow-sm);transition:transform .18s,box-shadow .18s}
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+  .card .ico{width:46px;height:46px;border-radius:12px;background:var(--mint);color:var(--teal);display:grid;place-items:center;margin-bottom:16px}
+  .card .ico svg{width:24px;height:24px}
+  .card b{display:block;font-size:18.5px;color:var(--navy);margin-bottom:8px;font-weight:700}
+  .card p{margin:0;color:var(--muted);font-size:15.5px}
+  @media(max-width:820px){.three{grid-template-columns:1fr}}
+
+  /* contact */
+  .contact{background:var(--panel-grad);color:#fff}
+  .contact h2{color:#fff}
+  .contact h2::before{background:#5fc4b8}
+  .two{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:start}
+  @media(max-width:820px){.two{grid-template-columns:1fr}}
+  .phones a{display:block;font-size:clamp(28px,4vw,40px);font-weight:800;text-decoration:none;line-height:1.3;letter-spacing:-.5px}
+  .phones a:hover{color:#9be3e0}
+  .info{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:28px;margin:0}
+  .info dt{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#9fc0cf;font-weight:700;margin-top:20px}
+  .info dt:first-child{margin-top:0}
+  .info dd{margin:5px 0 0;font-size:16px;line-height:1.55}
+  .info a{color:#9be3e0}
+  footer{background:var(--navy-2);color:#9fb6c4;font-size:13.5px;padding:26px 0 96px;text-align:center}
+
+  /* mobile call bar */
+  .callbar{display:none;position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:10px 14px;gap:10px;z-index:30;box-shadow:0 -8px 24px -14px rgba(16,40,61,.35)}
+  .callbar .btn{flex:1;padding:13px 8px;font-size:14.5px}
+  @media(max-width:820px){.callbar{display:flex}}
+  @media(min-width:821px){footer{padding-bottom:26px}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Hospital", "name": "Care Multispeciality Hospital", "telephone": "+918097996418", "email": "carehospital007@gmail.com", "address": {"@type": "PostalAddress", "streetAddress": "Ground Floor, New Taj Building, near Chirag Nagar Police Station, Opp. Naval Park", "addressLocality": "Ghatkopar (West), Mumbai", "addressRegion": "Maharashtra", "postalCode": "400086", "addressCountry": "IN"}, "geo": {"@type": "GeoCoordinates", "latitude": 19.087237, "longitude": 72.8990193}, "openingHours": "Mo-Su 00:00-23:59", "medicalSpecialty": ["Cardiology", "Chest Physician", "Dermatology", "ENT", "Gastroenterology", "General Surgery", "Gynecology", "Nephrology", "Neuro & Spine Surgery", "Oncology", "Orthopedic Surgery", "Pediatric Surgery", "Pediatrics", "Physician", "Physiotherapy", "Psychiatry", "Urology"]}</script>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span><b>Open 24 hours</b> &middot; 24&times;7 emergency service</span>
+  <span>Chirag Nagar, Ghatkopar (West), Mumbai 400086</span>
+</div></div>
+
+<header><div class="wrap">
+  <a class="brand" href="#top" aria-label="Care Multispeciality Hospital home">
+    <img class="logo" src="img/logo.png" width="44" height="55" alt="Care Multispeciality Hospital logo">
+    <span><strong>CARE MULTISPECIALITY HOSPITAL</strong><span>Ghatkopar (West), Mumbai</span></span>
+  </a>
+  <nav aria-label="Main" id="mainNav">
+    <a href="#doctors">Doctors &amp; timings</a>
+    <a href="#book" id="navBook" hidden>Book online</a>
+    <a href="patient.html" id="navPatient" hidden>Patient login</a>
+    <a href="#facilities">Facilities</a>
+    <a href="#why">Why Care</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="header-actions">
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mainNav"><i></i></button>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch theme"></button>
+    <a class="btn btn-primary" href="tel:+918097996418">Call 80979 96418</a>
+  </div>
+</div></header>
+
+<main id="top">
+<div class="hero"><div class="wrap hero-grid"><div>
+  <span class="pill"><span class="dot" aria-hidden="true"></span>Open 24 hours &middot; emergency service</span>
+  <h1>Specialist doctors for your whole family, close to home in Ghatkopar.</h1>
+  <p>From a child's fever to heart, kidney and bone care, see the right specialist under one roof. Call us and we will book your consultation.</p>
+  <div class="cta">
+    <a class="btn btn-light" href="tel:+918097996418">Call to book: 80979 96418</a>
+    <a class="btn btn-wa" href="https://wa.me/918097996418?text=Hello%2C%20I%20want%20to%20book%20an%20appointment%20at%20Care%20Multispeciality%20Hospital." target="_blank" rel="noopener">WhatsApp us</a>
+    <a class="btn btn-ghost" href="#doctors">See doctors &amp; OPD timings</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="nSpec">17</b><span>Specialities</span></div>
+    <div class="stat"><b id="nDoc">27</b><span>Consultants</span></div>
+    <div class="stat"><b>24 hrs</b><span>Open every day</span></div>
+    <div class="stat"><b>Mon&ndash;Sat</b><span>Daily OPD</span></div>
+  </div>
+  </div>
+  <img class="hero-pic" src="img/building.jpg" width="1184" height="794" alt="Care Multispeciality Hospital building in Chirag Nagar, Ghatkopar West, with the 24x7 emergency service sign">
+</div></div>
+
+<section id="doctors"><div class="wrap">
+  <h2>Find your doctor</h2>
+  <p class="lead">Choose a speciality to see the consultants and their OPD timings.</p>
+  <div class="chips" id="chips" role="group" aria-label="Filter by speciality"></div>
+  <div class="grid" id="grid" aria-live="polite"></div>
+  <p class="note">Please call and confirm the consultant's availability and timing before you visit.</p>
+</div></section>
+
+<section id="facilities" class="alt"><div class="wrap">
+  <h2>Inside the hospital</h2>
+  <p class="lead">Consultation, tests, medicines, surgery and admission in one building.</p>
+  <div class="gal">
+    <figure><img src="img/reception.jpg" style="object-position:50% 72%" alt="Reception and waiting area on the ground floor" loading="lazy"><figcaption>Reception</figcaption></figure>
+    <figure><img src="img/opd-room.jpg" alt="OPD consulting room with an examination couch and the doctor's desk" loading="lazy"><figcaption>OPD consulting room</figcaption></figure>
+    <figure><img src="img/ot.jpg" style="object-position:50% 80%" alt="Operation theatre with surgical lights and operating table" loading="lazy"><figcaption>Operation theatre</figcaption></figure>
+    <figure><img src="img/ward.jpg" alt="General ward with several beds and curtains" loading="lazy"><figcaption>General ward</figcaption></figure>
+    <figure><img src="img/deluxe.jpg" alt="Deluxe room with a single bed, air conditioner and curtains" loading="lazy"><figcaption>Deluxe room</figcaption></figure>
+    <figure><img src="img/lab.jpg" alt="Laboratory bench with testing machines and sample tubes" loading="lazy"><figcaption>Laboratory</figcaption></figure>
+  </div>
+  <ul class="faclist">
+    <li><b>24&times;7 emergency service</b></li>
+    <li><b>OPD consulting rooms</b> on the ground floor</li>
+    <li><b>Operation theatre</b> for surgeries</li>
+    <li><b>General ward and deluxe room</b> for admission</li>
+    <li><b>Laboratory</b> for tests inside the hospital</li>
+    <li><b>Sonography</b> available in the hospital</li>
+    <li><b>Pharmacy</b> inside the hospital</li>
+    <li><b>Waiting areas</b> on the ground and first floor</li>
+  </ul>
+</div></section>
+
+<section id="book" hidden><div class="wrap">
+  <h2>Request an appointment online</h2>
+  <p class="lead">Fill this short form. Our front desk will call you to confirm the time.</p>
+  <form class="book" id="bookForm" novalidate>
+    <div class="f">
+      <label>Patient name<input name="name" type="text" maxlength="80" required autocomplete="name"></label>
+      <label>Mobile number<input name="phone" type="tel" inputmode="numeric" maxlength="14" required autocomplete="tel" placeholder="10 digit number"></label>
+      <label>Age<input name="age" type="number" min="0" max="120"></label>
+      <label>Gender<select name="gender"><option value="">Prefer not to say</option><option value="M">Male</option><option value="F">Female</option><option value="O">Other</option></select></label>
+      <label>Speciality<select name="spec" required></select></label>
+      <label>Doctor<select name="doctor" required></select></label>
+      <label>Preferred date<input name="date" type="date" required></label>
+      <label id="slotWrap" hidden>Time<select name="slot"></select></label>
+      <label>What is the problem? (optional)<input name="reason" type="text" maxlength="300"></label>
+      <label>How did you hear about us?<select name="heard"><option value="">Choose</option><option value="google">Google</option><option value="meta">Facebook / Instagram</option><option value="referral">Doctor or friend</option><option value="camp">Health camp</option><option value="walk_by">Saw the hospital</option><option value="other">Other</option></select></label>
+      <label class="wide" style="flex-direction:row;align-items:flex-start;gap:8px;font-weight:400"><input name="consent" type="checkbox" style="margin-top:4px"> <span>The hospital may call or WhatsApp me about this appointment.</span></label>
+      <label class="hp" aria-hidden="true">Leave this empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+      <div class="wide"><button class="btn btn-primary" type="submit">Request appointment</button></div>
+    </div>
+    <div id="bookRes" role="status" aria-live="polite"></div>
+  </form>
+  <h2 style="margin-top:44px">Not sure which doctor? We will call you</h2>
+  <p class="lead">Leave your number and tell us the problem. Our front desk will call and guide you.</p>
+  <form class="book" id="callForm" novalidate>
+    <div class="f">
+      <label>Your name<input name="name" type="text" maxlength="80" required autocomplete="name"></label>
+      <label>Mobile number<input name="phone" type="tel" inputmode="numeric" maxlength="14" required autocomplete="tel" placeholder="10 digit number"></label>
+      <label class="wide">What is the problem? (optional)<input name="interest" type="text" maxlength="200"></label>
+      <label class="wide" style="flex-direction:row;align-items:flex-start;gap:8px;font-weight:400"><input name="consent" type="checkbox" required style="margin-top:4px"> <span>Yes, the hospital may call or WhatsApp me on this number.</span></label>
+      <label class="hp" aria-hidden="true">Leave this empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+      <div class="wide"><button class="btn btn-primary" type="submit">Call me back</button></div>
+    </div>
+    <div id="callRes" role="status" aria-live="polite"></div>
+  </form>
+</div></section>
+
+<section id="why"><div class="wrap">
+  <h2>Why families choose Care</h2>
+  <p class="lead">One hospital in your neighbourhood for everyday illness and specialist treatment.</p>
+  <div class="three">
+    <div class="card"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19"/><circle cx="10" cy="8" r="3.5"/><path d="M20 19v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.7a3.5 3.5 0 0 1 0 6.6"/></svg></span><b>Many specialists, one address</b><p>Physician, surgery, gynecology, pediatrics, orthopedics, cardiology, nephrology, urology and more, without travelling across the city.</p></div>
+    <div class="card"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><b>Open 24 hours</b><p>The hospital is open day and night, all seven days. Evening OPD slots suit people who work during the day.</p></div>
+    <div class="card"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.400 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><b>Easy to reach</b><p>On the ground floor, near Chirag Nagar Police Station and opposite Naval Park, just off LBS Marg.</p></div>
+  </div>
+</div></section>
+
+<section id="contact" class="contact"><div class="wrap two">
+  <div>
+    <h2>Book an appointment</h2>
+    <p style="color:#c9dbe5;margin:0 0 18px;font-size:17px">Call either number. Tell us the problem and we will guide you to the right doctor.</p>
+    <div class="phones">
+      <a href="tel:+918097996418">80979 96418</a>
+      <a href="tel:+918265897786">82658 97786</a>
+    </div>
+    <div class="cta" style="margin-top:22px">
+      <a class="btn btn-light" href="https://www.google.com/maps/search/?api=1&query=Care+Multispeciality+Hospital+Chirag+Nagar+Ghatkopar+West+Mumbai" target="_blank" rel="noopener">Get directions</a>
+      <a class="btn btn-wa" href="https://wa.me/918097996418?text=Hello%2C%20I%20want%20to%20book%20an%20appointment%20at%20Care%20Multispeciality%20Hospital." target="_blank" rel="noopener">WhatsApp 80979 96418</a>
+      <a class="btn btn-ghost" href="mailto:carehospital007@gmail.com">Email us</a>
+    </div>
+  </div>
+  <dl class="info">
+    <dt>Address</dt>
+    <dd>Ground Floor, New Taj Building, near Chirag Nagar Police Station, Opp. Naval Park, Ghatkopar (W), Mumbai 400086</dd>
+    <dt>Hours</dt>
+    <dd>Open 24 hours, all days. OPD Monday to Saturday.</dd>
+    <dt>Email</dt>
+    <dd><a href="mailto:carehospital007@gmail.com">carehospital007@gmail.com</a></dd>
+  </dl>
+</div></section>
+</main>
+
+<footer><div class="wrap">&copy; Care Multispeciality Hospital, Ghatkopar (West), Mumbai. Consultant timings may change; please confirm by phone. <a href="privacy.html" style="color:#c9dbe5">Privacy</a> &middot; <a href="app.html" style="color:#c9dbe5" rel="nofollow">Staff login</a></div></footer>
+
+<div class="callbar">
+  <a class="btn btn-primary" href="tel:+918097996418">Call now</a>
+  <a class="btn btn-wa" href="https://wa.me/918097996418?text=Hello%2C%20I%20want%20to%20book%20an%20appointment%20at%20Care%20Multispeciality%20Hospital." target="_blank" rel="noopener">WhatsApp</a>
+  <a class="btn btn-light" style="border-color:var(--line)" href="https://www.google.com/maps/search/?api=1&query=Care+Multispeciality+Hospital+Chirag+Nagar+Ghatkopar+West+Mumbai" target="_blank" rel="noopener">Directions</a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="i18n.js"></script>
+<script>
+const themeToggle = document.getElementById("themeToggle");
+function syncThemeButton(){
+  const dark = document.documentElement.getAttribute("data-theme") === "dark";
+  themeToggle.textContent = dark ? "\u2600" : "\u263E";
+  themeToggle.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+  themeToggle.title = dark ? "Switch to light mode" : "Switch to dark mode";
+}
+themeToggle.addEventListener("click", () => {
+  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem("care-theme", next);
+  syncThemeButton();
+});
+syncThemeButton();
+
+const siteHeader = document.querySelector("body > header"), menuToggle = document.getElementById("menuToggle");
+function setMenu(open){ siteHeader.classList.toggle("open", open); menuToggle.setAttribute("aria-expanded", String(open)); }
+menuToggle.addEventListener("click", () => setMenu(!siteHeader.classList.contains("open")));
+document.getElementById("mainNav").addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+
+const DOCTORS = [
+ [ "Physician", "Dr. Hussain Ahmed Siddiqui", "MBBS, MD, DNB", "Mon–Sat: 3–5 pm; 8–10 pm by appointment"],
+ [ "Physician", "Dr. Nazia Bhatti", "MBBS, MD (Medicine)", "Mon–Sat: 6–7 pm"],
+ [ "General Surgery", "Dr. Rajeev Naik", "MBBS, MS (Gen. Surgery), FICS, FIAGES", "Mon–Sat: 9–10 pm"],
+ [ "General Surgery", "Dr. Sonam Devlekar", "MBBS, MS, DNB (Gen. Surgery), FIAGES, FMAS", "Mon–Sat: 4:30–5:30 pm"],
+ [ "General Surgery", "Dr. Suyog Shetye", "MBBS, MS (Gen. Surgery), FICS, FIAGES", "Mon, Tue & Thu: 7–8 pm"],
+ [ "General Surgery", "Dr. Swapnadeep S. Thale", "MBBS, MS (General Surgery); laparoscopic surgeon", "Mon–Sat: 4:30–6 pm; Tue: 1–2 pm"],
+ [ "Gynecology", "Dr. Disha Jain", "MBBS, MS (OBGY), DNB (OBGY); laparoscopy surgeon", "Mon–Sat: 3–5 pm"],
+ [ "Gynecology", "Dr. Vinit R. Dhadke", "MS (Obstetrics & Gynecology), FMAS; laparoscopy surgeon", "2–3 pm by appointment"],
+ [ "Dermatology", "Dr. Snehal Hadawale", "Skin, aesthetics & trichology", "Mon–Sat: 2–3 pm by appointment"],
+ [ "Orthopedic Surgery", "Dr. Swapnil Tambe", "Orthopedic surgeon", "Mon–Sat: 9:30–10:30 pm"],
+ [ "Orthopedic Surgery", "Dr. Amey Adate", "DNB (Ortho), MRCS (Edinburgh), FIJR, FISS", "Mon–Sat: 7–8 pm"],
+ [ "Chest Physician", "Dr. Neel S. Mehta", "MBBS, DNB (Chest), DTCD", "Mon–Sat: by appointment"],
+ [ "Chest Physician", "Dr. Tanvi Bhatt", "MBBS, MD, DNB (Chest)", "Mon–Sat: by appointment"],
+ [ "ENT", "Dr. Kishorilal D. Gyani", "", "Mon–Sat: 8–9 pm"],
+ [ "Pediatrics", "Dr. Prashant Jain", "MBBS, MD (Pediatrics)", "Mon–Sat: 6–7 pm"],
+ [ "Pediatric Surgery", "Dr. Mehta", "MBBS, DNB (Gen. Surgery), MCh (Paediatric Surgery), MNAMS", "Mon–Sat: 5:30–6:30 pm"],
+ [ "Cardiology", "Dr. Deepak Shejol", "MBBS, MD, DM, DNB", "Mon–Sat: by appointment"],
+ [ "Nephrology", "Dr. Amjad Pathan", "MD", "Mon–Sat: by appointment"],
+ [ "Nephrology", "Dr. Sandeep Bhurke", "MBBS, MD, DNB", "Mon–Sat: 6–7 pm by appointment"],
+ [ "Physiotherapy", "Dr. Meeta Sharma", "BPTh (Mumbai)", "Mon–Sat: 9–10 am"],
+ [ "Psychiatry", "Dr. Aslam Khan", "MBBS, DPM", "Mon–Sat: 12:30–1:30 pm"],
+ [ "Urology", "Dr. Rushab Daga", "", "Daily by appointment"],
+ [ "Gastroenterology", "Dr. Rishikesh N. Malokar", "MBBS, MD, DNB", "Mon–Sat: by appointment"],
+ [ "Gastroenterology", "Dr. Sachet Chandak", "MBBS, MD, DM", "Mon–Sat: by appointment"],
+ [ "Neuro & Spine Surgery", "Dr. Mazhar Khan Mulla", "MBBS, MS, MCh (Neurosurgery)", "Mon–Sat: by appointment"],
+ [ "Neuro & Spine Surgery", "Dr. Prakash Palave", "MBBS, MS, MCh (Neurosurgery)", "Mon–Sat: by appointment"],
+ [ "Oncology", "Dr. Deep Vora", "MBBS; medical oncologist & hemato-oncologist", "Mon–Sat: by appointment"]
+];
+const chips = document.getElementById("chips");
+const grid = document.getElementById("grid");
+let active = "All";
+
+function el(tag, cls, text){
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text) n.textContent = text;
+  return n;
+}
+function render(){
+  const specs = ["All", ...new Set(DOCTORS.map(d => d[0]))];
+  if (!specs.includes(active)) active = "All";
+  document.getElementById("nSpec").textContent = specs.length - 1;
+  document.getElementById("nDoc").textContent = DOCTORS.length;
+  chips.replaceChildren(...specs.map(s => {
+    const b = el("button", "chip", s);
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(s === active));
+    b.addEventListener("click", () => { active = s; render(); });
+    return b;
+  }));
+  grid.replaceChildren(...DOCTORS.filter(d => active === "All" || d[0] === active).map(d => {
+    const c = el("article", "doc");
+    c.append(el("span", "spec", d[0]), el("h3", "", d[1]));
+    if (d[2]) c.append(el("span", "deg", d[2]));
+    c.append(el("span", "time", d[3]));
+    const a = el("a", "", "Call to book");
+    a.href = "tel:+918097996418";
+    c.append(a);
+    return c;
+  }));
+}
+render();
+
+/* ---------- online appointment request ---------- */
+(function () {
+  const CFG = window.CARE_CONFIG || {};
+  if (!CFG.url || !CFG.key || !window.supabase) return;          // not connected: phone booking only
+  const sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: false } });
+  const form = document.getElementById("bookForm"), res = document.getElementById("bookRes");
+  const ist = d => d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const say = (text, cls) => { const d = el("div", "res " + cls, text); res.replaceChildren(d); };
+  sb.from("doctors").select("id,name,speciality,timing,qualification").order("sort").then(({ data, error }) => {
+    if (error || !data || !data.length) return;
+    DOCTORS.length = 0; data.forEach(d => DOCTORS.push([d.speciality, d.name, d.qualification || "", d.timing])); render();
+    const specSel = form.elements.spec, docSel = form.elements.doctor;
+    const opt = (v, t) => { const o = el("option", "", t); o.value = v; return o; };
+    specSel.replaceChildren(opt("", "Choose speciality"), ...[...new Set(data.map(d => d.speciality))].map(s => opt(s, s)));
+    const fill = () => docSel.replaceChildren(opt("", "Choose doctor"), ...data.filter(d => d.speciality === specSel.value).map(d => opt(d.id, d.name + " (" + d.timing + ")")));
+    const slotWrap = document.getElementById("slotWrap"), slotSel = form.elements.slot;
+    const fmtSlot = t => { const [hh, mm] = t.split(":").map(Number); return ((hh % 12) || 12) + ":" + String(mm).padStart(2, "0") + (hh < 12 ? " am" : " pm"); };
+    async function loadSlots() {
+      slotWrap.hidden = true; slotSel.required = false; slotSel.replaceChildren();
+      if (!docSel.value || !form.elements.date.value) return;
+      const r = await sb.rpc("doctor_slots", { p_doctor: Number(docSel.value), p_date: form.elements.date.value });
+      if (r.error) {
+        slotSel.replaceChildren(opt("", "Could not load times; hospital will confirm"));
+        slotWrap.hidden = false;
+        return;
+      }
+      const free = (r.data || []).filter(x => x.free);
+      if (!(r.data || []).length) {
+        slotSel.replaceChildren(opt("", "Hospital will inform you about the time"));
+        slotWrap.hidden = false;
+        return;
+      }
+      slotSel.replaceChildren(opt("", free.length ? "Hospital will inform you about the time" : "No free time on this day"), ...free.map(x => opt(x.slot, fmtSlot(x.slot))));
+      slotSel.required = true; slotWrap.hidden = false;
+    }
+    specSel.addEventListener("change", () => { fill(); loadSlots(); }); fill();
+    docSel.addEventListener("change", loadSlots); form.elements.date.addEventListener("change", loadSlots);
+    const today = new Date(), max = new Date(Date.now() + 30 * 864e5);
+    form.elements.date.min = ist(today); form.elements.date.max = ist(max); form.elements.date.value = ist(today);
+    document.getElementById("book").hidden = false; document.getElementById("navBook").hidden = false; document.getElementById("navPatient").hidden = false;
+  });
+  form.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    if (form.elements.website.value) return;                      // bots fill hidden fields
+    if (!form.reportValidity()) return;
+    const f = form.elements, btn = form.querySelector("button[type=submit]");
+    btn.disabled = true; say("Sending your request\u2026", "ok");
+    const lang = (window.CARE_I18N && window.CARE_I18N.lang) || "en";
+    const { data, error } = await sb.rpc("book_appointment_v2", {
+      p_name: f.name.value, p_phone: f.phone.value, p_age: f.age.value === "" ? null : Number(f.age.value),
+      p_gender: f.gender.value || null, p_doctor_id: Number(f.doctor.value), p_date: f.date.value, p_reason: f.reason.value, p_consent: f.consent.checked, p_heard: f.heard.value || null, p_slot: f.slot.value || null, p_lang: lang });
+    btn.disabled = false;
+    if (error) return say((error.message || "Could not send the request") + " You can also call 80979 96418.", "err");
+    const DONE = {
+      en: ["Request received. Your reference is ", ". Please keep it. Our front desk will call you to confirm the time."],
+      hi: ["अनुरोध मिल गया। आपका रेफरेंस है ", "। इसे संभाल कर रखें। समय पक्का करने के लिए हमारा फ्रंट डेस्क आपको कॉल करेगा।"],
+      mr: ["विनंती मिळाली. तुमचा रेफरन्स आहे ", ". तो जपून ठेवा. वेळ निश्चित करण्यासाठी आमचा फ्रंट डेस्क तुम्हाला कॉल करेल."] }[lang];
+    const box = el("div", "res ok"); box.setAttribute("data-no-i18n", "");
+    box.append(DONE[0], el("strong", "", data.ref), DONE[1]);
+    if (data.pay_online) {
+      try { sessionStorage.setItem("care_ref", data.ref); sessionStorage.setItem("care_phone", f.phone.value); } catch (e) {}
+      const pay = el("a", "", " " + ((window.CARE_I18N && window.CARE_I18N.tr("Pay the fee online")) || "Pay the fee online"));
+      pay.href = "patient.html#pay"; box.append(pay);
+    }
+    res.replaceChildren(box);
+    form.reset(); f.date.value = f.date.min; f.spec.dispatchEvent(new Event("change"));
+  });
+  const cf = document.getElementById("callForm"), cres = document.getElementById("callRes");
+  cf.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    if (cf.elements.website.value || !cf.reportValidity()) return;
+    const f = cf.elements, btn = cf.querySelector("button[type=submit]"); btn.disabled = true;
+    const { error } = await sb.rpc("submit_enquiry", { p_name: f.name.value, p_phone: f.phone.value, p_interest: f.interest.value, p_consent: f.consent.checked });
+    btn.disabled = false;
+    cres.replaceChildren(el("div", "res " + (error ? "err" : "ok"), error ? (error.message || "Could not send") + " You can also call 80979 96418." : "Thank you. We will call you soon."));
+    if (!error) cf.reset();
+  });
+})();
+</script>
+<script src="chat.js"></script>
+</body>
+</html>
