@@ -117,7 +117,7 @@ if (!CFG.url || !CFG.key || !window.supabase) {
     h("p", {}, "The portal is not connected to its database yet."))));
   throw new Error("not configured");
 }
-const sb = window.supabase.createClient(CFG.url, CFG.key);
+const sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { storage: window.sessionStorage } });
 let me = null, doctors = [], flash = null;
 // Which dashboard this page is: "admin" (admin only), "staff" (everyone else) or "auto" (sign in here, then go to the right one).
 const PORTAL = "auto";

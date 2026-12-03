@@ -119,7 +119,7 @@ if (!CFG.url || !CFG.key || !window.supabase) {
     h("p", {}, "The portal is not connected to its database yet."))));
   throw new Error("not configured");
 }
-const sb = window.supabase.createClient(CFG.url, CFG.key);
+const sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { storage: window.sessionStorage } });
 let me = null, doctors = [], flash = null;
 
 const NAV = {

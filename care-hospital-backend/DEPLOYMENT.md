@@ -46,6 +46,8 @@ update public.admin_emails set email = 'owner@example.com';
 
 Each staff member opens `app.html`, chooses "Create an account", confirms the email. They see "Waiting for approval" until the admin opens Staff & access and gives a role. For a doctor, also pick the linked doctor.
 
+Staff portal sessions are stored per browser tab, so different staff can sign in independently in separate tabs.
+
 ## 6. Checks before real patient data (release blockers)
 
 Run these on the live project with one test login per role:
