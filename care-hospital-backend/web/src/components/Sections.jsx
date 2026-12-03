@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useInView, useMotionTemplate, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { useLang } from "../lib/i18n.jsx";
 import { Heading, PressLink, SPRING, Tilt, VIEW, rise, stagger } from "../lib/motion.jsx";
 import { MAPS, TEL, TEL2, WA } from "../lib/config.js";
@@ -42,22 +42,72 @@ function Lightbox({ index, setIndex }) {
   );
 }
 
+/** One photo box: wipes open as it scrolls in, drifts with the scroll, tilts and pans towards the pointer,
+    and shows a "View photo" tag on hover. Clicking opens the full-screen viewer. */
+function PhotoCard({ photo, index, onOpen }) {
+  const { t } = useLang();
+  const [file, alt, caption, focus] = photo;
+  const reduce = useReducedMotion();
+  const ref = useRef(null), cell = useRef(null);
+  const seen = useInView(cell, { once: true, amount: 0.25 });   // watched on the outer cell: a fully clipped box never counts as "in view"
+  const fine = typeof window !== "undefined" && (!window.matchMedia || window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+  /* scroll parallax: the picture slides a little inside its frame as the page moves */
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const drift = useTransform(scrollYProgress, [0, 1], ["-5%", "5%"]);
+  /* pointer: tilt the box, pan the picture the other way, move a soft light */
+  const soft = { stiffness: 180, damping: 18 };
+  const rx = useSpring(useMotionValue(0), soft), ry = useSpring(useMotionValue(0), soft);
+  const px = useSpring(useMotionValue(0), soft), py = useSpring(useMotionValue(0), soft);
+  const gx = useMotionValue(50), gy = useMotionValue(50);
+  const light = useMotionTemplate`radial-gradient(340px circle at ${gx}% ${gy}%, rgba(255,255,255,.28), transparent 65%)`;
+  const move = e => {
+    const r = ref.current.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+    ry.set(x * 12); rx.set(-y * 12); px.set(-x * 22); py.set(-y * 22); gx.set((x + 0.5) * 100); gy.set((y + 0.5) * 100);
+  };
+  const rest = () => { rx.set(0); ry.set(0); px.set(0); py.set(0); };
+  const live = fine && !reduce;
+  const fromLeft = index % 2 === 0;
+  return (
+    <div className="gal-cell" ref={cell}>
+    <motion.figure ref={ref} className="gal-open" role="button" tabIndex={0} aria-haspopup="dialog" aria-label={caption}
+      variants={{
+        hidden: { opacity: 0, y: 60, clipPath: fromLeft ? "inset(0% 100% 0% 0% round 20px)" : "inset(100% 0% 0% 0% round 20px)" },
+        show: { opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0% round 20px)", transition: { duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: (index % 3) * 0.12 } },
+      }}
+      initial="hidden" animate={seen ? "show" : "hidden"} whileHover="zoom" whileTap={{ scale: 0.97 }}
+      style={{ rotateX: rx, rotateY: ry, transformPerspective: 900 }}
+      onPointerMove={live ? move : undefined} onPointerLeave={live ? rest : undefined}
+      onClick={() => onOpen(index)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(index); } }}>
+      <motion.div className="gal-pan" style={{ x: px, y: py }}>
+        <motion.div className="gal-drift" style={reduce ? undefined : { y: drift }}
+          variants={{ hidden: { scale: 1.45 }, show: { scale: 1.14, transition: { duration: 1.4, ease: [0.16, 1, 0.3, 1] } }, zoom: { scale: 1.24, transition: { type: "spring", stiffness: 160, damping: 20 } } }}>
+          <motion.img layoutId={"ph-" + file} src={"/img/" + file} alt={alt} loading="lazy" style={focus ? { objectPosition: focus } : undefined} />
+        </motion.div>
+      </motion.div>
+      {live ? <motion.span className="gal-light" aria-hidden="true" style={{ background: light }} variants={{ hidden: { opacity: 0 }, show: { opacity: 0 }, zoom: { opacity: 1 } }} /> : null}
+      <motion.span className="gal-view" aria-hidden="true"
+        variants={{ hidden: { opacity: 0, y: -10, scale: 0.8 }, show: { opacity: 0, y: -10, scale: 0.8 }, zoom: { opacity: 1, y: 0, scale: 1, transition: { type: "spring", bounce: 0.45, visualDuration: 0.35 } } }}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>
+        {t("View photo")}
+      </motion.span>
+      <motion.figcaption variants={{ hidden: { y: 24, opacity: 0 }, show: { y: 0, opacity: 1, transition: { delay: 0.35, duration: 0.5 } }, zoom: { y: -6 } }}>
+        <span>{t(caption)}</span>
+        <motion.i className="gal-line" variants={{ hidden: { scaleX: 0 }, show: { scaleX: 0 }, zoom: { scaleX: 1, transition: { duration: 0.35, ease: "easeOut" } } }} />
+      </motion.figcaption>
+    </motion.figure>
+    </div>
+  );
+}
+
 export function Facilities() {
   const { t } = useLang();
   const [shown, setShown] = useState(null);                    // index of the photo open in the lightbox
   return (
     <section id="facilities" className="alt has-deco"><Deco layout={1} id="facilities" /><div className="wrap">
       <Heading title={t("Inside the hospital")} lead={t("Consultation, tests, medicines, surgery and admission in one building.")} />
-      <motion.div className="gal" variants={stagger(0.09)} initial="hidden" whileInView="show" viewport={VIEW}>
-        {PHOTOS.map(([file, alt, caption, focus], i) => (
-          <motion.figure key={file} variants={rise({ y: 40, scale: 0.92 })} whileHover="zoom" className="gal-open" role="button" tabIndex={0} aria-haspopup="dialog"
-            onClick={() => setShown(i)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setShown(i); } }}>
-            <motion.img layoutId={"ph-" + file} src={"/img/" + file} alt={alt} loading="lazy" style={focus ? { objectPosition: focus } : undefined}
-              variants={{ zoom: { scale: 1.09 } }} transition={{ type: "spring", stiffness: 200, damping: 20 }} />
-            <figcaption>{t(caption)}</figcaption>
-          </motion.figure>
-        ))}
-      </motion.div>
+      <div className="gal">
+        {PHOTOS.map((photo, i) => <PhotoCard key={photo[0]} photo={photo} index={i} onOpen={setShown} />)}
+      </div>
       <AnimatePresence>{shown !== null ? <Lightbox key="lb" index={shown} setIndex={setShown} /> : null}</AnimatePresence>
       <motion.ul className="faclist" variants={stagger(0.05)} initial="hidden" whileInView="show" viewport={VIEW}>
         {FACILITIES.map(([bold, rest]) => <motion.li key={bold} variants={rise({ x: -18 })}><b>{t(bold)}</b>{rest ? t(rest) : null}</motion.li>)}

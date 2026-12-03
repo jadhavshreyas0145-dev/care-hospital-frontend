@@ -357,3 +357,17 @@ nav a.on{color:var(--teal)}
 .lightbox-nav{position:absolute;top:50%;margin-top:-24px;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;font-size:20px;cursor:pointer}
 .lightbox-nav.prev{left:18px}.lightbox-nav.next{right:18px}
 @media(max-width:640px){.lightbox-nav{top:auto;bottom:60px;margin:0}.doc.sheet{padding:22px}}
+
+/* ---- hospital photo boxes: wipe-in, scroll drift, tilt, pan, light and "View photo" tag ---- */
+.gal figure{transform-style:preserve-3d;will-change:transform}
+.gal figure:hover{box-shadow:0 30px 60px -28px rgba(37,99,235,.55)}
+.gal figure:hover img{transform:none}
+.gal-pan,.gal-drift{display:block;will-change:transform}
+.gal-light{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light}
+.gal-view{position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;
+  background:rgba(11,23,48,.55);border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none}
+.gal-view svg{width:15px;height:15px}
+.gal figcaption{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.gal-line{display:block;width:44px;height:3px;border-radius:3px;background:linear-gradient(90deg,#60a5fa,#22d3ee);transform-origin:0 50%}
+@media(hover:none){.gal-view{opacity:.9!important;transform:none!important;padding:8px;font-size:0;gap:0}}
+.gal-cell{min-width:0;perspective:900px}
