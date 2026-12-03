@@ -94,6 +94,16 @@
   @media(min-width:881px){footer{padding-bottom:22px}}
   @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<script>
+  /* motion: hide the hero text for a moment so it can animate in; always released after 2.5 s even if the script never loads */
+  (function () {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var r = document.documentElement; r.classList.add("fx-pre");
+    setTimeout(function () { r.classList.remove("fx-pre"); }, 2500);
+  })();
+</script>
+<style>html.fx-pre .hero .pill,html.fx-pre .hero h1,html.fx-pre .hero h1+p,html.fx-pre .hero .cta .btn,html.fx-pre .hero .stat,html.fx-pre .hero .ticks li,html.fx-pre .hero .card{opacity:0}</style>
+<noscript><style>html.fx-pre .hero *{opacity:1!important}</style></noscript>
 </head>
 <body>
 
@@ -207,5 +217,7 @@
   });
 })();
 </script>
+<script src="vendor/motion.js"></script>
+<script src="motion-fx.js"></script>
 </body>
 </html>
