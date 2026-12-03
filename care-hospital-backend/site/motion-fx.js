@@ -82,7 +82,34 @@
   reveal($$(".gal figure"), { y: [40, 0], scale: [0.92, 1] }, { delay: stagger(0.09) });
   reveal($$(".faclist li"), { x: [-18, 0] }, { delay: stagger(0.05) });
   reveal($$("#why .card, .three .why"), { y: [36, 0], rotateX: [12, 0] }, { delay: stagger(0.12) });
-  $$(".book").forEach(function (b) { reveal([b], { y: [36, 0], scale: [0.97, 1] }); });
+  $$(".book-split, .call-split .book").forEach(function (b) { reveal([b], { y: [36, 0], scale: [0.97, 1] }); });
+  reveal($$(".call-copy > *").filter(function (e) { return e.id !== "helper"; }), { x: [-24, 0] });
+  (function () {                                        // symptom helper: chips cascade in, the answer bubble pops
+    var chipsBox = $("#helperChips"), out = $("#helperOut"); if (!chipsBox || !out) return;
+    var shown = false, cascade = function () {
+      var c = $$(".hchip", chipsBox); if (c.length) animate(c, { opacity: [0, 1], scale: [0.6, 1], y: [10, 0] }, { type: "spring", bounce: 0.4, visualDuration: 0.4, delay: stagger(0.04) });
+    };
+    inView(chipsBox, function () { shown = true; cascade(); }, { amount: 0.2 });
+    new MutationObserver(function () { if (shown) cascade(); }).observe(chipsBox, { childList: true });
+    new MutationObserver(function () {
+      if (!out.firstChild) return;
+      animate(out, { opacity: [0, 1], scale: [0.85, 1], y: [14, 0] }, { type: "spring", bounce: 0.45, visualDuration: 0.45 });
+      animate($$(":scope > *", out), { opacity: [0, 1], x: [-10, 0] }, { duration: 0.3, delay: stagger(0.06, { startDelay: 0.1 }) });
+      var f = $("#callForm input[name=interest]"); if (f) animate(f, { boxShadow: ["0 0 0 0px rgba(37,99,235,.55)", "0 0 0 8px rgba(37,99,235,0)"] }, { duration: 0.9 });
+    }).observe(out, { childList: true });
+  })();
+  (function () {                                        // "how it works" panel: steps arrive one by one, the glow drifts
+    var side = $(".book-side"); if (!side) return;
+    var steps = $$(".bs-steps li", side), nums = $$(".bs-steps .n", side);
+    steps.forEach(function (e) { e.style.opacity = "0"; });
+    inView(side, function () {
+      animate(steps, { opacity: [0, 1], x: [-22, 0] }, { type: "spring", bounce: 0.25, visualDuration: 0.5, delay: stagger(0.22, { startDelay: 0.25 }) });
+      animate(nums, { scale: [0, 1] }, { type: "spring", bounce: 0.55, visualDuration: 0.5, delay: stagger(0.22, { startDelay: 0.3 }) });
+    }, { amount: 0.3 });
+    $$(".bs-blob", side).forEach(function (b, i) {
+      animate(b, { x: [0, i ? 40 : -30, 0], y: [0, i ? -30 : 36, 0], scale: [1, 1.18, 1] }, { duration: 9 + i * 3, ease: "easeInOut", repeat: Infinity });
+    });
+  })();
   reveal($$(".contact .phones a, .contact .info, .contact .cta .btn, .where .wrap > *"), { y: [22, 0] }, { delay: stagger(0.06) });
 
   /* ---- 6. doctor cards: cascade in whenever the list is drawn or filtered ---- */
