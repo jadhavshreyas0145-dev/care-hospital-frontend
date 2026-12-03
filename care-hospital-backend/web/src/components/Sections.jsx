@@ -1,6 +1,7 @@
-import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useLang } from "../lib/i18n.jsx";
-import { Heading, PressLink, SPRING, VIEW, rise, stagger } from "../lib/motion.jsx";
+import { Heading, PressLink, SPRING, Tilt, VIEW, rise, stagger } from "../lib/motion.jsx";
 import { MAPS, TEL, TEL2, WA } from "../lib/config.js";
 import Deco from "./Deco.jsx";
 
@@ -18,20 +19,46 @@ const FACILITIES = [
   ["Pharmacy", " inside the hospital"], ["Waiting areas", " on the ground and first floor"],
 ];
 
+/** Full-screen photo. It grows out of the thumbnail; drag it down, press Esc or tap outside to close; arrows move between photos. */
+function Lightbox({ index, setIndex }) {
+  const { t } = useLang();
+  const [file, alt, caption] = PHOTOS[index];
+  const go = step => setIndex((index + step + PHOTOS.length) % PHOTOS.length);
+  useEffect(() => {
+    const onKey = e => { if (e.key === "Escape") setIndex(null); else if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  });
+  return (
+    <motion.div className="lightbox" role="dialog" aria-modal="true" aria-label={caption} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIndex(null)}>
+      <motion.img key={file} layoutId={"ph-" + file} src={"/img/" + file} alt={alt} onClick={e => e.stopPropagation()}
+        drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={0.7} onDragEnd={(e, info) => { if (Math.abs(info.offset.y) > 110) setIndex(null); }}
+        transition={{ type: "spring", stiffness: 300, damping: 30 }} />
+      <motion.p className="lightbox-cap" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.15 } }}>{t(caption)} <span>{index + 1} / {PHOTOS.length}</span></motion.p>
+      <button className="lightbox-nav prev" type="button" aria-label="Previous photo" onClick={e => { e.stopPropagation(); go(-1); }}>{"\u2190"}</button>
+      <button className="lightbox-nav next" type="button" aria-label="Next photo" onClick={e => { e.stopPropagation(); go(1); }}>{"\u2192"}</button>
+      <button className="lightbox-x" type="button" aria-label="Close" autoFocus onClick={() => setIndex(null)}>×</button>
+    </motion.div>
+  );
+}
+
 export function Facilities() {
   const { t } = useLang();
+  const [shown, setShown] = useState(null);                    // index of the photo open in the lightbox
   return (
     <section id="facilities" className="alt has-deco"><Deco layout={1} id="facilities" /><div className="wrap">
       <Heading title={t("Inside the hospital")} lead={t("Consultation, tests, medicines, surgery and admission in one building.")} />
       <motion.div className="gal" variants={stagger(0.09)} initial="hidden" whileInView="show" viewport={VIEW}>
-        {PHOTOS.map(([file, alt, caption, focus]) => (
-          <motion.figure key={file} variants={rise({ y: 40, scale: 0.92 })} whileHover="zoom">
-            <motion.img src={"/img/" + file} alt={alt} loading="lazy" style={focus ? { objectPosition: focus } : undefined}
+        {PHOTOS.map(([file, alt, caption, focus], i) => (
+          <motion.figure key={file} variants={rise({ y: 40, scale: 0.92 })} whileHover="zoom" className="gal-open" role="button" tabIndex={0} aria-haspopup="dialog"
+            onClick={() => setShown(i)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setShown(i); } }}>
+            <motion.img layoutId={"ph-" + file} src={"/img/" + file} alt={alt} loading="lazy" style={focus ? { objectPosition: focus } : undefined}
               variants={{ zoom: { scale: 1.09 } }} transition={{ type: "spring", stiffness: 200, damping: 20 }} />
             <figcaption>{t(caption)}</figcaption>
           </motion.figure>
         ))}
       </motion.div>
+      <AnimatePresence>{shown !== null ? <Lightbox key="lb" index={shown} setIndex={setShown} /> : null}</AnimatePresence>
       <motion.ul className="faclist" variants={stagger(0.05)} initial="hidden" whileInView="show" viewport={VIEW}>
         {FACILITIES.map(([bold, rest]) => <motion.li key={bold} variants={rise({ x: -18 })}><b>{t(bold)}</b>{rest ? t(rest) : null}</motion.li>)}
       </motion.ul>
@@ -56,9 +83,10 @@ export function Why() {
       <Heading title={t("Why families choose Care")} lead={t("One hospital in your neighbourhood for everyday illness and specialist treatment.")} />
       <motion.div className="three" variants={stagger(0.12)} initial="hidden" whileInView="show" viewport={VIEW} style={{ perspective: 900 }}>
         {REASONS.map(([icon, title, text]) => (
-          <motion.div className="card" key={title} variants={rise({ y: 36, rotateX: 12 })}
-            whileHover={{ y: -7, scale: 1.015, transition: { type: "spring", stiffness: 380, damping: 22 } }}>
-            <span className="ico" aria-hidden="true">{icon}</span><b>{t(title)}</b><p>{t(text)}</p>
+          <motion.div key={title} variants={rise({ y: 36 })} style={{ perspective: 900 }}>
+            <Tilt className="card" whileHover={{ scale: 1.02 }}>
+              <motion.span className="ico" aria-hidden="true" style={{ translateZ: 30 }} whileHover={{ rotate: [0, -12, 10, 0], transition: { duration: 0.5 } }}>{icon}</motion.span><b>{t(title)}</b><p>{t(text)}</p>
+            </Tilt>
           </motion.div>
         ))}
       </motion.div>

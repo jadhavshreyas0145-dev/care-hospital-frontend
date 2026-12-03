@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { animate, motion, useReducedMotion } from "framer-motion";
+import { animate, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useLang } from "../lib/i18n.jsx";
-import { PressLink, stagger } from "../lib/motion.jsx";
+import { Magnetic, PressLink, Words, stagger } from "../lib/motion.jsx";
 import { TEL, WA } from "../lib/config.js";
 
 /* Wide screens that are not saving data get the video layout; phones keep the light photo layout. */
@@ -27,11 +27,14 @@ function CountUp({ value }) {
 }
 
 export default function Hero({ specCount, docCount }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const reduce = useReducedMotion();
   const [vmode] = useState(wantsVideo);
   const [playing, setPlaying] = useState(false);
   const heroRef = useRef(null), videoRef = useRef(null), mediaRef = useRef(null);
+  /* as the hero scrolls away, its text drifts down, shrinks a little and fades */
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+  const drift = useTransform(scrollYProgress, [0, 1], [0, 110]), fade = useTransform(scrollYProgress, [0, 0.75], [1, 0.1]), shrink = useTransform(scrollYProgress, [0, 1], [1, 0.94]);
 
   /* Background video: silent, looped, paused when off screen; if anything fails the poster photo simply stays. */
   useEffect(() => {
@@ -69,14 +72,14 @@ export default function Hero({ specCount, docCount }) {
         <video ref={videoRef} muted loop playsInline preload="none" tabIndex={-1} disablePictureInPicture disableRemotePlayback />
       </div>
       <div className="wrap hero-grid">
-        <motion.div variants={stagger(0.07, 0.1)} initial="hidden" animate="show">
+        <motion.div variants={stagger(0.07, 0.1)} initial="hidden" animate="show" style={reduce ? undefined : { y: drift, opacity: fade, scale: shrink, transformOrigin: "0% 50%" }}>
           <motion.span className="pill" variants={item}><span className="dot" aria-hidden="true" />{t("Open 24 hours · emergency service")}</motion.span>
-          <motion.h1 variants={item}>{t("Specialist doctors for your whole family, close to home in Ghatkopar.")}</motion.h1>
+          <Words key={lang} text={t("Specialist doctors for your whole family, close to home in Ghatkopar.")} />
           <motion.p variants={item}>{t("From a child's fever to heart, kidney and bone care, see the right specialist under one roof. Call us and we will book your consultation.")}</motion.p>
           <div className="cta">
-            <PressLink className="btn btn-light" href={TEL} variants={item}>{t("Call to book: 80979 96418")}</PressLink>
-            <PressLink className="btn btn-wa" href={WA} target="_blank" rel="noopener" variants={item}>{t("WhatsApp us")}</PressLink>
-            <PressLink className="btn btn-ghost" href="#doctors" variants={item}>{t("See doctors & OPD timings")}</PressLink>
+            <Magnetic><PressLink className="btn btn-light" href={TEL} variants={item}>{t("Call to book: 80979 96418")}</PressLink></Magnetic>
+            <Magnetic><PressLink className="btn btn-wa" href={WA} target="_blank" rel="noopener" variants={item}>{t("WhatsApp us")}</PressLink></Magnetic>
+            <Magnetic><PressLink className="btn btn-ghost" href="#doctors" variants={item}>{t("See doctors & OPD timings")}</PressLink></Magnetic>
           </div>
           <div className="stats">
             <motion.div className="stat" variants={item}><b><CountUp value={specCount} /></b><span>{t("Specialities")}</span></motion.div>

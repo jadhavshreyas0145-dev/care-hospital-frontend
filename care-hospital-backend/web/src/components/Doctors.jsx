@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { useLang } from "../lib/i18n.jsx";
 import { Heading, PressButton, PressLink, SPRING, VIEW } from "../lib/motion.jsx";
@@ -44,14 +44,16 @@ function SpecArt({ icon, name }) {
 }
 
 /** Large card that walks through the specialities one at a time (arrows, dots, swipe). */
-function SpecShowcase({ names, doctors, index, setIndex, onFind, onBook, canBook }) {
+function SpecShowcase({ names, doctors, index, setIndex: setIndexRaw, onFind, onBook, canBook }) {
   const { t } = useLang();
   const touchX = useRef(null);
+  const [dir, setDir] = useState(1);                          // which way the card is travelling: 1 forward, -1 back
+  const setIndex = next => { setDir(next >= index ? 1 : -1); setIndexRaw(next); };
   if (!names.length) return null;
   const i = ((index % names.length) + names.length) % names.length;
   const name = names[i], info = SPEC_INFO[name] || ["stetho", "", []];
   const who = doctors.filter(d => d.speciality === name).map(d => d.name).join(", ");
-  const kids = { hidden: { opacity: 0, x: 28 }, show: { opacity: 1, x: 0, transition: { type: "spring", bounce: 0.15, visualDuration: 0.4 } } };
+  const kids = { hidden: d => ({ opacity: 0, x: 44 * d }), show: { opacity: 1, x: 0, transition: { type: "spring", bounce: 0.15, visualDuration: 0.4 } } };
   return (
     <motion.div className="spec-show" id="specShow" aria-roledescription="carousel" aria-label="Specialities"
       initial={{ opacity: 0, y: 40, scale: 0.97 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={VIEW} transition={SPRING}
@@ -61,9 +63,9 @@ function SpecShowcase({ names, doctors, index, setIndex, onFind, onBook, canBook
         if (Math.abs(dx) > 50) setIndex(i + (dx < 0 ? 1 : -1));
       }}>
       <div className="spec-card">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div className="spec-body" key={name} initial="hidden" animate="show" exit={{ opacity: 0, x: -18, transition: { duration: 0.14 } }}
-            variants={{ hidden: {}, show: { transition: { staggerChildren: 0.045 } } }}>
+        <AnimatePresence mode="wait" initial={false} custom={dir}>
+          <motion.div className="spec-body" key={name} custom={dir} initial="hidden" animate="show" exit="leave"
+            variants={{ hidden: {}, show: { transition: { staggerChildren: 0.045 } }, leave: d => ({ opacity: 0, x: -36 * d, transition: { duration: 0.16 } }) }}>
             <motion.span className="spec-count" variants={kids}>{pad(i + 1) + " / " + pad(names.length)}</motion.span>
             <motion.h3 variants={kids}>{t(name)}</motion.h3>
             {info[1] ? <motion.p variants={kids}>{t(info[1])}</motion.p> : null}
@@ -93,11 +95,43 @@ function SpecShowcase({ names, doctors, index, setIndex, onFind, onBook, canBook
 const card = {
   hidden: { opacity: 0, y: 26, scale: 0.95 },
   show: i => ({ opacity: 1, y: 0, scale: 1, transition: { type: "spring", bounce: 0.25, visualDuration: 0.45, delay: Math.min(i, 16) * 0.035 } }),
+  gone: { opacity: 0, scale: 0.85, transition: { duration: 0.18 } },
 };
+
+/** The doctor card grows into this sheet (shared-element animation). Esc, the backdrop or the close button shut it. */
+function DoctorSheet({ doctor, onClose, canBook, onBook }) {
+  const { t } = useLang();
+  useEffect(() => {
+    const onKey = e => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return (
+    <motion.div className="sheet-back" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
+      <motion.div className="doc sheet" layoutId={"doc-" + doctor.name} role="dialog" aria-modal="true" aria-label={doctor.name} onClick={e => e.stopPropagation()}
+        transition={{ type: "spring", stiffness: 320, damping: 30 }}>
+        <button className="sheet-x" type="button" aria-label="Close" onClick={onClose} autoFocus>×</button>
+        <motion.span layout="position" className="spec">{t(doctor.speciality)}</motion.span>
+        <motion.h3 layout="position">{doctor.name}</motion.h3>
+        {doctor.qualification ? <motion.span layout="position" className="deg">{doctor.qualification}</motion.span> : null}
+        <motion.span layout="position" className="time">{doctor.timing}</motion.span>
+        <motion.div className="sheet-more" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.18 } }} exit={{ opacity: 0, transition: { duration: 0.08 } }}>
+          {(SPEC_INFO[doctor.speciality] || [])[1] ? <p>{t(SPEC_INFO[doctor.speciality][1])}</p> : null}
+          <p className="sheet-note">{t("Please call and confirm the consultant's availability and timing before you visit.")}</p>
+          <div className="sheet-actions">
+            <PressLink className="btn btn-primary" href={TEL}>{t("Call to book")}</PressLink>
+            {canBook ? <PressButton className="btn btn-line" type="button" onClick={() => { onClose(); onBook(doctor.speciality); }}>{t("Book appointment")}</PressButton> : null}
+          </div>
+        </motion.div>
+      </motion.div>
+    </motion.div>
+  );
+}
 
 export default function Doctors({ doctors, specs, active, setActive, canBook, onBook }) {
   const { t } = useLang();
   const [index, setIndex] = useState(0);
+  const [open, setOpen] = useState(null);                      // doctor whose detail sheet is showing
   const find = name => { setActive(name); jump("chips"); };
   const list = doctors.filter(d => active === "All" || d.speciality === active);
   return (
@@ -106,21 +140,29 @@ export default function Doctors({ doctors, specs, active, setActive, canBook, on
       <SpecShowcase names={specs} doctors={doctors} index={index} setIndex={setIndex} onFind={find} onBook={onBook} canBook={canBook} />
       <div className="chips" id="chips" role="group" aria-label="Filter by speciality">
         {["All", ...specs].map(s => (
-          <PressButton key={s} className="chip" type="button" aria-pressed={s === active} onClick={() => setActive(s)}>{t(s)}</PressButton>
+          <PressButton key={s} className="chip" type="button" aria-pressed={s === active} onClick={() => setActive(s)}>
+            {s === active ? <motion.span className="chip-pill" layoutId="chip-pill" transition={{ type: "spring", stiffness: 420, damping: 32 }} /> : null}
+            <span className="chip-t">{t(s)}</span>
+          </PressButton>
         ))}
       </div>
       <div className="grid" id="grid" aria-live="polite">
-        {list.map((d, i) => (
-          <motion.article className="doc" key={active + "|" + d.name} custom={i} variants={card} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.05 }}
-            whileHover={{ y: -7, scale: 1.015, transition: { type: "spring", stiffness: 380, damping: 22 } }}>
-            <span className="spec">{t(d.speciality)}</span>
-            <h3>{d.name}</h3>
-            {d.qualification ? <span className="deg">{d.qualification}</span> : null}
-            <span className="time">{d.timing}</span>
-            <a href={TEL}>{t("Call to book")}</a>
-          </motion.article>
-        ))}
+        <AnimatePresence mode="popLayout" initial={false}>
+          {list.map((d, i) => (
+            <motion.article className="doc doc-open" key={d.name} layout layoutId={"doc-" + d.name} custom={i} variants={card} initial="hidden" whileInView="show" exit="gone" viewport={{ once: true, amount: 0.05 }}
+              whileHover={{ y: -7, scale: 1.015, transition: { type: "spring", stiffness: 380, damping: 22 } }}
+              role="button" tabIndex={0} aria-haspopup="dialog" onClick={e => { if (!e.target.closest("a")) setOpen(d); }}
+              onKeyDown={e => { if ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) { e.preventDefault(); setOpen(d); } }}>
+              <motion.span layout="position" className="spec">{t(d.speciality)}</motion.span>
+              <motion.h3 layout="position">{d.name}</motion.h3>
+              {d.qualification ? <motion.span layout="position" className="deg">{d.qualification}</motion.span> : null}
+              <motion.span layout="position" className="time">{d.timing}</motion.span>
+              <a href={TEL}>{t("Call to book")}</a>
+            </motion.article>
+          ))}
+        </AnimatePresence>
       </div>
+      <AnimatePresence>{open ? <DoctorSheet key="sheet" doctor={open} onClose={() => setOpen(null)} canBook={canBook} onBook={onBook} /> : null}</AnimatePresence>
       <p className="note">{t("Please call and confirm the consultant's availability and timing before you visit.")}</p>
     </div></section>
   );

@@ -50,6 +50,24 @@ export default function Header({ live }) {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
   const close = e => { if (e.target.closest("a")) setOpen(false); };
+  const [spot, setSpot] = useState("");                        // id of the section currently on screen
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return undefined;
+    const seen = new Map();
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => seen.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0));
+      let best = "", top = 0; seen.forEach((v, k) => { if (v > top) { top = v; best = k; } });
+      setSpot(best);
+    }, { rootMargin: "-35% 0px -45% 0px", threshold: [0, 0.01, 0.2, 0.5] });
+    ["doctors", "book", "facilities", "why", "contact"].forEach(id => { const n = document.getElementById(id); if (n) io.observe(n); });
+    return () => io.disconnect();
+  }, [live]);
+  const Item = ({ id, href, children }) => (
+    <a href={href || "#" + id} className={spot === id ? "on" : undefined}>
+      {children}
+      {id && spot === id ? <motion.span className="nav-ind" layoutId="nav-ind" transition={{ type: "spring", stiffness: 380, damping: 30 }} /> : null}
+    </a>
+  );
   return (
     <header className={"site-header" + (open ? " open" : "")}><div className="wrap">
       <a className="brand" href="#top" aria-label="Care Multispeciality Hospital home">
@@ -57,12 +75,12 @@ export default function Header({ live }) {
         <span><strong>CARE MULTISPECIALITY HOSPITAL</strong><span>{t("Ghatkopar (West), Mumbai")}</span></span>
       </a>
       <nav aria-label="Main" id="mainNav" onClick={close}>
-        <a href="#doctors">{t("Doctors & timings")}</a>
-        {live ? <a href="#book">{t("Book online")}</a> : null}
-        {live ? <a href="/patient.html">{t("Patient login")}</a> : null}
-        <a href="#facilities">{t("Facilities")}</a>
-        <a href="#why">{t("Why Care")}</a>
-        <a href="#contact">{t("Contact")}</a>
+        <Item id="doctors">{t("Doctors & timings")}</Item>
+        {live ? <Item id="book">{t("Book online")}</Item> : null}
+        {live ? <Item href="/patient.html">{t("Patient login")}</Item> : null}
+        <Item id="facilities">{t("Facilities")}</Item>
+        <Item id="why">{t("Why Care")}</Item>
+        <Item id="contact">{t("Contact")}</Item>
       </nav>
       <div className="header-actions">
         <button className="menu-toggle" type="button" aria-label="Menu" aria-expanded={open} aria-controls="mainNav" onClick={() => setOpen(!open)}><i /></button>
