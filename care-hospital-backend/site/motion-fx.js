@@ -112,6 +112,56 @@
   })();
   reveal($$(".contact .phones a, .contact .info, .contact .cta .btn, .where .wrap > *"), { y: [22, 0] }, { delay: stagger(0.06) });
 
+  /* ---- 5b. forms: fields arrive one by one, react to focus, shake on a problem, celebrate on success ---- */
+  $$("form").forEach(function (form) {
+    var fields = $$("label, button[type=submit]", form).filter(function (e) { return !e.classList.contains("hp") && !e.hidden; });
+    if (!fields.length) return;
+    fields.forEach(function (e) { e.style.opacity = "0"; });
+    inView(form, function () {
+      animate(fields, { opacity: [0, 1], y: [18, 0] }, { type: "spring", bounce: 0.2, visualDuration: 0.45, delay: stagger(0.055, { startDelay: 0.2 }) });
+    }, { amount: 0.15 });
+    new MutationObserver(function () {                  // a field that was hidden at first (the time slot) must not stay invisible
+      $$("label", form).forEach(function (l) { if (!l.hidden && l.style.opacity === "0" && fields.indexOf(l) < 0) { fields.push(l); animate(l, { opacity: [0, 1], y: [12, 0] }, SPRING); } });
+    }).observe(form, { attributes: true, attributeFilter: ["hidden"], subtree: true });
+    $$("label", form).forEach(function (l) { if (l.hidden && !l.classList.contains("hp")) l.style.opacity = "0"; });
+
+    form.addEventListener("focusin", function (e) {
+      var lab = e.target.closest && e.target.closest("label"); if (!lab || e.target.type === "checkbox") return;
+      animate(lab, { x: 4 }, { type: "spring", stiffness: 420, damping: 24 });
+      animate(e.target, { scale: [0.985, 1] }, { type: "spring", stiffness: 380, damping: 16 });
+    });
+    form.addEventListener("focusout", function (e) {
+      var lab = e.target.closest && e.target.closest("label"); if (lab && e.target.type !== "checkbox") animate(lab, { x: 0 }, { type: "spring", stiffness: 300, damping: 22 });
+    });
+    form.addEventListener("change", function (e) {
+      var t = e.target;
+      if (t.type === "checkbox") animate(t, { scale: [0.6, 1.25, 1], rotate: [0, t.checked ? 12 : -12, 0] }, { duration: 0.45, ease: "easeOut" });
+      else if (t.tagName === "SELECT" || t.type === "date") animate(t, { scale: [1.03, 1] }, { type: "spring", stiffness: 360, damping: 14 });
+    });
+
+    var res = $("[role=status]", form), btn = $("button[type=submit]", form);
+    if (res) new MutationObserver(function () {
+      var box = res.firstElementChild; if (!box) return;
+      var ok = /\bok\b/.test(box.className), err = /\berr\b/.test(box.className);
+      animate(box, { opacity: [0, 1], y: [14, 0], scale: [0.92, 1] }, { type: "spring", bounce: 0.4, visualDuration: 0.45 });
+      if (err) animate(form, { x: [0, -10, 10, -7, 7, -3, 0] }, { duration: 0.5, ease: "easeInOut" });
+      if (ok && btn && box.textContent.indexOf("\u2026") < 0) burst(btn);     // not for the "Sending…" line
+    }).observe(res, { childList: true });
+  });
+  function burst(at) {                                    // a small spray of dots from the button when a request goes through
+    var r = at.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var colors = ["#2563eb", "#0ea5e9", "#06b6d4", "#22c55e", "#f59e0b"];
+    for (var i = 0; i < 18; i++) (function (i) {
+      var d = document.createElement("span"), a = (Math.PI * 2 * i) / 18 + Math.random() * 0.4, dist = 70 + Math.random() * 90, sz = 6 + Math.random() * 6;
+      d.setAttribute("aria-hidden", "true");
+      d.style.cssText = "position:fixed;z-index:300;pointer-events:none;border-radius:50%;left:" + (cx - sz / 2) + "px;top:" + (cy - sz / 2) + "px;width:" + sz + "px;height:" + sz + "px;background:" + colors[i % colors.length];
+      document.body.appendChild(d);
+      animate(d, { x: [0, Math.cos(a) * dist], y: [0, Math.sin(a) * dist + 40], opacity: [1, 0], scale: [1, 0.3] }, { duration: 0.9 + Math.random() * 0.4, ease: [0.16, 1, 0.3, 1] })
+        .then(function () { d.remove(); });
+    })(i);
+    animate(at, { scale: [1, 1.05, 1] }, { duration: 0.4 });
+  }
+
   /* ---- 6. doctor cards: cascade in whenever the list is drawn or filtered ---- */
   var grid = $("#grid");
   if (grid) {
