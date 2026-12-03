@@ -5,6 +5,50 @@
   "use strict";
   var root = document.documentElement, M = window.Motion;
   var done = function () { root.classList.remove("fx-pre"); };
+
+  /* ---- 0. background decoration (static; drawn even when motion is off, animated further down) ---- */
+  var decos = [];
+  (function () {
+    var css = document.createElement("style");
+    css.textContent =
+      "section.has-deco{position:relative;isolation:isolate;overflow:hidden}" +
+      ".deco{position:absolute;inset:0;z-index:-1;pointer-events:none}" +
+      ".deco>*{position:absolute}" +
+      ".deco-orb{border-radius:50%;filter:blur(70px);opacity:.38}" +
+      "html[data-theme=dark] .deco-orb{opacity:.2}" +
+      ".deco-dots{width:260px;height:200px;opacity:.5;background-image:radial-gradient(circle,var(--teal,#2563eb) 1.6px,transparent 1.8px);background-size:22px 22px;" +
+      "-webkit-mask-image:radial-gradient(closest-side,#000,transparent);mask-image:radial-gradient(closest-side,#000,transparent)}" +
+      ".deco-plus{color:var(--teal,#2563eb);opacity:.28}.deco-plus svg{display:block;width:100%;height:100%}" +
+      ".deco-ring{border-radius:50%;border:2px solid var(--teal,#2563eb);opacity:.2}" +
+      ".deco-ring.dash{border-style:dashed;opacity:.26}" +
+      ".deco-ecg{left:0;right:0;width:100%;height:90px;opacity:.5}" +
+      "html[data-theme=dark] .deco-ecg{opacity:.4}" +
+      "@media(max-width:700px){.deco-orb{filter:blur(50px)}.deco .hide-m{display:none}.deco-dots{width:170px;height:140px}.deco-ecg{height:60px}.deco-ring{opacity:.12}.deco-orb{width:260px!important;height:260px!important}}";
+    document.head.appendChild(css);
+    var PLUS = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/></svg>';
+    var ECG = function (id) { return '<svg viewBox="0 0 1200 90" preserveAspectRatio="none" fill="none"><defs><linearGradient id="' + id + '" x1="0" x2="1"><stop offset="0" stop-color="#2563eb" stop-opacity="0"/><stop offset=".25" stop-color="#2563eb"/><stop offset=".75" stop-color="#06b6d4"/><stop offset="1" stop-color="#06b6d4" stop-opacity="0"/></linearGradient></defs>' +
+      '<path pathLength="1" stroke="url(#' + id + ')" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M0 50H300l18-8 16 8h26l12-34 16 62 14-40 10 12h200l18-8 16 8h26l12-34 16 62 14-40 10 12H1200"/></svg>'; };
+    /* each layout: [kind, css, extra class] ; two layouts alternate so neighbouring sections do not look the same */
+    var LAY = [
+      [["orb", "width:420px;height:420px;right:-140px;top:130px;background:#22d3ee"], ["orb", "width:380px;height:380px;left:-150px;bottom:130px;background:#6366f1"],
+       ["dots", "right:4%;bottom:46px"], ["plus", "width:34px;height:34px;right:9%;top:70px"], ["plus", "width:18px;height:18px;right:15%;top:150px", "hide-m"],
+       ["plus", "width:22px;height:22px;left:3%;top:42%", "hide-m"], ["ring", "width:120px;height:120px;left:-40px;top:60px", "dash"], ["ring", "width:54px;height:54px;right:22%;bottom:60px", "hide-m"]],
+      [["orb", "width:400px;height:400px;left:-150px;top:130px;background:#3b82f6"], ["orb", "width:360px;height:360px;right:-130px;bottom:130px;background:#a78bfa"],
+       ["dots", "left:3%;top:50px"], ["plus", "width:30px;height:30px;left:46%;top:54px", "hide-m"], ["plus", "width:20px;height:20px;right:5%;top:38%"],
+       ["plus", "width:16px;height:16px;left:6%;bottom:80px", "hide-m"], ["ring", "width:150px;height:150px;right:-50px;top:90px", "dash"], ["ring", "width:46px;height:46px;left:12%;bottom:52px", "hide-m"], ["ecg", "bottom:6px"]]
+    ];
+    ["doctors", "facilities", "book", "why"].forEach(function (id, i) {
+      var sec = document.getElementById(id); if (!sec) return;
+      var box = document.createElement("div"); box.className = "deco"; box.setAttribute("aria-hidden", "true");
+      LAY[i % 2].forEach(function (d) {
+        var e = document.createElement("span"); e.className = "deco-" + d[0] + (d[2] ? " " + d[2] : ""); e.style.cssText = d[1];
+        if (d[0] === "plus") e.innerHTML = PLUS;                      // fixed markup written in this file
+        if (d[0] === "ecg") e.innerHTML = ECG("ecg-" + id);
+        box.appendChild(e);
+      });
+      sec.classList.add("has-deco"); sec.insertBefore(box, sec.firstChild); decos.push(box);
+    });
+  })();
   if (!M || !M.animate || !M.inView || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) { done(); return; }
   var animate = M.animate, inView = M.inView, stagger = M.stagger, scroll = M.scroll, hover = M.hover, press = M.press;
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -161,6 +205,28 @@
     })(i);
     animate(at, { scale: [1, 1.05, 1] }, { duration: 0.4 });
   }
+
+  /* ---- 5c. background decoration comes alive: glow drifts, plus signs float, rings turn, the heartbeat line draws itself ---- */
+  decos.forEach(function (box, bi) {
+    var sec = box.parentElement;
+    $$(".deco-orb", box).forEach(function (o, i) {
+      animate(o, { x: [0, i ? 60 : -50, 0], y: [0, i ? -30 : 30, 0], scale: [1, 1.1, 1] }, { duration: 14 + i * 5 + bi * 2, ease: "easeInOut", repeat: Infinity });
+    });
+    $$(".deco-plus", box).forEach(function (p, i) {
+      animate(p, { y: [0, -16, 0], rotate: [0, i % 2 ? -90 : 90] }, { duration: 7 + i * 2, ease: "easeInOut", repeat: Infinity, repeatType: "mirror" });
+    });
+    $$(".deco-ring", box).forEach(function (r, i) {
+      animate(r, { rotate: [0, 360] }, { duration: 40 + i * 20, ease: "linear", repeat: Infinity });
+      animate(r, { scale: [1, 1.12, 1] }, { duration: 6 + i * 3, ease: "easeInOut", repeat: Infinity });
+    });
+    var dots = $(".deco-dots", box);
+    if (dots) scroll(animate(dots, { y: [60, -60] }, { ease: "linear" }), { target: sec, offset: ["start end", "end start"] });
+    var line = $(".deco-ecg path", box);
+    if (line) {
+      line.style.strokeDasharray = "1"; line.style.strokeDashoffset = "1";
+      inView(line, function () { animate(line, { strokeDashoffset: [1, 0] }, { duration: 2.4, ease: [0.4, 0, 0.2, 1] }); }, { amount: 0.5 });
+    }
+  });
 
   /* ---- 6. doctor cards: cascade in whenever the list is drawn or filtered ---- */
   var grid = $("#grid");
