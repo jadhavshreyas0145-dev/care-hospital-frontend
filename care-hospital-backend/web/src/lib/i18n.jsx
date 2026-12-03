@@ -1,0 +1,45 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { T } from "../data/dictionary.js";
+
+/* Language switch: English, Hindi, Marathi. Components write English and call t("...");
+   text with no entry in the dictionary simply stays in English. */
+const IDX = { hi: 0, mr: 1 };
+const norm = s => s.replace(/\s+/g, " ").trim();
+const LangContext = createContext({ lang: "en", setLang: () => {}, t: s => s });
+
+function readLang() {
+  try { const saved = localStorage.getItem("care_lang"); if (saved === "hi" || saved === "mr") return saved; } catch (e) { /* private mode */ }
+  return "en";
+}
+
+export function LangProvider({ children }) {
+  const [lang, setLangState] = useState(readLang);
+  const setLang = useCallback(l => {
+    const next = l === "hi" || l === "mr" ? l : "en";
+    try { localStorage.setItem("care_lang", next); } catch (e) { /* private mode */ }
+    setLangState(next);
+  }, []);
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  const value = useMemo(() => ({
+    lang, setLang,
+    t: s => {
+      if (lang === "en" || typeof s !== "string") return s;
+      const key = norm(s), row = T[key];
+      return row ? s.replace(key, row[IDX[lang]]) : s;      // keeps the spaces around the text, like the HTML version did
+    },
+  }), [lang, setLang]);
+  return <LangContext.Provider value={value}>{children}</LangContext.Provider>;
+}
+
+export const useLang = () => useContext(LangContext);
+
+export function LangSwitch() {
+  const { lang, setLang } = useLang();
+  return (
+    <div className="langsw" role="group" aria-label="Language">
+      {[["en", "English"], ["hi", "हिंदी"], ["mr", "मराठी"]].map(([code, label]) => (
+        <button key={code} type="button" lang={code} aria-pressed={lang === code} onClick={() => setLang(code)}>{label}</button>
+      ))}
+    </div>
+  );
+}
