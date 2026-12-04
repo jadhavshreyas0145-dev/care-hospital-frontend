@@ -71,10 +71,10 @@ function SpecShowcase({ names, doctors, index, setIndex: setIndexRaw, onFind, on
   if (!names.length) return null;
   const i = ((index % names.length) + names.length) % names.length;
   const name = names[i], info = SPEC_INFO[name] || ["stetho", "", []];
-  const who = doctors.filter(d => d.speciality === name).map(d => d.name).join(", ");
+  const who = doctors.filter(d => d.speciality === name).map(d => t(d.name)).join(", ");
   const kids = { hidden: d => ({ opacity: 0, x: 44 * d }), show: { opacity: 1, x: 0, transition: { type: "spring", bounce: 0.15, visualDuration: 0.4 } } };
   return (
-    <motion.div className="spec-show" id="specShow" aria-roledescription="carousel" aria-label="Specialities"
+    <motion.div className="spec-show" id="specShow" aria-roledescription="carousel" aria-label={t("Specialities")}
       initial={{ opacity: 0, y: 40, scale: 0.97 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={VIEW} transition={SPRING}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -105,8 +105,8 @@ function SpecShowcase({ names, doctors, index, setIndex: setIndexRaw, onFind, on
         </AnimatePresence>
         <SpecArt icon={info[0]} name={name} />
       </div>
-      <button className="spec-nav spec-prev" type="button" aria-label="Previous speciality" onClick={() => setIndex(i - 1)}>{"←"}</button>
-      <button className="spec-nav spec-next" type="button" aria-label="Next speciality" onClick={() => setIndex(i + 1)}>{"→"}</button>
+      <button className="spec-nav spec-prev" type="button" aria-label={t("Previous speciality")} onClick={() => setIndex(i - 1)}>{"←"}</button>
+      <button className="spec-nav spec-next" type="button" aria-label={t("Next speciality")} onClick={() => setIndex(i + 1)}>{"→"}</button>
       <div className="spec-foot">
         <div className="spec-dots" aria-hidden="true">{names.map((n, k) => <i key={n} className={k === i ? "on" : ""} />)}</div>
         <PressButton className="btn btn-primary" type="button" onClick={() => onFind("All")}>{t("View all doctors")}</PressButton>
@@ -131,13 +131,13 @@ function DoctorSheet({ doctor, onClose, canBook, onBook }) {
   }, [onClose]);
   return (
     <motion.div className="sheet-back" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
-      <motion.div className="doc sheet" layoutId={"doc-" + doctor.name} role="dialog" aria-modal="true" aria-label={doctor.name} onClick={e => e.stopPropagation()}
+      <motion.div className="doc sheet" layoutId={"doc-" + doctor.name} role="dialog" aria-modal="true" aria-label={t(doctor.name)} onClick={e => e.stopPropagation()}
         transition={{ type: "spring", stiffness: 320, damping: 30 }}>
-        <button className="sheet-x" type="button" aria-label="Close" onClick={onClose} autoFocus>×</button>
+        <button className="sheet-x" type="button" aria-label={t("Close")} onClick={onClose} autoFocus>×</button>
         <motion.span layout="position" className="spec">{t(doctor.speciality)}</motion.span>
-        <motion.h3 layout="position">{doctor.name}</motion.h3>
-        {doctor.qualification ? <motion.span layout="position" className="deg">{doctor.qualification}</motion.span> : null}
-        <motion.span layout="position" className="time">{doctor.timing}</motion.span>
+        <motion.h3 layout="position">{t(doctor.name)}</motion.h3>
+        {doctor.qualification ? <motion.span layout="position" className="deg">{t(doctor.qualification)}</motion.span> : null}
+        <motion.span layout="position" className="time">{t(doctor.timing)}</motion.span>
         <motion.div className="sheet-more" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.18 } }} exit={{ opacity: 0, transition: { duration: 0.08 } }}>
           {(SPEC_INFO[doctor.speciality] || [])[1] ? <p>{t(SPEC_INFO[doctor.speciality][1])}</p> : null}
           <p className="sheet-note">{t("Please call and confirm the consultant's availability and timing before you visit.")}</p>
@@ -334,9 +334,9 @@ export default function Doctors({ doctors, specs, active, setActive, canBook, on
       onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget)) resumeCarousel(); }}
     >
       <motion.span layout={isDuplicate ? false : "position"} className="spec">{t(d.speciality)}</motion.span>
-      <motion.h3 layout={isDuplicate ? false : "position"}>{d.name}</motion.h3>
-      {d.qualification ? <motion.span layout={isDuplicate ? false : "position"} className="deg">{d.qualification}</motion.span> : null}
-      <motion.span layout={isDuplicate ? false : "position"} className="time">{d.timing}</motion.span>
+      <motion.h3 layout={isDuplicate ? false : "position"}>{t(d.name)}</motion.h3>
+      {d.qualification ? <motion.span layout={isDuplicate ? false : "position"} className="deg">{t(d.qualification)}</motion.span> : null}
+      <motion.span layout={isDuplicate ? false : "position"} className="time">{t(d.timing)}</motion.span>
       <a href={TEL} tabIndex={isDuplicate ? -1 : undefined}>{t("Call to book")}</a>
     </motion.article>
     ));
@@ -346,7 +346,7 @@ export default function Doctors({ doctors, specs, active, setActive, canBook, on
     <section id="doctors" className="has-deco"><Deco layout={0} id="doctors" /><div className="wrap">
       <Heading title={t("Find your doctor")} lead={t("Choose a speciality to see the consultants and their OPD timings.")} />
       <SpecShowcase names={specs} doctors={doctors} index={index} setIndex={setIndex} onFind={find} onBook={onBook} canBook={canBook} />
-      <div className="chips" id="chips" role="group" aria-label="Filter by speciality">
+      <div className="chips" id="chips" role="group" aria-label={t("Filter by speciality")}>
         {["All", ...specs].map(s => (
           <PressButton key={s} className="chip" type="button" aria-pressed={s === active} onClick={() => setActive(s)}>
             {s === active ? <motion.span className="chip-pill" layoutId="chip-pill" transition={{ type: "spring", stiffness: 420, damping: 32 }} /> : null}
@@ -354,9 +354,9 @@ export default function Doctors({ doctors, specs, active, setActive, canBook, on
           </PressButton>
         ))}
       </div>
-      <div className="doctor-carousel-controls" aria-label="Doctor carousel navigation">
-        <button type="button" aria-label="Previous doctors" disabled={list.length < 2} onClick={() => navigateCarousel(-1)}>←</button>
-        <button type="button" aria-label="Next doctors" disabled={list.length < 2} onClick={() => navigateCarousel(1)}>→</button>
+      <div className="doctor-carousel-controls" aria-label={t("Doctor carousel navigation")}>
+        <button type="button" aria-label={t("Previous doctors")} disabled={list.length < 2} onClick={() => navigateCarousel(-1)}>←</button>
+        <button type="button" aria-label={t("Next doctors")} disabled={list.length < 2} onClick={() => navigateCarousel(1)}>→</button>
       </div>
       <div className="doctor-viewport" ref={carouselRef}
         onTouchStart={e => { touchXRef.current = e.touches[0].clientX; }}

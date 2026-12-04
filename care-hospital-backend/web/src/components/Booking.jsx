@@ -7,7 +7,13 @@ import { TEL, WA, sb } from "../lib/config.js";
 import Deco from "./Deco.jsx";
 
 const ist = d => d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
-const fmtSlot = s => { const [hh, mm] = s.split(":").map(Number); return ((hh % 12) || 12) + ":" + String(mm).padStart(2, "0") + (hh < 12 ? " am" : " pm"); };
+const fmtSlot = (s, lang) => {
+  const [hh, mm] = s.split(":").map(Number);
+  const time = ((hh % 12) || 12) + ":" + String(mm).padStart(2, "0");
+  if (lang === "hi") return (hh < 4 || hh >= 20 ? "रात" : hh < 12 ? "सुबह" : hh < 16 ? "दोपहर" : "शाम") + " " + time + " बजे";
+  if (lang === "mr") return (hh < 4 || hh >= 20 ? "रात्री" : hh < 12 ? "सकाळी" : hh < 16 ? "दुपारी" : "संध्याकाळी") + " " + time + " वाजता";
+  return time + (hh < 12 ? " am" : " pm");
+};
 const field = rise({ y: 18 });
 const DONE = {
   en: ["Request received. Your reference is ", ". Please keep it. Our front desk will call you to confirm the time."],
@@ -155,7 +161,7 @@ function BookForm({ doctors, preset }) {
         <motion.label variants={field}>{t("Doctor")}
           <select name="doctor" required value={doctorId} onChange={e => setDoctorId(e.target.value)}>
             <option value="">{t("Choose doctor")}</option>
-            {doctors.filter(d => d.speciality === spec).map(d => <option key={d.id} value={d.id}>{d.name + " (" + d.timing + ")"}</option>)}
+            {doctors.filter(d => d.speciality === spec).map(d => <option key={d.id} value={d.id}>{t(d.name) + " (" + t(d.timing) + ")"}</option>)}
           </select>
         </motion.label>
         <motion.label variants={field}>{t("Preferred date")}<input name="date" type="date" required min={today} max={max} value={date} onChange={e => setDate(e.target.value)} /></motion.label>
@@ -164,7 +170,7 @@ function BookForm({ doctors, preset }) {
             <motion.label key="slot" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={SPRING}>{t("Time")}
               <select name="slot" required value={slot} onChange={e => setSlot(e.target.value)}>
                 <option value="">{t(slots.length ? "Choose time" : "No free time on this day")}</option>
-                {slots.map(x => <option key={x.slot} value={x.slot}>{fmtSlot(x.slot)}</option>)}
+                {slots.map(x => <option key={x.slot} value={x.slot}>{fmtSlot(x.slot, lang)}</option>)}
               </select>
             </motion.label>
           ) : null}
@@ -216,7 +222,7 @@ function Helper({ doctors, onPick }) {
             <motion.div className="helper-out" id="helperOut" key={picked[0]} initial={{ opacity: 0, scale: 0.85, y: 14 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}
               transition={{ type: "spring", bounce: 0.45, visualDuration: 0.45 }}>
               <small>{t("Usually seen by")}</small><b>{t(picked[1])}</b>
-              <span className="who">{doctors.filter(d => d.speciality === picked[1]).map(d => d.name).join(", ")}</span>
+              <span className="who">{doctors.filter(d => d.speciality === picked[1]).map(d => t(d.name)).join(", ")}</span>
               <span className="hnote">{t("Our front desk will confirm the right doctor when they call.")}</span>
             </motion.div>
           ) : null}
