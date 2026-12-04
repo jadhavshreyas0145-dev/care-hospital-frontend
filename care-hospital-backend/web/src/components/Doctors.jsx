@@ -84,13 +84,7 @@ function SpecShowcase({ names, doctors, index, setIndex: setIndexRaw, onFind, on
         if (touchX.current === null) return; const dx = e.changedTouches[0].clientX - touchX.current; touchX.current = null;
         if (Math.abs(dx) > 50) setIndex(i + (dx < 0 ? 1 : -1));
       }}>
-      <motion.div
-        className="spec-card"
-        key={name}
-        initial={reduce ? false : { opacity: 0, x: dir * 24, scale: 0.985 }}
-        animate={{ opacity: 1, x: 0, scale: 1 }}
-        transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-      >
+      <div className="spec-card">
         <AnimatePresence mode="wait" initial={false} custom={dir}>
           <motion.div className="spec-body" key={name} custom={dir} initial="hidden" animate="show" exit="leave"
             variants={{ hidden: {}, show: { transition: { staggerChildren: 0.045 } }, leave: d => ({ opacity: 0, x: -36 * d, transition: { duration: 0.16 } }) }}>
@@ -109,7 +103,7 @@ function SpecShowcase({ names, doctors, index, setIndex: setIndexRaw, onFind, on
           </motion.div>
         </AnimatePresence>
         <SpecArt icon={info[0]} name={name} />
-      </motion.div>
+      </div>
       <button className="spec-nav spec-prev" type="button" aria-label="Previous speciality" onClick={() => setIndex(i - 1)}>{"←"}</button>
       <button className="spec-nav spec-next" type="button" aria-label="Next speciality" onClick={() => setIndex(i + 1)}>{"→"}</button>
       <div className="spec-foot">

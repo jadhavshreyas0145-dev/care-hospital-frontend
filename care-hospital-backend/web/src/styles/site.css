@@ -130,7 +130,8 @@
 
   /* speciality showcase */
   .spec-show{position:relative;margin:0 0 40px}
-  .spec-card{display:grid;grid-template-columns:1.3fr 1fr;background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow-md);overflow:hidden;min-height:372px}
+  .spec-card{display:grid;grid-template-columns:1.3fr 1fr;background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow-md);overflow:hidden;min-height:372px;animation:specIn .4s ease both}
+  @keyframes specIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   .spec-body{padding:36px 44px;display:flex;flex-direction:column;min-width:0}
   .spec-count{font-size:12.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--teal)}
   .spec-body h3{font-size:clamp(24px,2.6vw,32px);line-height:1.2;margin:8px 0 10px;color:var(--navy);letter-spacing:-.5px;font-weight:800}
