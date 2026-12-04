@@ -46,9 +46,27 @@ function SpecArt({ icon, name }) {
 /** Large card that walks through the specialities one at a time (arrows, dots, swipe). */
 function SpecShowcase({ names, doctors, index, setIndex: setIndexRaw, onFind, onBook, canBook }) {
   const { t } = useLang();
+  const reduce = useReducedMotion();
   const touchX = useRef(null);
+  const [paused, setPaused] = useState(false);
   const [dir, setDir] = useState(1);                          // which way the card is travelling: 1 forward, -1 back
   const setIndex = next => { setDir(next >= index ? 1 : -1); setIndexRaw(next); };
+  useEffect(() => {
+    if (reduce || paused || !names.length) return undefined;
+    let visible = !document.hidden;
+    const onVisibility = () => { visible = !document.hidden; };
+    document.addEventListener("visibilitychange", onVisibility);
+    const timer = window.setInterval(() => {
+      if (visible) {
+        setDir(1);
+        setIndexRaw(prev => ((prev + 1) % names.length));
+      }
+    }, 4500);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.clearInterval(timer);
+    };
+  }, [names.length, paused, reduce, setIndexRaw]);
   if (!names.length) return null;
   const i = ((index % names.length) + names.length) % names.length;
   const name = names[i], info = SPEC_INFO[name] || ["stetho", "", []];
@@ -57,6 +75,10 @@ function SpecShowcase({ names, doctors, index, setIndex: setIndexRaw, onFind, on
   return (
     <motion.div className="spec-show" id="specShow" aria-roledescription="carousel" aria-label="Specialities"
       initial={{ opacity: 0, y: 40, scale: 0.97 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={VIEW} transition={SPRING}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false); }}
       onTouchStart={e => { touchX.current = e.touches[0].clientX; }}
       onTouchEnd={e => {
         if (touchX.current === null) return; const dx = e.changedTouches[0].clientX - touchX.current; touchX.current = null;
