@@ -55,7 +55,7 @@ function CallForm({ specs }) {
       </motion.label>
       <motion.label variants={field}>{t("What is the problem? (optional)")}<input name="interest" type="text" maxLength={120} /></motion.label>
       <motion.label variants={field} className="check"><input name="consent" type="checkbox" required /> <span>{t("Yes, the hospital may call or WhatsApp me on this number.")}</span></motion.label>
-      <label className="hp" aria-hidden="true">Leave this empty<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label>
+      <label className="hp" aria-hidden="true">{t("Leave this empty")}<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label>
       <motion.div variants={field}><PressButton className="btn btn-primary" type="submit" disabled={busy}>{t("Call me back")}</PressButton></motion.div>
       <div id="callRes" role="status" aria-live="polite">
         <AnimatePresence mode="wait">

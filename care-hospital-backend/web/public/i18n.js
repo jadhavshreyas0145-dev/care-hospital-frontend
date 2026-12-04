@@ -21,7 +21,7 @@
     "Specialist doctors for your whole family, close to home in Ghatkopar.": ["आपके पूरे परिवार के लिए विशेषज्ञ डॉक्टर, घाटकोपर में घर के पास।", "तुमच्या संपूर्ण कुटुंबासाठी तज्ज्ञ डॉक्टर, घाटकोपरमध्ये घराजवळ."],
     "From a child's fever to heart, kidney and bone care, see the right specialist under one roof. Call us and we will book your consultation.": ["बच्चे के बुखार से लेकर दिल, किडनी और हड्डी के इलाज तक, सही विशेषज्ञ एक ही छत के नीचे। हमें कॉल करें, हम आपकी अपॉइंटमेंट बुक कर देंगे।", "मुलाच्या तापापासून हृदय, मूत्रपिंड आणि हाडांच्या उपचारांपर्यंत, योग्य तज्ज्ञ एकाच छताखाली. आम्हाला कॉल करा, आम्ही तुमची अपॉइंटमेंट बुक करू."],
     "Call to book: 80979 96418": ["बुक करने के लिए कॉल करें: 80979 96418", "बुक करण्यासाठी कॉल करा: 80979 96418"],
-    "WhatsApp us": ["WhatsApp करें", "WhatsApp करा"],
+    "WhatsApp us": ["व्हाट्सऐप पर संपर्क करें", "व्हॉट्सअॅपवर संपर्क करा"],
     "See doctors & OPD timings": ["डॉक्टर और OPD का समय देखें", "डॉक्टर आणि OPD च्या वेळा पहा"],
     "Specialities": ["विशेषज्ञताएँ", "विशेष विभाग"],
     "Consultants": ["डॉक्टर", "डॉक्टर"],
@@ -89,12 +89,12 @@
     "Doctor or friend": ["डॉक्टर या दोस्त", "डॉक्टर किंवा मित्र"],
     "Health camp": ["हेल्थ कैंप", "आरोग्य शिबिर"],
     "Saw the hospital": ["अस्पताल देखा", "हॉस्पिटल पाहिले"],
-    "The hospital may call or WhatsApp me about this appointment.": ["अस्पताल इस अपॉइंटमेंट के बारे में मुझे कॉल या WhatsApp कर सकता है।", "या अपॉइंटमेंटबद्दल हॉस्पिटल मला कॉल किंवा WhatsApp करू शकते."],
+    "The hospital may call or WhatsApp me about this appointment.": ["अस्पताल इस अपॉइंटमेंट के बारे में मुझे कॉल या व्हाट्सऐप कर सकता है।", "या अपॉइंटमेंटबद्दल हॉस्पिटल मला कॉल किंवा व्हॉट्सअॅप करू शकते."],
     "Request appointment": ["अपॉइंटमेंट का अनुरोध भेजें", "अपॉइंटमेंटची विनंती पाठवा"],
     "Not sure which doctor? We will call you": ["पता नहीं कौन-सा डॉक्टर? हम आपको कॉल करेंगे", "कोणते डॉक्टर ते माहीत नाही? आम्ही तुम्हाला कॉल करू"],
     "Leave your number and tell us the problem. Our front desk will call and guide you.": ["अपना नंबर छोड़ें और तकलीफ़ बताएँ। हमारा फ्रंट डेस्क कॉल करके आपको सही डॉक्टर बताएगा।", "तुमचा नंबर द्या आणि त्रास सांगा. आमचा फ्रंट डेस्क कॉल करून मार्गदर्शन करेल."],
     "Your name": ["आपका नाम", "तुमचे नाव"],
-    "Yes, the hospital may call or WhatsApp me on this number.": ["हाँ, अस्पताल मुझे इस नंबर पर कॉल या WhatsApp कर सकता है।", "हो, हॉस्पिटल मला या नंबरवर कॉल किंवा WhatsApp करू शकते."],
+    "Yes, the hospital may call or WhatsApp me on this number.": ["हाँ, अस्पताल मुझे इस नंबर पर कॉल या व्हाट्सऐप कर सकता है।", "हो, हॉस्पिटल मला या नंबरवर कॉल किंवा व्हॉट्सअॅप करू शकते."],
     "Call me back": ["मुझे कॉल करें", "मला कॉल करा"],
     "Why families choose Care": ["परिवार केयर को क्यों चुनते हैं", "कुटुंबे केअर का निवडतात"],
     "One hospital in your neighbourhood for everyday illness and specialist treatment.": ["रोज़मर्रा की बीमारी और विशेषज्ञ इलाज के लिए आपके मोहल्ले का एक अस्पताल।", "रोजच्या आजारांसाठी आणि तज्ज्ञ उपचारांसाठी तुमच्या परिसरातील एक हॉस्पिटल."],
@@ -132,10 +132,11 @@
     "online": ["ऑनलाइन", "ऑनलाइन"],
     "payment": ["भुगतान", "पेमेंट"],
     "refund": ["रिफंड", "परतावा"],
-    "whatsapp": ["WhatsApp", "WhatsApp"],
+    "whatsapp": ["व्हाट्सऐप", "व्हॉट्सअॅप"],
     "sms": ["SMS", "SMS"],
     "email": ["ईमेल", "ईमेल"],
     "Ground floor, New Taj Building, near Chirag Nagar Police Station, Ghatkopar (W), Mumbai 400086": ["ग्राउंड फ्लोर, न्यू ताज बिल्डिंग, चिराग नगर पुलिस स्टेशन के पास, घाटकोपर (पश्चिम), मुंबई 400086", "तळमजला, न्यू ताज बिल्डिंग, चिराग नगर पोलीस स्टेशनजवळ, घाटकोपर (पश्चिम), मुंबई 400086"],
+    "My appointments | Care Multispeciality Hospital": ["मेरी अपॉइंटमेंट | केयर मल्टीस्पेशलिटी हॉस्पिटल", "माझ्या अपॉइंटमेंट | केअर मल्टीस्पेशालिटी हॉस्पिटल"],
     "Privacy | Care Multispeciality Hospital": ["गोपनीयता | केयर मल्टीस्पेशलिटी हॉस्पिटल", "गोपनीयता | केअर मल्टीस्पेशालिटी हॉस्पिटल"],
     "Your privacy": ["आपकी गोपनीयता", "तुमची गोपनीयता"],
     "Back to the website": ["वेबसाइट पर वापस जाएँ", "वेबसाइटवर परत जा"],
@@ -147,7 +148,7 @@
     "We use these details to call you, confirm your appointment and keep the hospital's record of your visit. We do not sell your details or share them with advertisers.": ["हम इस जानकारी का उपयोग आपको कॉल करने, आपकी अपॉइंटमेंट की पुष्टि करने और अस्पताल में आपकी मुलाकात का रिकॉर्ड रखने के लिए करते हैं। हम आपकी जानकारी न तो बेचते हैं और न ही विज्ञापनदाताओं के साथ साझा करते हैं।", "तुम्हाला कॉल करण्यासाठी, अपॉइंटमेंट निश्चित करण्यासाठी आणि हॉस्पिटलमधील भेटीची नोंद ठेवण्यासाठी आम्ही या माहितीचा वापर करतो. आम्ही तुमची माहिती विकत नाही किंवा जाहिरातदारांसोबत शेअर करत नाही."],
     "Who can see it": ["इसे कौन देख सकता है", "ही माहिती कोण पाहू शकते"],
     "Only hospital staff who need it for your care, appointment or bill. Each staff member has a personal login, and the system records who opened or changed a record.": ["केवल वही अस्पताल कर्मचारी इसे देख सकते हैं जिन्हें आपकी देखभाल, अपॉइंटमेंट या बिल के लिए इसकी ज़रूरत है। हर कर्मचारी का अपना लॉगिन है और सिस्टम रिकॉर्ड करता है कि किसने रिकॉर्ड खोला या बदला।", "तुमच्या उपचार, अपॉइंटमेंट किंवा बिलासाठी आवश्यक असलेले हॉस्पिटल कर्मचारीच ही माहिती पाहू शकतात. प्रत्येक कर्मचाऱ्याचे वैयक्तिक लॉगिन असते आणि कोणी नोंद उघडली किंवा बदलली याची नोंद सिस्टम ठेवते."],
-    "Calls and WhatsApp messages": ["कॉल और WhatsApp संदेश", "कॉल आणि WhatsApp संदेश"],
+    "Calls and WhatsApp messages": ["कॉल और व्हाट्सऐप संदेश", "कॉल आणि व्हॉट्सअॅप संदेश"],
     "We contact you about anything other than your own appointment only if you tick the permission box. You can withdraw that permission at any time by telling the front desk.": ["आपकी अपॉइंटमेंट के अलावा किसी अन्य विषय पर हम आपसे तभी संपर्क करेंगे जब आप सहमति वाला बॉक्स चुनेंगे। फ्रंट डेस्क को बताकर आप किसी भी समय अपनी सहमति वापस ले सकते हैं।", "तुमच्या अपॉइंटमेंटव्यतिरिक्त इतर कोणत्याही विषयासाठी आम्ही तुमच्याशी संपर्क फक्त तुम्ही संमतीचा पर्याय निवडल्यास करू. फ्रंट डेस्कला सांगून तुम्ही ही संमती कधीही मागे घेऊ शकता."],
     "Where it is kept": ["जानकारी कहाँ रखी जाती है", "माहिती कुठे ठेवली जाते"],
     "Your details are stored in the hospital's online record system, which is protected by passwords and access rules.": ["आपकी जानकारी अस्पताल के ऑनलाइन रिकॉर्ड सिस्टम में रखी जाती है, जो पासवर्ड और पहुँच-नियमों से सुरक्षित है।", "तुमची माहिती हॉस्पिटलच्या ऑनलाइन रेकॉर्ड सिस्टममध्ये साठवली जाते. ती पासवर्ड आणि प्रवेश-नियमांनी सुरक्षित आहे."],
@@ -245,15 +246,20 @@
   }
   function localizeDigits(value, language) {
     if (typeof value !== "string" || language === "en") return value;
-    var phoneNumbers = [];
-    var protectedText = value.replace(/\+?\d[\d\s().-]*\d/g, function (candidate) {
-      if ((candidate.match(/\d/g) || []).length < 10 || phoneNumbers.length >= 256) return candidate;
-      var marker = String.fromCharCode(0xe000 + phoneNumbers.length);
-      phoneNumbers.push(candidate);
+    var protectedValues = [];
+    function protect(candidate) {
+      if (protectedValues.length >= 0x1900) return candidate;
+      var marker = String.fromCharCode(0xe000 + protectedValues.length);
+      protectedValues.push(candidate);
       return marker;
-    });
+    }
+    var protectedText = value
+      .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, protect)
+      .replace(/\+?\d[\d\s().-]*\d/g, function (candidate) {
+        return (candidate.match(/\d/g) || []).length >= 10 ? protect(candidate) : candidate;
+      });
     return protectedText.replace(/\d/g, function (digit) { return formatNumber(Number(digit), language, { useGrouping: false }); })
-      .replace(/[\uE000-\uE0FF]/g, function (marker) { return phoneNumbers[marker.charCodeAt(0) - 0xe000]; });
+      .replace(/[\uE000-\uF8FF]/g, function (marker) { return protectedValues[marker.charCodeAt(0) - 0xe000]; });
   }
 
   function tr(s) {                    // used by other scripts for text they build themselves

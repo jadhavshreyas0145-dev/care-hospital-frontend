@@ -22,7 +22,13 @@ export function LangProvider({ children }) {
     try { localStorage.setItem("care_lang", next); } catch (e) { /* private mode */ }
     setLangState(next);
   }, []);
-  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    const englishTitle = document.documentElement.dataset.titleEn || document.title;
+    document.documentElement.dataset.titleEn = englishTitle;
+    const row = T[norm(englishTitle)];
+    document.title = lang !== "en" && row ? englishTitle.replace(norm(englishTitle), row[IDX[lang]]) : englishTitle;
+  }, [lang]);
   const value = useMemo(() => ({
     lang, setLang,
     t: s => {

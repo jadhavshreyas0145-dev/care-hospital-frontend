@@ -25,16 +25,19 @@ export function formatDate(value, lang = "en", options = {}) {
 export function localizeDigits(value, lang = "en") {
   if (typeof value !== "string" || lang === "en") return value;
 
-  const phoneNumbers = [];
-  const protectedText = value.replace(/\+?\d[\d\s().-]*\d/g, candidate => {
-    if ((candidate.match(/\d/g) || []).length < 10 || phoneNumbers.length >= 256) return candidate;
-    const marker = String.fromCharCode(0xe000 + phoneNumbers.length);
-    phoneNumbers.push(candidate);
+  const protectedValues = [];
+  const protect = candidate => {
+    if (protectedValues.length >= 0x1900) return candidate;
+    const marker = String.fromCharCode(0xe000 + protectedValues.length);
+    protectedValues.push(candidate);
     return marker;
-  });
+  };
+  const protectedText = value
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, protect)
+    .replace(/\+?\d[\d\s().-]*\d/g, candidate => (candidate.match(/\d/g) || []).length >= 10 ? protect(candidate) : candidate);
   const digits = DIGITS[lang] || DIGITS.en;
 
   return protectedText
     .replace(/\d/g, digit => digits[Number(digit)])
-    .replace(/[\uE000-\uE0FF]/g, marker => phoneNumbers[marker.charCodeAt(0) - 0xe000]);
+    .replace(/[\uE000-\uF8FF]/g, marker => protectedValues[marker.charCodeAt(0) - 0xe000]);
 }

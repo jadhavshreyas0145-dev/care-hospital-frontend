@@ -184,7 +184,7 @@ function BookForm({ doctors, preset }) {
         <motion.label variants={field} className="wide" style={{ flexDirection: "row", alignItems: "flex-start", gap: 8, fontWeight: 400 }}>
           <input name="consent" type="checkbox" style={{ marginTop: 4 }} /> <span>{t("The hospital may call or WhatsApp me about this appointment.")}</span>
         </motion.label>
-        <label className="hp" aria-hidden="true">Leave this empty<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label>
+        <label className="hp" aria-hidden="true">{t("Leave this empty")}<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label>
         <motion.div className="wide" variants={field} style={{ position: "relative" }}>
           <PressButton className="btn btn-primary" type="submit" disabled={busy}>{t("Request appointment")}</PressButton>
           {burst ? <Burst key={burst} onDone={() => setBurst(0)} /> : null}
@@ -274,7 +274,7 @@ function CallBack({ doctors }) {
           <motion.label variants={field} className="wide" style={{ flexDirection: "row", alignItems: "flex-start", gap: 8, fontWeight: 400 }}>
             <input name="consent" type="checkbox" required style={{ marginTop: 4 }} /> <span>{t("Yes, the hospital may call or WhatsApp me on this number.")}</span>
           </motion.label>
-          <label className="hp" aria-hidden="true">Leave this empty<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label>
+          <label className="hp" aria-hidden="true">{t("Leave this empty")}<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label>
           <motion.div className="wide" variants={field} style={{ position: "relative" }}>
             <PressButton className="btn btn-primary" type="submit" disabled={busy}>{t("Call me back")}</PressButton>
             {burst ? <Burst key={burst} onDone={() => setBurst(0)} /> : null}
