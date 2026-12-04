@@ -190,6 +190,25 @@
   .chip[aria-pressed="true"]{background:var(--grad);border-color:transparent;color:#fff}
   @media(max-width:640px){.chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px 24px;padding:2px 18px 8px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chip{flex:none}}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+  /* doctors carousel */
+  .doc-carousel{--doc-gap:18px;position:relative;max-width:100%}
+  .doc-viewport{overflow:hidden;width:100%;padding:10px 0 18px;margin:-10px 0 -18px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+  .doc-track{display:flex;align-items:stretch;gap:var(--doc-gap);will-change:transform}
+  .doc-carousel .doc{flex:0 0 calc((100% - 3 * var(--doc-gap)) / 4);min-width:0;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+  .doc-carousel.is-dragging .doc-viewport{cursor:grabbing}
+  .doc-carousel.is-dragging .doc:hover{transform:none}
+  .doc-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--navy);box-shadow:var(--shadow-md);cursor:pointer;font-size:18px;line-height:1;display:grid;place-items:center;z-index:2;transition:background .15s,color .15s,border-color .15s}
+  .doc-nav:hover{background:var(--grad);border-color:transparent;color:#fff}
+  .doc-nav:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+  .doc-prev{left:-22px}.doc-next{right:-22px}
+  @media(max-width:1240px){.doc-prev{left:8px}.doc-next{right:8px}}
+  @media(max-width:1024px){.doc-carousel .doc{flex:0 0 calc((100% - 2 * var(--doc-gap)) / 2.5)}}
+  @media(max-width:640px){
+    .doc-carousel{--doc-gap:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:14px 12px}
+    .doc-viewport{flex:1 0 100%;order:1}
+    .doc-carousel .doc{flex:0 0 calc((100% - var(--doc-gap)) / 1.18)}
+    .doc-nav{position:static;transform:none;order:2;width:40px;height:40px}
+  }
   .doc{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow-sm);transition:transform .18s,box-shadow .18s,border-color .18s}
   .doc:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:color-mix(in srgb,var(--teal) 45%,var(--line))}
   .doc .spec{font-size:11.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--teal-2);background:var(--mint);align-self:flex-start;padding:4px 10px;border-radius:999px}

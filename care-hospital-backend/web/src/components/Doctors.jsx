@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import gsap from "gsap";
 import { useLang } from "../lib/i18n.jsx";
 import { Heading, PressButton, PressLink, SPRING, VIEW } from "../lib/motion.jsx";
 import { DOC_ILL, SPEC_ICON, SPEC_INFO } from "../data/specialities.js";
@@ -92,13 +93,10 @@ function SpecShowcase({ names, doctors, index, setIndex: setIndexRaw, onFind, on
   );
 }
 
-const card = {
-  hidden: { opacity: 0, y: 26, scale: 0.95 },
-  show: i => ({ opacity: 1, y: 0, scale: 1, transition: { type: "spring", bounce: 0.25, visualDuration: 0.45, delay: Math.min(i, 16) * 0.035 } }),
-  gone: { opacity: 0, scale: 0.85, transition: { duration: 0.18 } },
-};
+const AUTOPLAY_SPEED = 36;          // slow, steady horizontal scroll speed in px/sec
+const RESUME_DELAY_MS = 1800;       // brief pause after arrow click or swipe before autoplay resumes
 
-/** The doctor card grows into this sheet (shared-element animation). Esc, the backdrop or the close button shut it. */
+/** The doctor card opens in this detail sheet. Esc, the backdrop or the close button shut it. */
 function DoctorSheet({ doctor, onClose, canBook, onBook }) {
   const { t } = useLang();
   useEffect(() => {
@@ -108,14 +106,15 @@ function DoctorSheet({ doctor, onClose, canBook, onBook }) {
   }, [onClose]);
   return (
     <motion.div className="sheet-back" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
-      <motion.div className="doc sheet" layoutId={"doc-" + doctor.name} role="dialog" aria-modal="true" aria-label={doctor.name} onClick={e => e.stopPropagation()}
-        transition={{ type: "spring", stiffness: 320, damping: 30 }}>
+      <motion.div className="doc sheet" role="dialog" aria-modal="true" aria-label={doctor.name} onClick={e => e.stopPropagation()}
+        initial={{ opacity: 0, scale: 0.94, y: 16 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, y: 12 }}
+        transition={{ type: "spring", stiffness: 320, damping: 28 }}>
         <button className="sheet-x" type="button" aria-label="Close" onClick={onClose} autoFocus>×</button>
-        <motion.span layout="position" className="spec">{t(doctor.speciality)}</motion.span>
-        <motion.h3 layout="position">{doctor.name}</motion.h3>
-        {doctor.qualification ? <motion.span layout="position" className="deg">{doctor.qualification}</motion.span> : null}
-        <motion.span layout="position" className="time">{doctor.timing}</motion.span>
-        <motion.div className="sheet-more" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.18 } }} exit={{ opacity: 0, transition: { duration: 0.08 } }}>
+        <span className="spec">{t(doctor.speciality)}</span>
+        <h3>{doctor.name}</h3>
+        {doctor.qualification ? <span className="deg">{doctor.qualification}</span> : null}
+        <span className="time">{doctor.timing}</span>
+        <motion.div className="sheet-more" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.12 } }} exit={{ opacity: 0, transition: { duration: 0.08 } }}>
           {(SPEC_INFO[doctor.speciality] || [])[1] ? <p>{t(SPEC_INFO[doctor.speciality][1])}</p> : null}
           <p className="sheet-note">{t("Please call and confirm the consultant's availability and timing before you visit.")}</p>
           <div className="sheet-actions">
@@ -125,6 +124,351 @@ function DoctorSheet({ doctor, onClose, canBook, onBook }) {
         </motion.div>
       </motion.div>
     </motion.div>
+  );
+}
+
+/** Seamless GSAP horizontal carousel of doctor cards with hover-pause, arrows, and swipe support. */
+function DoctorsCarousel({ list, active, onSelect }) {
+  const { t } = useLang();
+  const reduce = Boolean(useReducedMotion());
+  const viewportRef = useRef(null);
+  const trackRef = useRef(null);
+  const [canLoop, setCanLoop] = useState(list.length > 1);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const stateRef = useRef({
+    x: 0,
+    loopWidth: 0,
+    stepWidth: 280,
+    hovered: false,
+    focused: false,
+    dragging: false,
+    manualActive: false,
+    reducedMotion: reduce,
+    canLoop: list.length > 1,
+  });
+  const setXRef = useRef(null);
+  const wrapRef = useRef(null);
+  const manualTweenRef = useRef(null);
+  const resumeTimerRef = useRef(null);
+  const dragRef = useRef({ active: false, pointerId: null, startX: 0, startY: 0, startTrackX: 0, axis: null, lastX: 0, lastTime: 0, velocity: 0 });
+  const justDraggedRef = useRef(false);
+
+  useEffect(() => {
+    stateRef.current.reducedMotion = reduce;
+  }, [reduce]);
+
+  const applyX = useCallback(rawX => {
+    const setX = setXRef.current;
+    if (!setX) return;
+    const { loopWidth, canLoop: looping } = stateRef.current;
+    if (looping && loopWidth > 0 && wrapRef.current) {
+      setX(wrapRef.current(rawX));
+    } else {
+      setX(0);
+    }
+  }, []);
+
+  const clearResumeTimer = useCallback(() => {
+    if (resumeTimerRef.current) {
+      clearTimeout(resumeTimerRef.current);
+      resumeTimerRef.current = null;
+    }
+  }, []);
+
+  const scheduleResume = useCallback((delay = RESUME_DELAY_MS) => {
+    clearResumeTimer();
+    resumeTimerRef.current = setTimeout(() => {
+      stateRef.current.manualActive = false;
+      resumeTimerRef.current = null;
+    }, delay);
+  }, [clearResumeTimer]);
+
+  const measure = useCallback(() => {
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
+    if (!viewport || !track || !track.children.length) return;
+
+    const firstCard = track.children[0];
+    const cardW = firstCard.getBoundingClientRect().width;
+    const styles = getComputedStyle(track);
+    const gap = parseFloat(styles.columnGap || styles.gap) || 18;
+    const step = cardW + gap;
+    const singleSetWidth = list.length * cardW + Math.max(0, list.length - 1) * gap;
+    const nextCanLoop = list.length > 1 && singleSetWidth > viewport.clientWidth + 2;
+
+    if (nextCanLoop !== canLoop) {
+      setCanLoop(nextCanLoop);
+      return;
+    }
+
+    stateRef.current.canLoop = nextCanLoop;
+    stateRef.current.stepWidth = step || 280;
+
+    if (nextCanLoop && track.children.length > list.length) {
+      const cloneFirst = track.children[list.length];
+      const exactLoopWidth = cloneFirst ? cloneFirst.offsetLeft - firstCard.offsetLeft : list.length * step;
+      stateRef.current.loopWidth = exactLoopWidth;
+      wrapRef.current = exactLoopWidth > 0 ? gsap.utils.wrap(-exactLoopWidth, 0) : null;
+      if (wrapRef.current) {
+        stateRef.current.x = wrapRef.current(stateRef.current.x);
+      }
+    } else {
+      stateRef.current.loopWidth = 0;
+      stateRef.current.x = 0;
+      wrapRef.current = null;
+    }
+    applyX(stateRef.current.x);
+  }, [applyX, canLoop, list.length]);
+
+  useLayoutEffect(() => {
+    const track = trackRef.current;
+    if (!track) return undefined;
+    setXRef.current = gsap.quickSetter(track, "x", "px");
+    measure();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => measure()) : null;
+    if (ro && viewportRef.current) ro.observe(viewportRef.current);
+    return () => {
+      ro?.disconnect();
+      manualTweenRef.current?.kill();
+    };
+  }, [measure]);
+
+  useEffect(() => {
+    manualTweenRef.current?.kill();
+    clearResumeTimer();
+    stateRef.current.x = 0;
+    stateRef.current.manualActive = false;
+    stateRef.current.hovered = false;
+    applyX(0);
+    const frame = requestAnimationFrame(() => measure());
+    return () => cancelAnimationFrame(frame);
+  }, [active, list, applyX, clearResumeTimer, measure]);
+
+  useEffect(() => {
+    const tick = (_time, deltaTime) => {
+      const s = stateRef.current;
+      if (!s.canLoop || s.reducedMotion || s.hovered || s.focused || s.dragging || s.manualActive || s.loopWidth <= 0) return;
+      const dt = Math.min(deltaTime, 50) / 1000;
+      s.x -= AUTOPLAY_SPEED * dt;
+      if (wrapRef.current && s.x <= -s.loopWidth) {
+        s.x = wrapRef.current(s.x);
+      }
+      applyX(s.x);
+    };
+    gsap.ticker.add(tick);
+    return () => {
+      gsap.ticker.remove(tick);
+      clearResumeTimer();
+      manualTweenRef.current?.kill();
+    };
+  }, [applyX, clearResumeTimer]);
+
+  const stepBy = useCallback(direction => {
+    const s = stateRef.current;
+    if (!s.canLoop || s.loopWidth <= 0) return;
+    manualTweenRef.current?.kill();
+    clearResumeTimer();
+    s.manualActive = true;
+
+    const step = s.stepWidth || 280;
+    const rawTarget = direction > 0
+      ? Math.floor(s.x / step - 0.15) * step
+      : Math.ceil(s.x / step + 0.15) * step;
+
+    if (s.reducedMotion) {
+      s.x = wrapRef.current ? wrapRef.current(rawTarget) : rawTarget;
+      applyX(s.x);
+      scheduleResume(RESUME_DELAY_MS);
+      return;
+    }
+
+    manualTweenRef.current = gsap.to(s, {
+      x: rawTarget,
+      duration: 0.55,
+      ease: "power3.out",
+      onUpdate: () => applyX(s.x),
+      onComplete: () => {
+        if (wrapRef.current) s.x = wrapRef.current(s.x);
+        scheduleResume(RESUME_DELAY_MS);
+      },
+    });
+  }, [applyX, clearResumeTimer, scheduleResume]);
+
+  const onPointerDown = e => {
+    if (!stateRef.current.canLoop) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    manualTweenRef.current?.kill();
+    clearResumeTimer();
+    const now = performance.now();
+    dragRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      startTrackX: stateRef.current.x,
+      axis: null,
+      lastX: e.clientX,
+      lastTime: now,
+      velocity: 0,
+    };
+  };
+
+  const onPointerMove = e => {
+    const d = dragRef.current;
+    if (!d.active || d.pointerId !== e.pointerId) return;
+    const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+
+    if (!d.axis) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (Math.abs(dy) > Math.abs(dx)) {
+        d.axis = "y";
+        d.active = false;
+        return;
+      }
+      d.axis = "x";
+      stateRef.current.dragging = true;
+      stateRef.current.manualActive = true;
+      justDraggedRef.current = true;
+      setIsDragging(true);
+      try { viewportRef.current?.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
+    }
+
+    if (d.axis === "x") {
+      const now = performance.now();
+      const dt = Math.max(1, now - d.lastTime);
+      d.velocity = (e.clientX - d.lastX) / dt;
+      d.lastX = e.clientX;
+      d.lastTime = now;
+      stateRef.current.x = d.startTrackX + dx;
+      applyX(stateRef.current.x);
+    }
+  };
+
+  const endDrag = e => {
+    const d = dragRef.current;
+    if (!d.active || d.pointerId !== e.pointerId) return;
+    d.active = false;
+
+    if (d.axis !== "x") return;
+    stateRef.current.dragging = false;
+    setIsDragging(false);
+    try {
+      if (viewportRef.current?.hasPointerCapture(e.pointerId)) {
+        viewportRef.current.releasePointerCapture(e.pointerId);
+      }
+    } catch (_) { /* ignore */ }
+
+    const s = stateRef.current;
+    const step = s.stepWidth || 280;
+    const momentum = Math.max(-step * 0.9, Math.min(step * 0.9, d.velocity * 220));
+    const projected = s.x + momentum;
+    const targetX = Math.round(projected / step) * step;
+
+    if (s.reducedMotion) {
+      s.x = wrapRef.current ? wrapRef.current(targetX) : targetX;
+      applyX(s.x);
+      scheduleResume(RESUME_DELAY_MS);
+    } else {
+      manualTweenRef.current = gsap.to(s, {
+        x: targetX,
+        duration: 0.48,
+        ease: "power3.out",
+        onUpdate: () => applyX(s.x),
+        onComplete: () => {
+          if (wrapRef.current) s.x = wrapRef.current(s.x);
+          scheduleResume(RESUME_DELAY_MS);
+        },
+      });
+    }
+    setTimeout(() => { justDraggedRef.current = false; }, 60);
+  };
+
+  const renderCard = (d, idx, isClone = false) => (
+    <article
+      className="doc doc-open"
+      key={(isClone ? "clone-" : "main-") + d.name + "-" + idx}
+      aria-hidden={isClone || undefined}
+      role={isClone ? undefined : "button"}
+      tabIndex={isClone ? -1 : 0}
+      aria-haspopup={isClone ? undefined : "dialog"}
+      onPointerEnter={e => { if (e.pointerType !== "touch") stateRef.current.hovered = true; }}
+      onPointerLeave={e => { if (e.pointerType !== "touch") stateRef.current.hovered = false; }}
+      onClick={e => {
+        if (justDraggedRef.current) { e.preventDefault(); e.stopPropagation(); return; }
+        if (!e.target.closest("a")) onSelect(d);
+      }}
+      onKeyDown={e => {
+        if (!isClone && (e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) {
+          e.preventDefault();
+          onSelect(d);
+        }
+      }}
+    >
+      <span className="spec">{t(d.speciality)}</span>
+      <h3>{d.name}</h3>
+      {d.qualification ? <span className="deg">{d.qualification}</span> : null}
+      <span className="time">{d.timing}</span>
+      <a href={TEL} tabIndex={isClone ? -1 : undefined}>{t("Call to book")}</a>
+    </article>
+  );
+
+  return (
+    <div
+      className={"doc-carousel" + (canLoop ? " is-looping" : " is-static") + (isDragging ? " is-dragging" : "")}
+      id="grid"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={t("Find your doctor")}
+      aria-live="polite"
+      onFocusCapture={e => { if (e.target.matches?.(":focus-visible")) stateRef.current.focused = true; }}
+      onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget)) stateRef.current.focused = false; }}
+    >
+      <div
+        className="doc-viewport"
+        ref={viewportRef}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onClickCapture={e => {
+          if (justDraggedRef.current) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }}
+      >
+        <div className="doc-track" ref={trackRef}>
+          {list.map((d, i) => renderCard(d, i, false))}
+          {canLoop ? list.map((d, i) => renderCard(d, i, true)) : null}
+        </div>
+      </div>
+      {canLoop ? (
+        <>
+          <button
+            className="doc-nav doc-prev"
+            type="button"
+            aria-label="Previous doctors"
+            onPointerEnter={e => { if (e.pointerType !== "touch") stateRef.current.hovered = true; }}
+            onPointerLeave={e => { if (e.pointerType !== "touch") stateRef.current.hovered = false; }}
+            onClick={() => stepBy(-1)}
+          >
+            {"←"}
+          </button>
+          <button
+            className="doc-nav doc-next"
+            type="button"
+            aria-label="Next doctors"
+            onPointerEnter={e => { if (e.pointerType !== "touch") stateRef.current.hovered = true; }}
+            onPointerLeave={e => { if (e.pointerType !== "touch") stateRef.current.hovered = false; }}
+            onClick={() => stepBy(1)}
+          >
+            {"→"}
+          </button>
+        </>
+      ) : null}
+    </div>
   );
 }
 
@@ -146,22 +490,7 @@ export default function Doctors({ doctors, specs, active, setActive, canBook, on
           </PressButton>
         ))}
       </div>
-      <div className="grid" id="grid" aria-live="polite">
-        <AnimatePresence mode="popLayout" initial={false}>
-          {list.map((d, i) => (
-            <motion.article className="doc doc-open" key={d.name} layout layoutId={"doc-" + d.name} custom={i} variants={card} initial="hidden" whileInView="show" exit="gone" viewport={{ once: true, amount: 0.05 }}
-              whileHover={{ y: -7, scale: 1.015, transition: { type: "spring", stiffness: 380, damping: 22 } }}
-              role="button" tabIndex={0} aria-haspopup="dialog" onClick={e => { if (!e.target.closest("a")) setOpen(d); }}
-              onKeyDown={e => { if ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) { e.preventDefault(); setOpen(d); } }}>
-              <motion.span layout="position" className="spec">{t(d.speciality)}</motion.span>
-              <motion.h3 layout="position">{d.name}</motion.h3>
-              {d.qualification ? <motion.span layout="position" className="deg">{d.qualification}</motion.span> : null}
-              <motion.span layout="position" className="time">{d.timing}</motion.span>
-              <a href={TEL}>{t("Call to book")}</a>
-            </motion.article>
-          ))}
-        </AnimatePresence>
-      </div>
+      <DoctorsCarousel list={list} active={active} onSelect={setOpen} />
       <AnimatePresence>{open ? <DoctorSheet key="sheet" doctor={open} onClose={() => setOpen(null)} canBook={canBook} onBook={onBook} /> : null}</AnimatePresence>
       <p className="note">{t("Please call and confirm the consultant's availability and timing before you visit.")}</p>
     </div></section>
