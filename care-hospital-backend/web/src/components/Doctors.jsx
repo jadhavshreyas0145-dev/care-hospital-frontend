@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { gsap } from "gsap";
 import { useLang } from "../lib/i18n.jsx";
 import { Heading, PressButton, PressLink, SPRING, VIEW } from "../lib/motion.jsx";
 import { DOC_ILL, SPEC_ICON, SPEC_INFO } from "../data/specialities.js";
@@ -154,8 +155,193 @@ export default function Doctors({ doctors, specs, active, setActive, canBook, on
   const { t } = useLang();
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(null);                      // doctor whose detail sheet is showing
+  const [carouselWidth, setCarouselWidth] = useState(0);
+  const reduce = useReducedMotion();
+  const carouselRef = useRef(null), trackRef = useRef(null), loopRef = useRef(null);
+  const manualRef = useRef(null), startLoopRef = useRef(null), resumeTimerRef = useRef(null);
+  const cycleWidthRef = useRef(0), hoveredRef = useRef(false), touchXRef = useRef(null);
   const find = name => { setActive(name); jump("chips"); };
-  const list = doctors.filter(d => active === "All" || d.speciality === active);
+  const list = useMemo(() => doctors.filter(d => active === "All" || d.speciality === active), [doctors, active]);
+
+  useEffect(() => {
+    const viewport = carouselRef.current;
+    if (!viewport) return undefined;
+    const update = () => {
+      const width = Math.round(viewport.clientWidth);
+      setCarouselWidth(current => current === width ? current : width);
+    };
+    update();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", update);
+      return () => window.removeEventListener("resize", update);
+    }
+    const observer = new ResizeObserver(update);
+    observer.observe(viewport);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    const firstGroup = track && track.firstElementChild;
+    if (!track || !firstGroup || !carouselWidth || reduce || list.length < 2) {
+      if (track) gsap.set(track, { x: 0 });
+      return undefined;
+    }
+
+    const measuredCycle = () => {
+      const margin = parseFloat(getComputedStyle(firstGroup).marginRight) || 0;
+      return firstGroup.getBoundingClientRect().width + margin;
+    };
+    let cycleWidth = measuredCycle();
+    cycleWidthRef.current = cycleWidth;
+
+    const wrapX = value => {
+      let x = parseFloat(value) || 0;
+      x %= cycleWidth;
+      if (x > 0) x -= cycleWidth;
+      else if (x <= -cycleWidth) x += cycleWidth;
+      return x + "px";
+    };
+    const clearResumeTimer = () => {
+      if (resumeTimerRef.current) window.clearTimeout(resumeTimerRef.current);
+      resumeTimerRef.current = null;
+    };
+    const startLoop = () => {
+      if (hoveredRef.current || reduce || !track.isConnected) return;
+      clearResumeTimer();
+      cycleWidth = measuredCycle();
+      cycleWidthRef.current = cycleWidth;
+      if (!cycleWidth) return;
+      if (loopRef.current) loopRef.current.kill();
+      if (manualRef.current) { manualRef.current.kill(); manualRef.current = null; }
+      const currentX = parseFloat(gsap.getProperty(track, "x")) || 0;
+      const wrappedX = parseFloat(wrapX(currentX));
+      gsap.set(track, { x: wrappedX });
+      loopRef.current = gsap.to(track, {
+        x: wrappedX - cycleWidth,
+        duration: cycleWidth / 24,
+        ease: "none",
+        repeat: -1,
+      });
+    };
+    startLoopRef.current = startLoop;
+    startLoop();
+
+    const handleResize = () => {
+      const width = measuredCycle();
+      if (Math.abs(width - cycleWidth) < 1) return;
+      cycleWidth = width;
+      cycleWidthRef.current = width;
+      if (loopRef.current) loopRef.current.kill();
+      if (manualRef.current) { manualRef.current.kill(); manualRef.current = null; }
+      gsap.set(track, { x: 0 });
+      if (!hoveredRef.current) startLoop();
+    };
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(handleResize);
+    if (observer) observer.observe(firstGroup);
+    else window.addEventListener("resize", handleResize);
+
+    return () => {
+      if (observer) observer.disconnect();
+      else window.removeEventListener("resize", handleResize);
+      clearResumeTimer();
+      if (loopRef.current) loopRef.current.kill();
+      if (manualRef.current) manualRef.current.kill();
+      loopRef.current = null;
+      manualRef.current = null;
+      startLoopRef.current = null;
+      cycleWidthRef.current = 0;
+      gsap.set(track, { clearProps: "transform" });
+    };
+  }, [active, carouselWidth, doctors, list.length, reduce]);
+
+  const pauseCarousel = () => {
+    hoveredRef.current = true;
+    if (resumeTimerRef.current) window.clearTimeout(resumeTimerRef.current);
+    resumeTimerRef.current = null;
+    if (loopRef.current) loopRef.current.pause();
+    if (manualRef.current) manualRef.current.pause();
+  };
+  const resumeCarousel = () => {
+    hoveredRef.current = false;
+    if (manualRef.current) manualRef.current.resume();
+    else if (loopRef.current) loopRef.current.resume();
+    else if (startLoopRef.current) startLoopRef.current();
+  };
+  const navigateCarousel = direction => {
+    const track = trackRef.current, group = track && track.firstElementChild;
+    if (!track || !group || list.length < 2 || !cycleWidthRef.current) return;
+    if (resumeTimerRef.current) window.clearTimeout(resumeTimerRef.current);
+    resumeTimerRef.current = null;
+    if (loopRef.current) { loopRef.current.kill(); loopRef.current = null; }
+    if (manualRef.current) manualRef.current.kill();
+
+    const firstCard = group.firstElementChild;
+    const styles = getComputedStyle(group);
+    const step = firstCard.getBoundingClientRect().width + (parseFloat(styles.columnGap) || 0);
+    const cycle = cycleWidthRef.current;
+    const currentX = parseFloat(gsap.getProperty(track, "x")) || 0;
+    const destination = currentX - direction * step;
+    const wrapX = value => {
+      let x = parseFloat(value) || 0;
+      x %= cycle;
+      if (x > 0) x -= cycle;
+      else if (x <= -cycle) x += cycle;
+      return x + "px";
+    };
+    const resumeLoop = () => {
+      manualRef.current = null;
+      if (!hoveredRef.current && startLoopRef.current) {
+        resumeTimerRef.current = window.setTimeout(() => startLoopRef.current && startLoopRef.current(), 1200);
+      }
+    };
+    if (reduce) {
+      gsap.set(track, { x: parseFloat(wrapX(destination)) });
+      return;
+    }
+    manualRef.current = gsap.to(track, {
+      x: destination,
+      duration: 0.55,
+      ease: "power2.out",
+      modifiers: { x: wrapX },
+      onComplete: resumeLoop,
+    });
+  };
+
+  const renderCards = (isDuplicate, copyIndex) => {
+    const cards = list.map((d, i) => (
+    <motion.article
+      className="doc doc-open"
+      key={copyIndex + "-" + d.name}
+      layout={!isDuplicate}
+      layoutId={!isDuplicate ? "doc-" + d.name : undefined}
+      custom={isDuplicate ? 0 : i}
+      variants={card}
+      initial={isDuplicate ? false : "hidden"}
+      whileInView={isDuplicate ? undefined : "show"}
+      exit={isDuplicate ? undefined : "gone"}
+      viewport={{ once: true, amount: 0.05 }}
+      whileHover={{ y: -7, scale: 1.015, transition: { type: "spring", stiffness: 380, damping: 22 } }}
+      role={isDuplicate ? undefined : "button"}
+      tabIndex={isDuplicate ? -1 : 0}
+      aria-hidden={isDuplicate || undefined}
+      aria-haspopup={isDuplicate ? undefined : "dialog"}
+      onClick={e => { if (!e.target.closest("a")) setOpen(d); }}
+      onKeyDown={isDuplicate ? undefined : e => { if ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) { e.preventDefault(); setOpen(d); } }}
+      onMouseEnter={pauseCarousel}
+      onMouseLeave={resumeCarousel}
+      onFocusCapture={pauseCarousel}
+      onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget)) resumeCarousel(); }}
+    >
+      <motion.span layout={isDuplicate ? false : "position"} className="spec">{t(d.speciality)}</motion.span>
+      <motion.h3 layout={isDuplicate ? false : "position"}>{d.name}</motion.h3>
+      {d.qualification ? <motion.span layout={isDuplicate ? false : "position"} className="deg">{d.qualification}</motion.span> : null}
+      <motion.span layout={isDuplicate ? false : "position"} className="time">{d.timing}</motion.span>
+      <a href={TEL} tabIndex={isDuplicate ? -1 : undefined}>{t("Call to book")}</a>
+    </motion.article>
+    ));
+    return isDuplicate ? cards : <AnimatePresence mode="popLayout" initial={false}>{cards}</AnimatePresence>;
+  };
   return (
     <section id="doctors" className="has-deco"><Deco layout={0} id="doctors" /><div className="wrap">
       <Heading title={t("Find your doctor")} lead={t("Choose a speciality to see the consultants and their OPD timings.")} />
@@ -168,21 +354,26 @@ export default function Doctors({ doctors, specs, active, setActive, canBook, on
           </PressButton>
         ))}
       </div>
-      <div className="grid" id="grid" aria-live="polite">
-        <AnimatePresence mode="popLayout" initial={false}>
-          {list.map((d, i) => (
-            <motion.article className="doc doc-open" key={d.name} layout layoutId={"doc-" + d.name} custom={i} variants={card} initial="hidden" whileInView="show" exit="gone" viewport={{ once: true, amount: 0.05 }}
-              whileHover={{ y: -7, scale: 1.015, transition: { type: "spring", stiffness: 380, damping: 22 } }}
-              role="button" tabIndex={0} aria-haspopup="dialog" onClick={e => { if (!e.target.closest("a")) setOpen(d); }}
-              onKeyDown={e => { if ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) { e.preventDefault(); setOpen(d); } }}>
-              <motion.span layout="position" className="spec">{t(d.speciality)}</motion.span>
-              <motion.h3 layout="position">{d.name}</motion.h3>
-              {d.qualification ? <motion.span layout="position" className="deg">{d.qualification}</motion.span> : null}
-              <motion.span layout="position" className="time">{d.timing}</motion.span>
-              <a href={TEL}>{t("Call to book")}</a>
-            </motion.article>
+      <div className="doctor-carousel-controls" aria-label="Doctor carousel navigation">
+        <button type="button" aria-label="Previous doctors" disabled={list.length < 2} onClick={() => navigateCarousel(-1)}>←</button>
+        <button type="button" aria-label="Next doctors" disabled={list.length < 2} onClick={() => navigateCarousel(1)}>→</button>
+      </div>
+      <div className="doctor-viewport" ref={carouselRef}
+        onTouchStart={e => { touchXRef.current = e.touches[0].clientX; }}
+        onTouchEnd={e => {
+          if (touchXRef.current === null) return;
+          const dx = e.changedTouches[0].clientX - touchXRef.current;
+          touchXRef.current = null;
+          if (Math.abs(dx) > 45) navigateCarousel(dx < 0 ? 1 : -1);
+        }}>
+        <div className="grid doctor-track" id="grid" ref={trackRef} aria-live="polite">
+          {Array.from({ length: list.length > 1 ? 4 : 1 }, (_, copyIndex) => (
+            <div className={"doctor-track-group" + (list.length === 1 ? " single-doctor" : "")} key={"group-" + copyIndex} aria-hidden={copyIndex > 0 || undefined}
+              style={{ "--carousel-width": (carouselWidth || 1) + "px" }}>
+              {renderCards(copyIndex > 0, copyIndex)}
+            </div>
           ))}
-        </AnimatePresence>
+        </div>
       </div>
       <AnimatePresence>{open ? <DoctorSheet key="sheet" doctor={open} onClose={() => setOpen(null)} canBook={canBook} onBook={onBook} /> : null}</AnimatePresence>
       <p className="note">{t("Please call and confirm the consultant's availability and timing before you visit.")}</p>

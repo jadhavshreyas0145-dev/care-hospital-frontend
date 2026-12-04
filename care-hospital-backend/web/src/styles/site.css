@@ -190,6 +190,17 @@
   .chip[aria-pressed="true"]{background:var(--grad);border-color:transparent;color:#fff}
   @media(max-width:640px){.chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px 24px;padding:2px 18px 8px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chip{flex:none}}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+  .doctor-carousel-controls{display:flex;justify-content:flex-end;gap:8px;margin:-12px 0 14px}
+  .doctor-carousel-controls button{width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--navy);font:inherit;font-size:20px;line-height:1;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+  .doctor-carousel-controls button:hover:not(:disabled){background:var(--grad);border-color:transparent;color:#fff}
+  .doctor-carousel-controls button:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+  .doctor-carousel-controls button:disabled{opacity:.45;cursor:not-allowed}
+  .doctor-viewport{width:100%;min-width:0;overflow:hidden;touch-action:pan-y}
+  .grid.doctor-track{display:flex;gap:0;width:max-content;will-change:transform}
+  .doctor-track-group{display:flex;flex:0 0 auto;align-items:stretch;gap:18px;width:var(--carousel-width);margin-right:18px}
+  .doctor-track-group:last-child{margin-right:0}
+  .doctor-track-group .doc{flex:0 0 calc((100% - 54px)/4);min-width:0;height:320px}
+  .doctor-track-group.single-doctor .doc{flex-basis:min(100%,360px)}
   .doc{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow-sm);transition:transform .18s,box-shadow .18s,border-color .18s}
   .doc:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:color-mix(in srgb,var(--teal) 45%,var(--line))}
   .doc .spec{font-size:11.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--teal-2);background:var(--mint);align-self:flex-start;padding:4px 10px;border-radius:999px}
@@ -200,6 +211,9 @@
   .doc a{margin-top:auto;padding-top:14px;font-weight:700;color:var(--teal-2);text-decoration:none;font-size:14.5px}
   .doc a::after{content:" \2192"}
   .doc a:hover{text-decoration:underline}
+  @media(max-width:980px){.doctor-track-group .doc{flex-basis:calc((100% - 36px)/3)}}
+  @media(max-width:760px){.doctor-track-group .doc{flex-basis:calc((100% - 18px)/2)}}
+  @media(max-width:560px){.doctor-track-group .doc{flex-basis:calc(100% - 54px);height:320px}.doctor-track-group.single-doctor .doc{flex-basis:100%}}
   .note{margin-top:26px;font-size:14.5px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--warm);padding:13px 16px;border-radius:10px}
   :root{--i-clock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");
         --i-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
