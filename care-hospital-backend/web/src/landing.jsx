@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import { AnimatePresence, MotionConfig, motion, useAnimate, useReducedMotion } from "framer-motion";
 import "./styles/landing.css";
 import { LangProvider, LangSwitch, useLang } from "./lib/i18n.jsx";
+import { formatNumber } from "./lib/numbers.js";
+import { clearLocalizedValidity, reportLocalizedValidity } from "./lib/validation.js";
 import { PressButton, PressLink, SPRING, VIEW, rise, stagger } from "./lib/motion.jsx";
 import { MAPS, TEL, WA, sb } from "./lib/config.js";
 
@@ -32,20 +34,20 @@ function CallForm({ specs }) {
     ev.preventDefault();
     const form = ev.currentTarget, f = form.elements;
     if (f.website.value) return;                              // bots fill hidden fields
-    if (!form.reportValidity()) { shake(); return; }
+    if (!reportLocalizedValidity(form, t)) { shake(); return; }
     const db = sb();
-    if (!db) return say("Could not send. You can also call 80979 96418.", "err");
+    if (!db) return say(t("Could not send. You can also call 80979 96418."), "err");
     setBusy(true);
     const interest = [spec, f.interest.value.trim(), SRC ? "(from: " + SRC + ")" : ""].filter(Boolean).join(" · ").slice(0, 200);
     const { error } = await db.rpc("submit_enquiry", { p_name: f.name.value, p_phone: f.phone.value, p_interest: interest, p_consent: f.consent.checked });
     setBusy(false);
-    if (error) return say((error.message || "Could not send") + " You can also call 80979 96418.", "err");
+    if (error) return say(t("Could not send. Please try again or call 80979 96418."), "err");
     say(t("Thank you. We will call you soon."), "ok");
     form.reset(); setSpec("");
   };
   const field = rise({ y: 16 });
   return (
-    <motion.form id="callForm" noValidate ref={scope} onSubmit={submit} variants={stagger(0.06, 0.35)} initial="hidden" animate="show">
+    <motion.form id="callForm" noValidate ref={scope} onSubmit={submit} onInput={clearLocalizedValidity} variants={stagger(0.06, 0.35)} initial="hidden" animate="show">
       <motion.label variants={field}>{t("Your name")}<input name="name" type="text" maxLength={80} required autoComplete="name" /></motion.label>
       <motion.label variants={field}>{t("Mobile number")}<input name="phone" type="tel" inputMode="numeric" maxLength={14} required autoComplete="tel" placeholder={t("10 digit number")} /></motion.label>
       <motion.label variants={field}>{t("Speciality")}
@@ -65,7 +67,7 @@ function CallForm({ specs }) {
 }
 
 function Landing() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [specs, setSpecs] = useState(SPECS), [docCount, setDocCount] = useState(27);
   useEffect(() => {
     const db = sb(); if (!db) return;
@@ -96,7 +98,7 @@ function Landing() {
             <motion.h1 variants={item}>{t("Specialist doctors for your whole family, close to home in Ghatkopar.")}</motion.h1>
             <motion.p className="lead" variants={item}>{t("Leave your number and tell us the problem. Our front desk will call and guide you.")}</motion.p>
             <ul className="ticks">
-              <motion.li variants={item}><span>{specCount}</span> <span>{t("Specialities")}</span>{" · "}<span>{docCount}</span> <span>{t("Consultants")}</span></motion.li>
+              <motion.li variants={item}><span>{formatNumber(specCount, lang)}</span> <span>{t("Specialities")}</span>{" · "}<span>{formatNumber(docCount, lang)}</span> <span>{t("Consultants")}</span></motion.li>
               <motion.li variants={item}>{t("Open 24 hours, all days. OPD Monday to Saturday.")}</motion.li>
               <motion.li variants={item}>{t("On the ground floor, near Chirag Nagar Police Station and opposite Naval Park, just off LBS Marg.")}</motion.li>
             </ul>

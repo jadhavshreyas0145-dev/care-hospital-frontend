@@ -1,5 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { T } from "../data/dictionary.js";
+import { localizeDigits } from "./numbers.js";
+
+export { formatDate, formatNumber, localizeDigits } from "./numbers.js";
 
 /* Language switch: English, Hindi, Marathi. Components write English and call t("...");
    text with no entry in the dictionary simply stays in English. */
@@ -25,7 +28,7 @@ export function LangProvider({ children }) {
     t: s => {
       if (lang === "en" || typeof s !== "string") return s;
       const key = norm(s), row = T[key];
-      return row ? s.replace(key, row[IDX[lang]]) : s;      // keeps the spaces around the text, like the HTML version did
+      return localizeDigits(row ? s.replace(key, row[IDX[lang]]) : s, lang);
     },
   }), [lang, setLang]);
   return <LangContext.Provider value={value}>{children}</LangContext.Provider>;
@@ -34,9 +37,9 @@ export function LangProvider({ children }) {
 export const useLang = () => useContext(LangContext);
 
 export function LangSwitch() {
-  const { lang, setLang } = useLang();
+  const { lang, setLang, t } = useLang();
   return (
-    <div className="langsw" role="group" aria-label="Language">
+    <div className="langsw" role="group" aria-label={t("Language")}>
       {[["en", "English"], ["hi", "हिंदी"], ["mr", "मराठी"]].map(([code, label]) => (
         <button key={code} type="button" lang={code} aria-pressed={lang === code} onClick={() => setLang(code)}>{label}</button>
       ))}

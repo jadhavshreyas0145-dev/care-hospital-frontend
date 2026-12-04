@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useMotionTemplate, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { useLang } from "../lib/i18n.jsx";
+import { formatNumber } from "../lib/numbers.js";
 import { Heading, PressLink, SPRING, Tilt, VIEW, rise, stagger } from "../lib/motion.jsx";
 import { MAPS, TEL, TEL2, WA } from "../lib/config.js";
 import Deco from "./Deco.jsx";
@@ -21,7 +22,7 @@ const FACILITIES = [
 
 /** Full-screen photo. It grows out of the thumbnail; drag it down, press Esc or tap outside to close; arrows move between photos. */
 function Lightbox({ index, setIndex }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [file, alt, caption] = PHOTOS[index];
   const go = step => setIndex((index + step + PHOTOS.length) % PHOTOS.length);
   useEffect(() => {
@@ -30,14 +31,14 @@ function Lightbox({ index, setIndex }) {
     return () => document.removeEventListener("keydown", onKey);
   });
   return (
-    <motion.div className="lightbox" role="dialog" aria-modal="true" aria-label={caption} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIndex(null)}>
+    <motion.div className="lightbox" role="dialog" aria-modal="true" aria-label={t(caption)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIndex(null)}>
       <motion.img key={file} layoutId={"ph-" + file} src={"/img/" + file} alt={alt} onClick={e => e.stopPropagation()}
         drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={0.7} onDragEnd={(e, info) => { if (Math.abs(info.offset.y) > 110) setIndex(null); }}
         transition={{ type: "spring", stiffness: 300, damping: 30 }} />
-      <motion.p className="lightbox-cap" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.15 } }}>{t(caption)} <span>{index + 1} / {PHOTOS.length}</span></motion.p>
-      <button className="lightbox-nav prev" type="button" aria-label="Previous photo" onClick={e => { e.stopPropagation(); go(-1); }}>{"\u2190"}</button>
-      <button className="lightbox-nav next" type="button" aria-label="Next photo" onClick={e => { e.stopPropagation(); go(1); }}>{"\u2192"}</button>
-      <button className="lightbox-x" type="button" aria-label="Close" autoFocus onClick={() => setIndex(null)}>×</button>
+      <motion.p className="lightbox-cap" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.15 } }}>{t(caption)} <span>{formatNumber(index + 1, lang)} / {formatNumber(PHOTOS.length, lang)}</span></motion.p>
+      <button className="lightbox-nav prev" type="button" aria-label={t("Previous photo")} onClick={e => { e.stopPropagation(); go(-1); }}>{"\u2190"}</button>
+      <button className="lightbox-nav next" type="button" aria-label={t("Next photo")} onClick={e => { e.stopPropagation(); go(1); }}>{"\u2192"}</button>
+      <button className="lightbox-x" type="button" aria-label={t("Close")} autoFocus onClick={() => setIndex(null)}>×</button>
     </motion.div>
   );
 }
@@ -69,7 +70,7 @@ function PhotoCard({ photo, index, onOpen }) {
   const fromLeft = index % 2 === 0;
   return (
     <div className="gal-cell" ref={cell}>
-    <motion.figure ref={ref} className="gal-open" role="button" tabIndex={0} aria-haspopup="dialog" aria-label={caption}
+    <motion.figure ref={ref} className="gal-open" role="button" tabIndex={0} aria-haspopup="dialog" aria-label={t(caption)}
       variants={{
         hidden: { opacity: 0, y: 60, clipPath: fromLeft ? "inset(0% 100% 0% 0% round 20px)" : "inset(100% 0% 0% 0% round 20px)" },
         show: { opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0% round 20px)", transition: { duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: (index % 3) * 0.12 } },
@@ -81,7 +82,7 @@ function PhotoCard({ photo, index, onOpen }) {
       <motion.div className="gal-pan" style={{ x: px, y: py }}>
         <motion.div className="gal-drift" style={reduce ? undefined : { y: drift }}
           variants={{ hidden: { scale: 1.45 }, show: { scale: 1.14, transition: { duration: 1.4, ease: [0.16, 1, 0.3, 1] } }, zoom: { scale: 1.24, transition: { type: "spring", stiffness: 160, damping: 20 } } }}>
-          <motion.img layoutId={"ph-" + file} src={"/img/" + file} alt={alt} loading="lazy" style={focus ? { objectPosition: focus } : undefined} />
+          <motion.img layoutId={"ph-" + file} src={"/img/" + file} alt={t(alt)} loading="lazy" style={focus ? { objectPosition: focus } : undefined} />
         </motion.div>
       </motion.div>
       {live ? <motion.span className="gal-light" aria-hidden="true" style={{ background: light }} variants={{ hidden: { opacity: 0 }, show: { opacity: 0 }, zoom: { opacity: 1 } }} /> : null}

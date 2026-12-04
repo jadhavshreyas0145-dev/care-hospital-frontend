@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { gsap } from "gsap";
 import { useLang } from "../lib/i18n.jsx";
+import { formatNumber } from "../lib/numbers.js";
 import { Heading, PressButton, PressLink, SPRING, VIEW } from "../lib/motion.jsx";
 import { DOC_ILL, SPEC_ICON, SPEC_INFO } from "../data/specialities.js";
 import { TEL } from "../lib/config.js";
@@ -9,7 +10,6 @@ import Deco from "./Deco.jsx";
 
 const SPEC_PHOTO = "/img/doctor.jpg";   // general photo for the speciality card; set to "" to use the drawing instead
 const jump = id => { const n = document.getElementById(id); if (n) n.scrollIntoView({ behavior: "smooth", block: "start" }); };
-const pad = n => String(n).padStart(2, "0");
 
 /** Picture side of the speciality card: the photo tilts gently towards the pointer. */
 function SpecArt({ icon, name }) {
@@ -46,7 +46,7 @@ function SpecArt({ icon, name }) {
 
 /** Large card that walks through the specialities one at a time (arrows, dots, swipe). */
 function SpecShowcase({ names, doctors, index, setIndex: setIndexRaw, onFind, onBook, canBook }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const reduce = useReducedMotion();
   const touchX = useRef(null);
   const [paused, setPaused] = useState(false);
@@ -89,7 +89,7 @@ function SpecShowcase({ names, doctors, index, setIndex: setIndexRaw, onFind, on
         <AnimatePresence mode="wait" initial={false} custom={dir}>
           <motion.div className="spec-body" key={name} custom={dir} initial="hidden" animate="show" exit="leave"
             variants={{ hidden: {}, show: { transition: { staggerChildren: 0.045 } }, leave: d => ({ opacity: 0, x: -36 * d, transition: { duration: 0.16 } }) }}>
-            <motion.span className="spec-count" variants={kids}>{pad(i + 1) + " / " + pad(names.length)}</motion.span>
+            <motion.span className="spec-count" variants={kids}>{formatNumber(i + 1, lang, { minimumIntegerDigits: 2 }) + " / " + formatNumber(names.length, lang, { minimumIntegerDigits: 2 })}</motion.span>
             <motion.h3 variants={kids}>{t(name)}</motion.h3>
             {info[1] ? <motion.p variants={kids}>{t(info[1])}</motion.p> : null}
             {info[2].length ? <motion.div className="spec-sub" variants={kids}>{t("Common reasons to visit")}</motion.div> : null}

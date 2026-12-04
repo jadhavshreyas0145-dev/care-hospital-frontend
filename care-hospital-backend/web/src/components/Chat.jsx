@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLang } from "../lib/i18n.jsx";
+import { localizeDigits } from "../lib/numbers.js";
 import { CFG, connected } from "../lib/config.js";
 import { CHAT_TEXT } from "../data/chatText.js";
 
@@ -46,12 +47,12 @@ export default function Chat() {
         initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", bounce: 0.4, delay: 0.2 }}>{L.open}</motion.button>}
       <AnimatePresence>
         {open ? (
-          <motion.section className="cbot" aria-label="Chat" onKeyDown={e => { if (e.key === "Escape") hide(); }} style={{ transformOrigin: "100% 100%" }}
+          <motion.section className="cbot" aria-label={L.title} onKeyDown={e => { if (e.key === "Escape") hide(); }} style={{ transformOrigin: "100% 100%" }}
             initial={{ opacity: 0, scale: 0.8, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.85, y: 16 }} transition={{ type: "spring", bounce: 0.3, visualDuration: 0.35 }}>
             <header><span>{L.title}</span><button type="button" aria-label={L.close} onClick={hide}>×</button></header>
             <div className="cbot-log" aria-live="polite" ref={logRef}>
               {log.map((m, i) => (
-                <motion.div key={i} className={"cbot-msg " + m.cls} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>{m.text}</motion.div>
+                <motion.div key={i} className={"cbot-msg " + m.cls} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>{m.cls === "me" ? m.text : localizeDigits(m.text, lang)}</motion.div>
               ))}
             </div>
             <form onSubmit={send}>
