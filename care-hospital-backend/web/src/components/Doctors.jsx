@@ -5,6 +5,7 @@ import { Heading, PressButton, PressLink, SPRING, VIEW, usePopup } from "../lib/
 import { DOC_ILL, SPEC_ICON, SPEC_INFO } from "../data/specialities.js";
 import { TEL } from "../lib/config.js";
 import Deco from "./Deco.jsx";
+import DoctorCarousel from "./DoctorCarousel.jsx";
 
 const SPEC_PHOTO = "/img/doctor.jpg";   // general photo for the speciality card; set to "" to use the drawing instead
 const jump = id => { const n = document.getElementById(id); if (n) n.scrollIntoView({ behavior: "smooth", block: "start" }); };
@@ -92,14 +93,8 @@ function SpecShowcase({ names, doctors, index, setIndex: setIndexRaw, onFind, on
   );
 }
 
-const card = {
-  hidden: { opacity: 0, y: 26, scale: 0.95 },
-  show: i => ({ opacity: 1, y: 0, scale: 1, transition: { type: "spring", bounce: 0.25, visualDuration: 0.45, delay: Math.min(i, 16) * 0.035 } }),
-  gone: { opacity: 0, scale: 0.85, transition: { duration: 0.18 } },
-};
-
 /** The doctor card grows into this sheet (shared-element animation). Esc, the backdrop or the close button shut it. */
-function DoctorSheet({ doctor, onClose, canBook, onBook }) {
+function DoctorSheet({ doctor, layoutId, onClose, canBook, onBook }) {
   const { t } = useLang();
   usePopup();
   useEffect(() => {
@@ -109,7 +104,7 @@ function DoctorSheet({ doctor, onClose, canBook, onBook }) {
   }, [onClose]);
   return (
     <motion.div className="sheet-back" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
-      <motion.div className="doc sheet" layoutId={"doc-" + doctor.name} role="dialog" aria-modal="true" aria-label={doctor.name} onClick={e => e.stopPropagation()}
+      <motion.div className="doc sheet" layoutId={layoutId} role="dialog" aria-modal="true" aria-label={doctor.name} onClick={e => e.stopPropagation()}
         transition={{ type: "spring", stiffness: 320, damping: 30 }}>
         <button className="sheet-x" type="button" aria-label="Close" onClick={onClose} autoFocus>×</button>
         <motion.span layout="position" className="spec">{t(doctor.speciality)}</motion.span>
@@ -161,23 +156,12 @@ export default function Doctors({ doctors, specs, active, setActive, canBook, on
           </PressButton>
         ))}
       </div>
-      <div className="grid" id="grid" aria-live="polite">
-        <AnimatePresence mode="popLayout" initial={false}>
-          {list.map((d, i) => (
-            <motion.article className="doc doc-open" key={d.name} layout layoutId={"doc-" + d.name} custom={i} variants={card} initial="hidden" whileInView="show" exit="gone" viewport={{ once: true, amount: 0.05 }}
-              whileHover={{ y: -7, scale: 1.015, transition: { type: "spring", stiffness: 380, damping: 22 } }}
-              role="button" tabIndex={0} aria-haspopup="dialog" onClick={e => { if (!e.target.closest("a")) setOpen(d); }}
-              onKeyDown={e => { if ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) { e.preventDefault(); setOpen(d); } }}>
-              <motion.span layout="position" className="spec">{t(d.speciality)}</motion.span>
-              <motion.h3 layout="position">{d.name}</motion.h3>
-              {d.qualification ? <motion.span layout="position" className="deg">{d.qualification}</motion.span> : null}
-              <motion.span layout="position" className="time">{d.timing}</motion.span>
-              <a href={TEL}>{t("Call to book")}</a>
-            </motion.article>
-          ))}
-        </AnimatePresence>
-      </div>
-      <AnimatePresence>{open ? <DoctorSheet key="sheet" doctor={open} onClose={() => setOpen(null)} canBook={canBook} onBook={onBook} /> : null}</AnimatePresence>
+      {list.length ? (
+        <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={SPRING}>
+          <DoctorCarousel doctors={list} onOpen={(doctor, id) => setOpen({ doctor, id })} hold={Boolean(open)} />
+        </motion.div>
+      ) : null}
+      <AnimatePresence>{open ? <DoctorSheet key="sheet" doctor={open.doctor} layoutId={open.id} onClose={() => setOpen(null)} canBook={canBook} onBook={onBook} /> : null}</AnimatePresence>
       <AnimatePresence>
         {list.length ? null : (
           <motion.div key="none" className="doc-none" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
