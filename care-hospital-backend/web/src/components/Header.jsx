@@ -71,7 +71,9 @@ export default function Header({ live }) {
   return (
     <header className={"site-header" + (open ? " open" : "")}><div className="wrap">
       <a className="brand" href="#top" aria-label="Care Multispeciality Hospital home">
-        <img className="logo" src="/img/logo.png" width="44" height="55" alt="Care Multispeciality Hospital logo" />
+        <motion.span className="logo-badge" whileHover={{ scale: 1.08, rotate: -4 }} transition={{ type: "spring", stiffness: 300, damping: 14 }}>
+          <img src="/img/logo-mark.png" width="34" height="34" alt="Care Multispeciality Hospital logo" />
+        </motion.span>
         <span><strong><em>Care</em> Multispeciality Hospital</strong><span>{t("Ghatkopar (West), Mumbai")}</span></span>
       </a>
       <nav aria-label="Main" id="mainNav" onClick={close}>

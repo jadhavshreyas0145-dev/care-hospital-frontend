@@ -90,7 +90,7 @@ function Landing() {
       </div></div>
       <div className="bar"><div className="wrap">
         <a className="brand" href="/" aria-label="Care Multispeciality Hospital home">
-          <img src="/img/logo.png" width="44" height="55" alt="Care Multispeciality Hospital logo" />
+          <span className="logo-badge"><img src="/img/logo-mark.png" width="34" height="34" alt="Care Multispeciality Hospital logo" /></span>
           <span><strong><em>Care</em> Multispeciality Hospital</strong><span>{t("Ghatkopar (West), Mumbai")}</span></span>
         </a>
         <PressLink className="btn btn-primary" href={TEL}>{t("Call 80979 96418")}</PressLink>

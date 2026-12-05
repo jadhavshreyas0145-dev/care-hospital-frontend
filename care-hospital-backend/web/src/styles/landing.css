@@ -112,3 +112,10 @@ b,strong{font-weight:600}
 .brand strong{font-family:"Playfair Display Variable",Georgia,"Times New Roman",serif;font-style:italic;font-weight:800;font-size:19px;letter-spacing:.005em;text-transform:none;line-height:1.15;color:var(--navy)}
 .brand strong em{font-style:inherit;font-weight:inherit;color:inherit;background:none}
 @media(max-width:520px){.brand strong{font-size:16.5px;white-space:normal}}
+
+/* header logo: the hospital's symbol on a round white badge with a thin brand-colour ring */
+.logo-badge{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#2563eb,#22c55e) border-box;border:2.5px solid transparent;
+  box-shadow:0 8px 18px -10px rgba(37,99,235,.6)}
+.logo-badge img{display:block;width:34px;height:34px;border-radius:0;background:none;box-shadow:none}
+@media(max-width:520px){.logo-badge{width:46px;height:46px}.logo-badge img{width:30px;height:30px}}
