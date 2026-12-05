@@ -1,6 +1,12 @@
 import { StrictMode, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { MotionConfig } from "framer-motion";
+/* Fonts, served from the site itself: Outfit for headings, Plus Jakarta Sans for reading text,
+   Noto Sans Devanagari for Hindi and Marathi. */
+import "@fontsource-variable/outfit";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/noto-sans-devanagari";
+import "@fontsource-variable/playfair-display";       // hospital name in the header
 import "./styles/site.css";
 import { LangProvider } from "./lib/i18n.jsx";
 import { sb } from "./lib/config.js";

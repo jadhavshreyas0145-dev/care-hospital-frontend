@@ -1,10 +1,14 @@
 import { StrictMode, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { AnimatePresence, MotionConfig, motion, useAnimate, useReducedMotion } from "framer-motion";
+/* Fonts, served from the site itself: Outfit for headings, Plus Jakarta Sans for reading text,
+   Noto Sans Devanagari for Hindi and Marathi. */
+import "@fontsource-variable/outfit";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/noto-sans-devanagari";
+import "@fontsource-variable/playfair-display";       // hospital name in the header
 import "./styles/landing.css";
 import { LangProvider, LangSwitch, useLang } from "./lib/i18n.jsx";
-import { formatNumber } from "./lib/numbers.js";
-import { clearLocalizedValidity, reportLocalizedValidity } from "./lib/validation.js";
 import { PressButton, PressLink, SPRING, VIEW, rise, stagger } from "./lib/motion.jsx";
 import { MAPS, TEL, WA, sb } from "./lib/config.js";
 
@@ -34,20 +38,20 @@ function CallForm({ specs }) {
     ev.preventDefault();
     const form = ev.currentTarget, f = form.elements;
     if (f.website.value) return;                              // bots fill hidden fields
-    if (!reportLocalizedValidity(form, t)) { shake(); return; }
+    if (!form.reportValidity()) { shake(); return; }
     const db = sb();
-    if (!db) return say(t("Could not send. You can also call 80979 96418."), "err");
+    if (!db) return say("Could not send. You can also call 80979 96418.", "err");
     setBusy(true);
     const interest = [spec, f.interest.value.trim(), SRC ? "(from: " + SRC + ")" : ""].filter(Boolean).join(" · ").slice(0, 200);
     const { error } = await db.rpc("submit_enquiry", { p_name: f.name.value, p_phone: f.phone.value, p_interest: interest, p_consent: f.consent.checked });
     setBusy(false);
-    if (error) return say(t("Could not send. Please try again or call 80979 96418."), "err");
+    if (error) return say((error.message || "Could not send") + " You can also call 80979 96418.", "err");
     say(t("Thank you. We will call you soon."), "ok");
     form.reset(); setSpec("");
   };
   const field = rise({ y: 16 });
   return (
-    <motion.form id="callForm" noValidate ref={scope} onSubmit={submit} onInput={clearLocalizedValidity} variants={stagger(0.06, 0.35)} initial="hidden" animate="show">
+    <motion.form id="callForm" noValidate ref={scope} onSubmit={submit} variants={stagger(0.06, 0.35)} initial="hidden" animate="show">
       <motion.label variants={field}>{t("Your name")}<input name="name" type="text" maxLength={80} required autoComplete="name" /></motion.label>
       <motion.label variants={field}>{t("Mobile number")}<input name="phone" type="tel" inputMode="numeric" maxLength={14} required autoComplete="tel" placeholder={t("10 digit number")} /></motion.label>
       <motion.label variants={field}>{t("Speciality")}
@@ -55,7 +59,7 @@ function CallForm({ specs }) {
       </motion.label>
       <motion.label variants={field}>{t("What is the problem? (optional)")}<input name="interest" type="text" maxLength={120} /></motion.label>
       <motion.label variants={field} className="check"><input name="consent" type="checkbox" required /> <span>{t("Yes, the hospital may call or WhatsApp me on this number.")}</span></motion.label>
-      <label className="hp" aria-hidden="true">{t("Leave this empty")}<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label>
+      <label className="hp" aria-hidden="true">Leave this empty<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label>
       <motion.div variants={field}><PressButton className="btn btn-primary" type="submit" disabled={busy}>{t("Call me back")}</PressButton></motion.div>
       <div id="callRes" role="status" aria-live="polite">
         <AnimatePresence mode="wait">
@@ -67,7 +71,7 @@ function CallForm({ specs }) {
 }
 
 function Landing() {
-  const { t, lang } = useLang();
+  const { t } = useLang();
   const [specs, setSpecs] = useState(SPECS), [docCount, setDocCount] = useState(27);
   useEffect(() => {
     const db = sb(); if (!db) return;
@@ -87,7 +91,7 @@ function Landing() {
       <div className="bar"><div className="wrap">
         <a className="brand" href="/" aria-label="Care Multispeciality Hospital home">
           <img src="/img/logo.png" width="44" height="55" alt="Care Multispeciality Hospital logo" />
-          <span><strong>CARE MULTISPECIALITY HOSPITAL</strong><span>{t("Ghatkopar (West), Mumbai")}</span></span>
+          <span><strong><em>Care</em> Multispeciality Hospital</strong><span>{t("Ghatkopar (West), Mumbai")}</span></span>
         </a>
         <PressLink className="btn btn-primary" href={TEL}>{t("Call 80979 96418")}</PressLink>
       </div></div>
@@ -98,7 +102,7 @@ function Landing() {
             <motion.h1 variants={item}>{t("Specialist doctors for your whole family, close to home in Ghatkopar.")}</motion.h1>
             <motion.p className="lead" variants={item}>{t("Leave your number and tell us the problem. Our front desk will call and guide you.")}</motion.p>
             <ul className="ticks">
-              <motion.li variants={item}><span>{formatNumber(specCount, lang)}</span> <span>{t("Specialities")}</span>{" · "}<span>{formatNumber(docCount, lang)}</span> <span>{t("Consultants")}</span></motion.li>
+              <motion.li variants={item}><span>{specCount}</span> <span>{t("Specialities")}</span>{" · "}<span>{docCount}</span> <span>{t("Consultants")}</span></motion.li>
               <motion.li variants={item}>{t("Open 24 hours, all days. OPD Monday to Saturday.")}</motion.li>
               <motion.li variants={item}>{t("On the ground floor, near Chirag Nagar Police Station and opposite Naval Park, just off LBS Marg.")}</motion.li>
             </ul>

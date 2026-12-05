@@ -23,9 +23,8 @@ export function TopBar() {
 }
 
 function ThemeToggle() {
-  const { t } = useLang();
   const [dark, setDark] = useState(() => document.documentElement.getAttribute("data-theme") === "dark");
-  const label = t(dark ? "Switch to light mode" : "Switch to dark mode");
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
   const flip = () => {
     const next = dark ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
@@ -72,10 +71,10 @@ export default function Header({ live }) {
   return (
     <header className={"site-header" + (open ? " open" : "")}><div className="wrap">
       <a className="brand" href="#top" aria-label="Care Multispeciality Hospital home">
-        <img className="logo" src="/img/logo.png" width="44" height="55" alt={t("Care Multispeciality Hospital logo")} />
-        <span><strong>CARE MULTISPECIALITY HOSPITAL</strong><span>{t("Ghatkopar (West), Mumbai")}</span></span>
+        <img className="logo" src="/img/logo.png" width="44" height="55" alt="Care Multispeciality Hospital logo" />
+        <span><strong><em>Care</em> Multispeciality Hospital</strong><span>{t("Ghatkopar (West), Mumbai")}</span></span>
       </a>
-      <nav aria-label={t("Main navigation")} id="mainNav" onClick={close}>
+      <nav aria-label="Main" id="mainNav" onClick={close}>
         <Item id="doctors">{t("Doctors & timings")}</Item>
         {live ? <Item id="book">{t("Book online")}</Item> : null}
         {live ? <Item href="/patient.html">{t("Patient login")}</Item> : null}
@@ -84,7 +83,7 @@ export default function Header({ live }) {
         <Item id="contact">{t("Contact")}</Item>
       </nav>
       <div className="header-actions">
-        <button className="menu-toggle" type="button" aria-label={t("Menu")} aria-expanded={open} aria-controls="mainNav" onClick={() => setOpen(!open)}><i /></button>
+        <button className="menu-toggle" type="button" aria-label="Menu" aria-expanded={open} aria-controls="mainNav" onClick={() => setOpen(!open)}><i /></button>
         <ThemeToggle />
         <PressLink className="btn btn-primary" href={TEL}>{t("Call 80979 96418")}</PressLink>
       </div>

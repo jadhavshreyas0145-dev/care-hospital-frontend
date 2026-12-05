@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { animate, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useLang } from "../lib/i18n.jsx";
-import { formatNumber } from "../lib/numbers.js";
 import { Magnetic, PressLink, Words, stagger } from "../lib/motion.jsx";
 import { TEL, WA } from "../lib/config.js";
 
@@ -14,7 +13,7 @@ function wantsVideo() {
 const item = { hidden: { opacity: 0, y: 34, filter: "blur(8px)" }, show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { type: "spring", bounce: 0.2, visualDuration: 0.7 } } };
 
 /** A number that counts up from zero the first time it is shown, and follows later changes. */
-function CountUp({ value, lang }) {
+function CountUp({ value }) {
   const reduce = useReducedMotion();
   const [shown, setShown] = useState(reduce ? value : 0);
   const from = useRef(0);
@@ -24,7 +23,7 @@ function CountUp({ value, lang }) {
     from.current = value;
     return () => run.stop();
   }, [value, reduce]);
-  return <>{formatNumber(shown, lang)}</>;
+  return <>{shown}</>;
 }
 
 export default function Hero({ specCount, docCount }) {
@@ -83,13 +82,13 @@ export default function Hero({ specCount, docCount }) {
             <Magnetic><PressLink className="btn btn-ghost" href="#doctors" variants={item}>{t("See doctors & OPD timings")}</PressLink></Magnetic>
           </div>
           <div className="stats">
-            <motion.div className="stat" variants={item}><b><CountUp value={specCount} lang={lang} /></b><span>{t("Specialities")}</span></motion.div>
-            <motion.div className="stat" variants={item}><b><CountUp value={docCount} lang={lang} /></b><span>{t("Consultants")}</span></motion.div>
+            <motion.div className="stat" variants={item}><b><CountUp value={specCount} /></b><span>{t("Specialities")}</span></motion.div>
+            <motion.div className="stat" variants={item}><b><CountUp value={docCount} /></b><span>{t("Consultants")}</span></motion.div>
             <motion.div className="stat" variants={item}><b>{t("24 hrs")}</b><span>{t("Open every day")}</span></motion.div>
             <motion.div className="stat" variants={item}><b>{t("Mon–Sat")}</b><span>{t("Daily OPD")}</span></motion.div>
           </div>
         </motion.div>
-        <img className="hero-pic" src="/img/building.jpg" width="1184" height="794" alt={t("Care Multispeciality Hospital building in Chirag Nagar, Ghatkopar West, with the 24x7 emergency service sign")} />
+        <img className="hero-pic" src="/img/building.jpg" width="1184" height="794" alt="Care Multispeciality Hospital building in Chirag Nagar, Ghatkopar West, with the 24x7 emergency service sign" />
       </div>
     </div>
   );

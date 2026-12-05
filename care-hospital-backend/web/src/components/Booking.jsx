@@ -1,21 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useAnimate, useReducedMotion } from "framer-motion";
 import { useLang } from "../lib/i18n.jsx";
-import { formatNumber } from "../lib/numbers.js";
-import { clearLocalizedValidity, reportLocalizedValidity } from "../lib/validation.js";
 import { Heading, PressButton, SPRING, VIEW, rise, stagger } from "../lib/motion.jsx";
 import { SPEC_INFO } from "../data/specialities.js";
 import { TEL, WA, sb } from "../lib/config.js";
 import Deco from "./Deco.jsx";
 
 const ist = d => d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
-const fmtSlot = (s, lang) => {
-  const [hh, mm] = s.split(":").map(Number);
-  const time = formatNumber((hh % 12) || 12, lang) + ":" + formatNumber(mm, lang, { minimumIntegerDigits: 2 });
-  if (lang === "hi") return (hh < 4 || hh >= 20 ? "रात" : hh < 12 ? "सुबह" : hh < 16 ? "दोपहर" : "शाम") + " " + time + " बजे";
-  if (lang === "mr") return (hh < 4 || hh >= 20 ? "रात्री" : hh < 12 ? "सकाळी" : hh < 16 ? "दुपारी" : "संध्याकाळी") + " " + time + " वाजता";
-  return time + (hh < 12 ? " am" : " pm");
-};
+const fmtSlot = s => { const [hh, mm] = s.split(":").map(Number); return ((hh % 12) || 12) + ":" + String(mm).padStart(2, "0") + (hh < 12 ? " am" : " pm"); };
 const field = rise({ y: 18 });
 const DONE = {
   en: ["Request received. Your reference is ", ". Please keep it. Our front desk will call you to confirm the time."],
@@ -70,7 +62,7 @@ function Result({ result }) {
 
 /** Dark panel beside the appointment form: the three steps, a phone number and the emergency note. */
 function HowItWorks() {
-  const { t, lang } = useLang();
+  const { t } = useLang();
   const reduce = useReducedMotion();
   const steps = [
     ["Fill the form", "Choose the speciality, doctor and a date that suits you."],
@@ -86,7 +78,7 @@ function HowItWorks() {
       <motion.ol className="bs-steps" variants={stagger(0.22, 0.25)} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }}>
         {steps.map(([title, text], i) => (
           <motion.li key={title} variants={{ hidden: { opacity: 0, x: -22 }, show: { opacity: 1, x: 0, transition: { type: "spring", bounce: 0.25, visualDuration: 0.5 } } }}>
-            <motion.span className="n" aria-hidden="true" variants={{ hidden: { scale: 0 }, show: { scale: 1, transition: { type: "spring", bounce: 0.55, visualDuration: 0.5 } } }}>{formatNumber(i + 1, lang)}</motion.span>
+            <motion.span className="n" aria-hidden="true" variants={{ hidden: { scale: 0 }, show: { scale: 1, transition: { type: "spring", bounce: 0.55, visualDuration: 0.5 } } }}>{i + 1}</motion.span>
             <div><b>{t(title)}</b><p>{t(text)}</p></div>
           </motion.li>
         ))}
@@ -130,14 +122,14 @@ function BookForm({ doctors, preset }) {
     ev.preventDefault();
     const form = ev.currentTarget, f = form.elements;
     if (f.website.value) return;                              // bots fill hidden fields
-    if (!reportLocalizedValidity(form, t)) { shake(); return; }
+    if (!form.reportValidity()) { shake(); return; }
     setBusy(true); say(t("Sending your request…"), "ok");
     const { data, error } = await sb().rpc("book_appointment_v2", {
       p_name: f.name.value, p_phone: f.phone.value, p_age: f.age.value === "" ? null : Number(f.age.value),
       p_gender: f.gender.value || null, p_doctor_id: Number(doctorId), p_date: date, p_reason: f.reason.value, p_consent: f.consent.checked,
       p_heard: f.heard.value || null, p_slot: slot || null, p_lang: lang });
     setBusy(false);
-    if (error) { console.error("book_appointment_v2 failed", error); say(t("Could not send. Please try again or call 80979 96418."), "err"); shake(); return; }
+    if (error) { say((error.message || "Could not send the request") + " You can also call 80979 96418.", "err"); shake(); return; }
     const words = DONE[lang] || DONE.en;
     if (data.pay_online) { try { sessionStorage.setItem("care_ref", data.ref); sessionStorage.setItem("care_phone", f.phone.value); } catch (e) { /* private mode */ } }
     say(<>{words[0]}<strong>{data.ref}</strong>{words[1]}{data.pay_online ? <a href="/patient.html#pay">{" " + t("Pay the fee online")}</a> : null}</>, "ok");
@@ -146,7 +138,7 @@ function BookForm({ doctors, preset }) {
   };
 
   return (
-    <motion.form className="book" id="bookForm" noValidate ref={scope} onSubmit={submit} onInput={clearLocalizedValidity} {...handlers}
+    <motion.form className="book" id="bookForm" noValidate ref={scope} onSubmit={submit} {...handlers}
       variants={stagger(0.055, 0.2)} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.15 }}>
       <div className="f">
         <motion.label variants={field}>{t("Patient name")}<input name="name" type="text" maxLength={80} required autoComplete="name" /></motion.label>
@@ -163,16 +155,16 @@ function BookForm({ doctors, preset }) {
         <motion.label variants={field}>{t("Doctor")}
           <select name="doctor" required value={doctorId} onChange={e => setDoctorId(e.target.value)}>
             <option value="">{t("Choose doctor")}</option>
-            {doctors.filter(d => d.speciality === spec).map(d => <option key={d.id} value={d.id}>{t(d.name) + " (" + t(d.timing) + ")"}</option>)}
+            {doctors.filter(d => d.speciality === spec).map(d => <option key={d.id} value={d.id}>{d.name + " (" + d.timing + ")"}</option>)}
           </select>
         </motion.label>
-        <motion.label variants={field}>{t("Preferred date")}<input name="date" type="date" lang={lang} required min={today} max={max} value={date} onChange={e => setDate(e.target.value)} /></motion.label>
+        <motion.label variants={field}>{t("Preferred date")}<input name="date" type="date" required min={today} max={max} value={date} onChange={e => setDate(e.target.value)} /></motion.label>
         <AnimatePresence>
           {slots ? (
             <motion.label key="slot" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={SPRING}>{t("Time")}
               <select name="slot" required value={slot} onChange={e => setSlot(e.target.value)}>
                 <option value="">{t(slots.length ? "Choose time" : "No free time on this day")}</option>
-                {slots.map(x => <option key={x.slot} value={x.slot}>{fmtSlot(x.slot, lang)}</option>)}
+                {slots.map(x => <option key={x.slot} value={x.slot}>{fmtSlot(x.slot)}</option>)}
               </select>
             </motion.label>
           ) : null}
@@ -184,7 +176,7 @@ function BookForm({ doctors, preset }) {
         <motion.label variants={field} className="wide" style={{ flexDirection: "row", alignItems: "flex-start", gap: 8, fontWeight: 400 }}>
           <input name="consent" type="checkbox" style={{ marginTop: 4 }} /> <span>{t("The hospital may call or WhatsApp me about this appointment.")}</span>
         </motion.label>
-        <label className="hp" aria-hidden="true">{t("Leave this empty")}<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label>
+        <label className="hp" aria-hidden="true">Leave this empty<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label>
         <motion.div className="wide" variants={field} style={{ position: "relative" }}>
           <PressButton className="btn btn-primary" type="submit" disabled={busy}>{t("Request appointment")}</PressButton>
           {burst ? <Burst key={burst} onDone={() => setBurst(0)} /> : null}
@@ -212,7 +204,7 @@ function Helper({ doctors, onPick }) {
   return (
     <div className="helper" id="helper">
       <div className="helper-q">{t("Tap what is troubling you")}</div>
-      <motion.div className="helper-chips" id="helperChips" role="group" aria-label={t("Common problems")} variants={stagger(0.04)} initial="hidden" whileInView="show" viewport={VIEW}>
+      <motion.div className="helper-chips" id="helperChips" role="group" aria-label="Common problems" variants={stagger(0.04)} initial="hidden" whileInView="show" viewport={VIEW}>
         {pairs.map(p => (
           <motion.button key={p[0]} className="hchip" type="button" aria-pressed={picked === p} onClick={() => pick(p)} whileTap={{ scale: 0.92 }}
             variants={{ hidden: { opacity: 0, scale: 0.6, y: 10 }, show: { opacity: 1, scale: 1, y: 0, transition: { type: "spring", bounce: 0.4, visualDuration: 0.4 } } }}>{t(p[0])}</motion.button>
@@ -224,7 +216,7 @@ function Helper({ doctors, onPick }) {
             <motion.div className="helper-out" id="helperOut" key={picked[0]} initial={{ opacity: 0, scale: 0.85, y: 14 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}
               transition={{ type: "spring", bounce: 0.45, visualDuration: 0.45 }}>
               <small>{t("Usually seen by")}</small><b>{t(picked[1])}</b>
-              <span className="who">{doctors.filter(d => d.speciality === picked[1]).map(d => t(d.name)).join(", ")}</span>
+              <span className="who">{doctors.filter(d => d.speciality === picked[1]).map(d => d.name).join(", ")}</span>
               <span className="hnote">{t("Our front desk will confirm the right doctor when they call.")}</span>
             </motion.div>
           ) : null}
@@ -243,12 +235,11 @@ function CallBack({ doctors }) {
     ev.preventDefault();
     const form = ev.currentTarget, f = form.elements;
     if (f.website.value) return;
-    if (!reportLocalizedValidity(form, t)) { shake(); return; }
+    if (!form.reportValidity()) { shake(); return; }
     setBusy(true);
     const { error } = await sb().rpc("submit_enquiry", { p_name: f.name.value, p_phone: f.phone.value, p_interest: interest, p_consent: f.consent.checked });
     setBusy(false);
-    if (error) console.error("submit_enquiry failed", error);
-    setResult({ key: Date.now(), cls: error ? "err" : "ok", body: error ? t("Could not send. Please try again or call 80979 96418.") : t("Thank you. We will call you soon.") });
+    setResult({ key: Date.now(), cls: error ? "err" : "ok", body: error ? (error.message || "Could not send") + " You can also call 80979 96418." : t("Thank you. We will call you soon.") });
     if (error) { shake(); return; }
     setBurst(Date.now()); form.reset(); setInterest("");
   };
@@ -262,7 +253,7 @@ function CallBack({ doctors }) {
         <motion.p className="lead" variants={rise({ x: -24 })}>{t("Leave your number and tell us the problem. Our front desk will call and guide you.")}</motion.p>
         <Helper doctors={doctors} onPick={text => { setInterest(text); setPulse(Date.now()); }} />
       </motion.div>
-      <motion.form className="book" id="callForm" noValidate ref={scope} onSubmit={submit} onInput={clearLocalizedValidity} {...handlers}
+      <motion.form className="book" id="callForm" noValidate ref={scope} onSubmit={submit} {...handlers}
         variants={stagger(0.055, 0.2)} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.15 }}>
         <div className="f">
           <motion.label variants={field}>{t("Your name")}<input name="name" type="text" maxLength={80} required autoComplete="name" /></motion.label>
@@ -274,7 +265,7 @@ function CallBack({ doctors }) {
           <motion.label variants={field} className="wide" style={{ flexDirection: "row", alignItems: "flex-start", gap: 8, fontWeight: 400 }}>
             <input name="consent" type="checkbox" required style={{ marginTop: 4 }} /> <span>{t("Yes, the hospital may call or WhatsApp me on this number.")}</span>
           </motion.label>
-          <label className="hp" aria-hidden="true">{t("Leave this empty")}<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label>
+          <label className="hp" aria-hidden="true">Leave this empty<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label>
           <motion.div className="wide" variants={field} style={{ position: "relative" }}>
             <PressButton className="btn btn-primary" type="submit" disabled={busy}>{t("Call me back")}</PressButton>
             {burst ? <Burst key={burst} onDone={() => setBurst(0)} /> : null}

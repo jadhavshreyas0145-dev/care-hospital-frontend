@@ -83,7 +83,7 @@
       st_requested: "पुष्टि का इंतज़ार", st_confirmed: "कन्फर्म", st_checked_in: "चेक-इन हो गया", st_in_consultation: "डॉक्टर के पास", st_completed: "परामर्श पूरा", st_checked_out: "विज़िट पूरी", st_cancelled: "रद्द", st_no_show: "नहीं आए",
       ps_unpaid: "भुगतान नहीं हुआ", ps_pending: "भुगतान बाकी", ps_paid: "भुगतान हो गया", ps_failed: "भुगतान विफल", ps_refunded: "रिफंड हो गया", ps_partially_refunded: "आंशिक रिफंड",
       fee: "फ़ीस", receipt: "रसीद", print: "प्रिंट करें", amount: "रकम", mode: "भुगतान का तरीका", bill: "बिल", item: "मद", qty: "संख्या", total: "कुल", paid: "भुगतान", due: "बकाया",
-      lang: "संदेशों की भाषा", channel: "अपॉइंटमेंट के संदेश इससे भेजें", cW: "व्हाट्सऐप", cS: "SMS", cE: "ईमेल", cN: "संदेश न भेजें",
+      lang: "संदेशों की भाषा", channel: "अपॉइंटमेंट के संदेश इससे भेजें", cW: "WhatsApp", cS: "SMS", cE: "ईमेल", cN: "संदेश न भेजें",
       paying: "भुगतान पेज खुल रहा है…", payok: "भुगतान मिल गया। धन्यवाद।", paywait: "भुगतान मिल गया, बैंक की पुष्टि का इंतज़ार है। थोड़ी देर में यहाँ दिखेगा।", payno: "भुगतान पूरा नहीं हुआ।",
       phoneNote: "मोबाइल नंबर बदलने के लिए कृपया फ्रंट डेस्क से कहें।", err: "कुछ गड़बड़ हुई। दोबारा कोशिश करें या 80979 96418 पर कॉल करें।" },
     mr: { title: "माझ्या अपॉइंटमेंट", lead: "तुमच्या अपॉइंटमेंट पाहण्यासाठी, बुक करण्यासाठी, बदलण्यासाठी किंवा पैसे भरण्यासाठी साइन इन करा.", notlive: "ऑनलाइन सेवा अजून सुरू नाहीत. कृपया 80979 96418 वर कॉल करा.",
@@ -99,22 +99,12 @@
       st_requested: "पुष्टीची प्रतीक्षा", st_confirmed: "कन्फर्म", st_checked_in: "चेक-इन झाले", st_in_consultation: "डॉक्टरांकडे", st_completed: "तपासणी पूर्ण", st_checked_out: "भेट पूर्ण", st_cancelled: "रद्द", st_no_show: "आले नाहीत",
       ps_unpaid: "पैसे भरलेले नाहीत", ps_pending: "पेमेंट बाकी", ps_paid: "पैसे भरले", ps_failed: "पेमेंट अयशस्वी", ps_refunded: "रिफंड झाला", ps_partially_refunded: "अंशतः रिफंड",
       fee: "फी", receipt: "पावती", print: "प्रिंट करा", amount: "रक्कम", mode: "पेमेंटचा प्रकार", bill: "बिल", item: "बाब", qty: "संख्या", total: "एकूण", paid: "भरले", due: "बाकी",
-      lang: "संदेशांची भाषा", channel: "अपॉइंटमेंटचे संदेश यावर पाठवा", cW: "व्हॉट्सअॅप", cS: "SMS", cE: "ईमेल", cN: "संदेश पाठवू नका",
+      lang: "संदेशांची भाषा", channel: "अपॉइंटमेंटचे संदेश यावर पाठवा", cW: "WhatsApp", cS: "SMS", cE: "ईमेल", cN: "संदेश पाठवू नका",
       paying: "पेमेंट पेज उघडत आहे…", payok: "पेमेंट मिळाले. धन्यवाद.", paywait: "पेमेंट मिळाले, बँकेच्या पुष्टीची प्रतीक्षा आहे. थोड्या वेळात इथे दिसेल.", payno: "पेमेंट पूर्ण झाले नाही.",
       phoneNote: "मोबाइल नंबर बदलण्यासाठी कृपया फ्रंट डेस्कला सांगा.", err: "काहीतरी चुकले. पुन्हा प्रयत्न करा किंवा 80979 96418 वर कॉल करा." }
   };
   const L = () => (S[window.CARE_I18N && window.CARE_I18N.lang] ? window.CARE_I18N.lang : "en");
   const t = k => S[L()][k] ?? S.en[k] ?? k;
-  document.addEventListener("invalid", ev => {
-    const field = ev.target;
-    if (!field || !field.willValidate) return;
-    if (field.validity.valueMissing) field.setCustomValidity(window.CARE_I18N.tr("Please complete this field."));
-    else if (field.validity.typeMismatch || field.validity.patternMismatch || field.validity.badInput) field.setCustomValidity(window.CARE_I18N.tr("Please enter a valid value."));
-    else if (field.validity.rangeUnderflow || field.validity.rangeOverflow) field.setCustomValidity(window.CARE_I18N.tr("Please enter an age between 0 and 120."));
-  }, true);
-  const clearValidity = ev => { if (ev.target && typeof ev.target.setCustomValidity === "function") ev.target.setCustomValidity(""); };
-  document.addEventListener("input", clearValidity);
-  document.addEventListener("change", clearValidity);
   const app = document.getElementById("app");
   // every piece of text goes in as a text node, so nothing typed by anyone can run as code
   function h(tag, attrs, ...kids) {
@@ -129,16 +119,10 @@
     for (const c of kids.flat()) if (c != null && c !== false) n.append(c);
     return n;
   }
-  const rs = n => "₹" + window.CARE_I18N.formatNumber(Number(n || 0), L(), { maximumFractionDigits: 2 });
-  const dFmt = d => window.CARE_I18N.formatDate(new Date(d + "T00:00:00"), L(), { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const rs = n => "₹" + Number(n || 0).toLocaleString("en-IN");
+  const dFmt = d => new Date(d + "T00:00:00").toLocaleDateString(L() === "en" ? "en-IN" : L() + "-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
   const ist = d => d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
-  const slotFmt = s => {
-    const [hh, mm] = s.split(":").map(Number), lang = L(), nf = (value, options) => window.CARE_I18N.formatNumber(value, lang, options);
-    const time = nf((hh % 12) || 12) + ":" + nf(mm, { minimumIntegerDigits: 2 });
-    if (lang === "hi") return (hh < 4 || hh >= 20 ? "रात" : hh < 12 ? "सुबह" : hh < 16 ? "दोपहर" : "शाम") + " " + time + " बजे";
-    if (lang === "mr") return (hh < 4 || hh >= 20 ? "रात्री" : hh < 12 ? "सकाळी" : hh < 16 ? "दुपारी" : "संध्याकाळी") + " " + time + " वाजता";
-    return time + (hh < 12 ? " am" : " pm");
-  };
+  const slotFmt = s => { const [hh, mm] = s.split(":").map(Number); return ((hh % 12) || 12) + ":" + String(mm).padStart(2, "0") + (hh < 12 ? " am" : " pm"); };
   const note = (text, cls) => h("div", { class: "msg " + (cls || "ok"), role: cls === "err" ? "alert" : "status" }, text);
   const errText = e => { const m = (e && e.message) || ""; return /^[A-Z][a-z]/.test(m) && m.length < 200 && !/violates|constraint|function|relation|JWT|schema/i.test(m) ? m : t("err"); };
 
@@ -213,8 +197,8 @@
       if (error) return out.replaceChildren(note(errText(error), "err"));
       const canPay = CFG.pay !== false && data.fee > 0 && ["requested", "confirmed"].includes(data.status) && ["unpaid", "pending", "failed"].includes(data.payment_status);
       out.replaceChildren(h("div", { class: "card" },
-        h("b", {}, window.CARE_I18N.tr(data.doctor)), h("div", { class: "small" }, window.CARE_I18N.tr(data.speciality)),
-        h("p", {}, dFmt(data.date), data.time ? " · " + slotFmt(data.time) : ""),
+        h("b", {}, data.doctor), h("div", { class: "small" }, data.speciality),
+        h("p", {}, dFmt(data.date), data.time ? " · " + data.time : ""),
         h("span", { class: "pill" }, t("st_" + data.status)), h("span", { class: "pill" }, t("ps_" + data.payment_status)),
         data.fee > 0 && h("p", { class: "small" }, t("fee") + ": " + rs(data.fee)),
         canPay && h("div", { class: "acts" }, h("button", { type: "button", onclick: () => payOnline({ ref: ref.value.trim(), phone: ph.value.trim() }, () => guest.requestSubmit()) }, t("pay")))));
@@ -261,7 +245,7 @@
     return data.map(a => {
       const box = h("div", { class: "card" });
       const moveForm = () => {
-        const d = h("input", { type: "date", lang: L(), required: true, min: ist(new Date()), max: ist(new Date(Date.now() + 30 * 864e5)), id: "md" + a.id });
+        const d = h("input", { type: "date", required: true, min: ist(new Date()), max: ist(new Date(Date.now() + 30 * 864e5)), id: "md" + a.id });
         const s = h("select", { id: "ms" + a.id }); const sw = h("div", { hidden: true }, h("label", { for: "ms" + a.id }, t("time")), s);
         d.addEventListener("change", async () => {
           const r = await sb.rpc("doctor_slots", { p_doctor: a.doctor_id, p_date: d.value }); const free = (r.data || []).filter(x => x.free);
@@ -276,7 +260,7 @@
           h("div", { class: "acts" }, h("button", { type: "submit" }, t("sendreq")), h("button", { type: "button", class: "ghost", onclick: render }, t("back")))));
       };
       box.append(h("div", { class: "appt" },
-        h("div", {}, h("b", {}, window.CARE_I18N.tr(a.doctor)), h("div", { class: "small" }, window.CARE_I18N.tr(a.speciality)), h("div", {}, dFmt(a.appt_date), a.appt_time ? " · " + slotFmt(a.appt_time) : "")),
+        h("div", {}, h("b", {}, a.doctor), h("div", { class: "small" }, a.speciality), h("div", {}, dFmt(a.appt_date), a.appt_time ? " · " + a.appt_time : "")),
         h("div", {}, h("div", { class: "small" }, a.booking_ref || ""), a.fee > 0 && h("div", { class: "small" }, t("fee") + ": " + rs(a.fee)))),
         h("div", { style: "margin-top:8px" },
           h("span", { class: "pill" + (a.status === "cancelled" || a.status === "no_show" ? " bad" : a.status === "confirmed" ? " good" : "") }, t("st_" + a.status)),
@@ -297,10 +281,10 @@
     if (!doctors) { const r = await sb.from("doctors").select("id,name,speciality,timing,fee").eq("active", true).order("sort"); doctors = r.data || []; }
     const tr = s => (window.CARE_I18N ? window.CARE_I18N.tr(s) : s);
     const spec = h("select", { id: "bs", required: true }, h("option", { value: "" }, t("chooseS")), [...new Set(doctors.map(d => d.speciality))].map(s => h("option", { value: s }, tr(s))));
-    const doc = h("select", { id: "bd", required: true }), date = h("input", { id: "bt", type: "date", lang: L(), required: true, min: ist(new Date()), max: ist(new Date(Date.now() + 30 * 864e5)), value: ist(new Date()) });
+    const doc = h("select", { id: "bd", required: true }), date = h("input", { id: "bt", type: "date", required: true, min: ist(new Date()), max: ist(new Date(Date.now() + 30 * 864e5)), value: ist(new Date()) });
     const slot = h("select", { id: "bl" }), slotWrap = h("div", { hidden: true }, h("label", { for: "bl" }, t("time")), slot), hint = h("p", { class: "small" });
     const reason = h("textarea", { id: "br", rows: 2, maxLength: 300 });
-    const fill = () => doc.replaceChildren(h("option", { value: "" }, t("chooseD")), ...doctors.filter(d => d.speciality === spec.value).map(d => h("option", { value: d.id }, window.CARE_I18N.tr(d.name) + " (" + window.CARE_I18N.tr(d.timing) + ")" + (d.fee > 0 ? " · " + rs(d.fee) : ""))));
+    const fill = () => doc.replaceChildren(h("option", { value: "" }, t("chooseD")), ...doctors.filter(d => d.speciality === spec.value).map(d => h("option", { value: d.id }, d.name + " (" + d.timing + ")" + (d.fee > 0 ? " · " + rs(d.fee) : ""))));
     async function slots() {
       slotWrap.hidden = true; slot.required = false; hint.textContent = "";
       if (!doc.value || !date.value) return;
@@ -330,18 +314,18 @@
       const { data: r, error } = await sb.rpc("my_receipt", { p_bill: id });
       if (error || !r) return out.replaceChildren(note(errText(error), "err"));
       out.replaceChildren(h("div", { class: "card" },
-        h("h2", {}, "Care Multispeciality Hospital"), h("div", { class: "small" }, window.CARE_I18N.tr("Ground floor, New Taj Building, near Chirag Nagar Police Station, Ghatkopar (W), Mumbai 400086") + " · 80979 96418"),
-        h("p", {}, h("b", {}, t("receipt") + " " + r.bill_no), " · " + dFmt(r.date), h("br"), r.patient, r.doctor ? " · " + window.CARE_I18N.tr(r.doctor) : ""),
+        h("h2", {}, "Care Multispeciality Hospital"), h("div", { class: "small" }, "Ground floor, New Taj Building, near Chirag Nagar Police Station, Ghatkopar (W), Mumbai 400086 · 80979 96418"),
+        h("p", {}, h("b", {}, t("receipt") + " " + r.bill_no), " · " + new Date(r.date).toLocaleDateString("en-IN"), h("br"), r.patient, r.doctor ? " · " + r.doctor : ""),
         h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, t("item")), h("th", { class: "n" }, t("qty")), h("th", { class: "n" }, t("amount")))),
-          h("tbody", {}, r.items.map(i => h("tr", {}, h("td", {}, window.CARE_I18N.tr(i.description)), h("td", { class: "n" }, window.CARE_I18N.formatNumber(Number(i.qty), L())), h("td", { class: "n" }, rs(i.amount)))))),
+          h("tbody", {}, r.items.map(i => h("tr", {}, h("td", {}, i.description), h("td", { class: "n" }, String(i.qty)), h("td", { class: "n" }, rs(i.amount)))))),
         h("p", { style: "text-align:right" }, t("total") + ": ", h("b", {}, rs(r.total)), h("br"), t("paid") + ": " + rs(r.paid), h("br"), t("due") + ": " + rs(r.due)),
         h("div", { class: "acts" }, h("button", { type: "button", class: "ghost", onclick: () => window.print() }, t("print")))));
       if (out.scrollIntoView) out.scrollIntoView({ block: "start" });
     };
     return [h("div", { class: "card noprint" }, h("table", {},
       h("thead", {}, h("tr", {}, h("th", {}, t("date")), h("th", {}, t("bill")), h("th", {}, t("mode")), h("th", { class: "n" }, t("amount")), h("th", {}, ""))),
-      h("tbody", {}, data.map(p => h("tr", {}, h("td", {}, window.CARE_I18N.formatDate(new Date(p.at), L())), h("td", {}, p.bill_no || p.booking_ref || ""),
-        h("td", {}, window.CARE_I18N.tr(p.mode) + (p.kind === "payment" ? "" : " · " + window.CARE_I18N.tr(p.kind))), h("td", { class: "n" }, (p.kind === "refund" ? "−" : "") + rs(p.amount)),
+      h("tbody", {}, data.map(p => h("tr", {}, h("td", {}, new Date(p.at).toLocaleDateString("en-IN")), h("td", {}, p.bill_no || p.booking_ref || ""),
+        h("td", {}, p.mode + (p.kind === "payment" ? "" : " · " + p.kind)), h("td", { class: "n" }, (p.kind === "refund" ? "−" : "") + rs(p.amount)),
         h("td", {}, p.bill_id && h("button", { type: "button", class: "ghost", onclick: () => show(p.bill_id) }, t("receipt")))))))), out];
   }
 
@@ -349,7 +333,7 @@
     const { data, error } = await sb.rpc("my_notifications");
     if (error) return [note(errText(error), "err")];
     if (!data.length) return [h("div", { class: "card" }, t("none"))];
-    return data.map(m => h("div", { class: "card" }, h("div", { class: "small" }, window.CARE_I18N.formatDate(new Date(m.created_at), L(), { dateStyle: "medium", timeStyle: "short" }) + " · " + window.CARE_I18N.tr(m.channel)), h("div", {}, m.message)));
+    return data.map(m => h("div", { class: "card" }, h("div", { class: "small" }, new Date(m.created_at).toLocaleString("en-IN") + " · " + m.channel), h("div", {}, m.message)));
   }
 
   async function loadProfile() { const { data } = await sb.rpc("my_profile"); profile = data || null; }

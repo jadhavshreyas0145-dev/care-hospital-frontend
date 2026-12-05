@@ -4,7 +4,7 @@
   :root{--navy:#0b1730;--navy-2:#070f22;--blue:#2563eb;--blue-2:#1d4ed8;--sky:#cfdfff;--ink:#0f172a;--muted:#4a5873;--line:#c3d3f2;--bg:#dfe9ff;--card:#eef4ff;--warm:#f59e0b;
         --grad:linear-gradient(135deg,#2563eb 0%,#0ea5e9 60%,#06b6d4 100%);--shadow:0 22px 48px -20px rgba(37,99,235,.32)}
   *{box-sizing:border-box}
-  body{margin:0;font-family:"Inter","Segoe UI",Roboto,"Noto Sans Devanagari",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased}
+  body{margin:0;font-family:"Plus Jakarta Sans Variable","Segoe UI",Roboto,"Noto Sans Devanagari",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased}
   a{color:inherit}
   .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
   .top{background:var(--navy-2);color:#c5d2e8;font-size:13.5px}
@@ -14,7 +14,7 @@
   .bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:12px;padding-bottom:12px}
   .brand{display:flex;align-items:center;gap:12px;text-decoration:none;min-width:0}
   .brand img{flex:none;border-radius:8px;background:#fff}
-  .brand strong{display:block;font-family:"Aptos Display","Segoe UI Variable","Inter","Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;font-size:15px;font-weight:700;letter-spacing:.55px;color:var(--navy);line-height:1.2}
+  .brand strong{display:block;font-size:15px;font-weight:800;letter-spacing:.4px;color:var(--navy);line-height:1.2}
   .brand span span{font-size:12.5px;color:var(--muted)}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 24px;border-radius:999px;font-weight:700;text-decoration:none;border:1.5px solid transparent;font-size:15.5px;cursor:pointer;font-family:inherit;line-height:1.2;transition:background .15s,transform .15s}
   .btn:hover{transform:translateY(-1px)}
@@ -25,7 +25,7 @@
   .btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
 
   .hero{background:linear-gradient(160deg,#dfe9ff 0%,#e6e4ff 55%,#d8f1fa 100%);padding:46px 0 56px;border-bottom:1px solid var(--line)}
-  .grid{display:grid;grid-template-columns:1.1fr 1fr;gap:44px;align-items:start}
+  .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:44px;align-items:start}
   .pill{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);padding:6px 14px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--navy)}
   .dot{width:8px;height:8px;border-radius:50%;background:#23b26d;box-shadow:0 0 0 4px rgba(35,178,109,.18)}
   h1{font-size:clamp(28px,4vw,44px);line-height:1.14;margin:18px 0 14px;letter-spacing:-.8px;font-weight:800;color:var(--navy);text-wrap:balance}
@@ -68,7 +68,7 @@
   .callbar{display:none;position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px;gap:10px;z-index:30;box-shadow:0 -8px 24px -14px rgba(15,47,87,.35)}
   .callbar .btn{flex:1;padding:13px 8px;font-size:15px}
   @media(max-width:880px){
-    .grid{grid-template-columns:1fr;gap:26px}
+    .grid{grid-template-columns:minmax(0,1fr);gap:26px}
     .hero{padding:28px 0 36px}
     .three{grid-template-columns:1fr}
     .photo{display:none}
@@ -86,3 +86,29 @@
 
 /* language switch */
 .langsw{display:inline-flex;border:1px solid #dbe5ea;border-radius:999px;overflow:hidden;background:#fff;flex:none}.langsw button{border:0;background:none;padding:6px 11px;font:inherit;font-size:13.5px;color:#12344d;cursor:pointer;min-height:32px}.langsw button[aria-pressed=true]{background:#12344d;color:#fff}.langsw button:focus-visible{outline:2px solid #0f8a8a;outline-offset:-2px}
+
+
+/* keep form fields inside the card whatever the font width */
+.card,.card form,.card label{min-width:0;max-width:100%}
+.card input:not([type=checkbox]),.card select{width:100%;min-width:0;box-sizing:border-box}
+.check span{min-width:0}
+
+/* ---- typography: calmer, lighter look ---- */
+:root{--font-body:"Plus Jakarta Sans Variable","Noto Sans Devanagari Variable","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      --font-head:"Outfit Variable","Noto Sans Devanagari Variable","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{font-family:var(--font-body);font-weight:400}
+button,input,select,textarea{font-family:inherit}
+h1,h2,h3,.brand strong,.stat b,.bs-phone,.phones a,.bs-steps .n,.spec-count{font-family:var(--font-head)}
+h1{font-weight:600;letter-spacing:-.015em}
+h2{font-weight:600;letter-spacing:-.01em}
+h3,.spec-body h3{font-weight:600;letter-spacing:0}
+.brand strong{font-weight:700;letter-spacing:.06em}
+.stat b,.bs-phone,.phones a,.bs-steps .n{font-weight:600}
+.btn,.chip,nav a,.hchip{font-weight:600}
+b,strong{font-weight:600}
+.spec,.spec-tags span,.bs-tag,.helper-q{font-weight:600}
+
+/* hospital name in the header: bold italic serif, all in the dark navy */
+.brand strong{font-family:"Playfair Display Variable",Georgia,"Times New Roman",serif;font-style:italic;font-weight:800;font-size:19px;letter-spacing:.005em;text-transform:none;line-height:1.15;color:var(--navy)}
+.brand strong em{font-style:inherit;font-weight:inherit;color:inherit;background:none}
+@media(max-width:520px){.brand strong{font-size:16.5px;white-space:normal}}
