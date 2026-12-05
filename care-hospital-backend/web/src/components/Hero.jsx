@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { animate, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { animate, motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { useLang } from "../lib/i18n.jsx";
 import { Magnetic, PressLink, Words, stagger } from "../lib/motion.jsx";
 import { TEL, WA } from "../lib/config.js";
@@ -34,11 +34,13 @@ export default function Hero({ specCount, docCount }) {
   const heroRef = useRef(null), videoRef = useRef(null), mediaRef = useRef(null);
   /* as the hero scrolls away, its text drifts down, shrinks a little and fades */
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
-  const drift = useTransform(scrollYProgress, [0, 1], [0, 110]), fade = useTransform(scrollYProgress, [0, 0.75], [1, 0.1]), shrink = useTransform(scrollYProgress, [0, 1], [1, 0.94]);
+  const calm = useSpring(scrollYProgress, { stiffness: 90, damping: 26, mass: 0.6 });   // smoothed, so mouse-wheel steps do not make the hero jerk
+  const drift = useTransform(calm, [0, 1], [0, 70]), fade = useTransform(calm, [0, 0.75], [1, 0.1]);
+  const mediaY = useTransform(calm, [0, 1], [0, 36]);                                   // gentle parallax for the video layer
 
   /* Background video: silent, looped, paused when off screen; if anything fails the poster photo simply stays. */
   useEffect(() => {
-    const hero = heroRef.current, v = videoRef.current, media = mediaRef.current;
+    const hero = heroRef.current, v = videoRef.current;
     if (!vmode || reduce || !v || !v.canPlayType) return undefined;
     v.muted = true; v.defaultMuted = true; v.volume = 0;
     const add = (src, type) => { const s = document.createElement("source"); s.src = src; s.type = type; v.appendChild(s); return s; };
@@ -49,30 +51,26 @@ export default function Hero({ specCount, docCount }) {
     last.addEventListener("error", giveUp); v.addEventListener("error", giveUp); v.addEventListener("playing", onPlaying, { once: true });
     const start = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
     v.preload = "auto"; v.load(); start();
-    let inView = true, busy = false;
+    let inView = true;
     const io = "IntersectionObserver" in window
       ? new IntersectionObserver(es => { inView = es[0].isIntersecting; if (inView && !document.hidden) start(); else v.pause(); }, { threshold: 0.05 }) : null;
     if (io) io.observe(hero);
     const onVis = () => { if (document.hidden) v.pause(); else if (inView) start(); };
-    const onScroll = () => {                                    // gentle parallax, one cheap transform per frame
-      if (!inView || busy) return; busy = true;
-      requestAnimationFrame(() => { media.style.transform = "translate3d(0," + Math.min(52, window.scrollY * 0.12).toFixed(1) + "px,0)"; busy = false; });
-    };
-    document.addEventListener("visibilitychange", onVis); window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("visibilitychange", onVis);
     return () => {
       if (io) io.disconnect();
-      document.removeEventListener("visibilitychange", onVis); window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("visibilitychange", onVis);
       v.removeEventListener("error", giveUp); v.removeEventListener("playing", onPlaying); v.pause(); v.replaceChildren();
     };
   }, [vmode, reduce]);
 
   return (
     <div className={"hero" + (vmode ? " vmode" : "") + (playing ? " vplay" : "")} id="hero" ref={heroRef}>
-      <div className="hero-media" aria-hidden="true" ref={mediaRef}>
+      <motion.div className="hero-media" aria-hidden="true" ref={mediaRef} style={reduce ? undefined : { y: mediaY }}>
         <video ref={videoRef} muted loop playsInline preload="none" tabIndex={-1} disablePictureInPicture disableRemotePlayback />
-      </div>
+      </motion.div>
       <div className="wrap hero-grid">
-        <motion.div variants={stagger(0.07, 0.1)} initial="hidden" animate="show" style={reduce ? undefined : { y: drift, opacity: fade, scale: shrink, transformOrigin: "0% 50%" }}>
+        <motion.div variants={stagger(0.07, 0.1)} initial="hidden" animate="show" style={reduce ? undefined : { y: drift, opacity: fade }}>
           <motion.span className="pill" variants={item}><span className="dot" aria-hidden="true" />{t("Open 24 hours · emergency service")}</motion.span>
           <Words key={lang} text={t("Specialist doctors for your whole family, close to home in Ghatkopar.")} />
           <motion.p variants={item}>{t("From a child's fever to heart, kidney and bone care, see the right specialist under one roof. Call us and we will book your consultation.")}</motion.p>
