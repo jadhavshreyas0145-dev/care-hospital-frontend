@@ -29,6 +29,36 @@ function Burst({ onDone }) {
   ));
 }
 
+/** Mobile number field with a live hint: how many digits so far, and a tick once it is a full 10-digit number.
+    It only guides; the database still does the real check when the form is sent. */
+function PhoneField({ label }) {
+  const { t } = useLang();
+  const ref = useRef(null);
+  const [digits, setDigits] = useState(0);
+  useEffect(() => {                                           // clear the hint when the form is reset after sending
+    const form = ref.current && ref.current.form; if (!form) return undefined;
+    const clear = () => setDigits(0);
+    form.addEventListener("reset", clear);
+    return () => form.removeEventListener("reset", clear);
+  }, []);
+  const count = v => v.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").length;
+  const ok = digits === 10;
+  return (
+    <motion.label variants={field} className="phone-field">{label}
+      <span className="phone-wrap">
+        <input ref={ref} name="phone" type="tel" inputMode="numeric" maxLength={16} required autoComplete="tel" placeholder={t("10 digit number")}
+          onInput={e => setDigits(count(e.currentTarget.value))} />
+        <AnimatePresence>
+          {ok ? <motion.span key="ok" className="phone-ok" aria-hidden="true" initial={{ scale: 0, rotate: -60 }} animate={{ scale: 1, rotate: 0 }} exit={{ scale: 0 }} transition={{ type: "spring", bounce: 0.5, visualDuration: 0.35 }}>✓</motion.span> : null}
+        </AnimatePresence>
+      </span>
+      <span className={"phone-hint" + (ok ? " ok" : "")} aria-live="polite">
+        {digits === 0 ? "\u00a0" : ok ? t("Looks good") : digits + " / 10"}
+      </span>
+    </motion.label>
+  );
+}
+
 /** Shared form behaviour: fields lean in on focus, controls bounce on change, the form shakes on a problem. */
 function useFormMotion() {
   const reduce = useReducedMotion();
@@ -142,7 +172,7 @@ function BookForm({ doctors, preset }) {
       variants={stagger(0.055, 0.2)} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.15 }}>
       <div className="f">
         <motion.label variants={field}>{t("Patient name")}<input name="name" type="text" maxLength={80} required autoComplete="name" /></motion.label>
-        <motion.label variants={field}>{t("Mobile number")}<input name="phone" type="tel" inputMode="numeric" maxLength={14} required autoComplete="tel" placeholder={t("10 digit number")} /></motion.label>
+        <PhoneField label={t("Mobile number")} />
         <motion.label variants={field}>{t("Age")}<input name="age" type="number" min="0" max="120" /></motion.label>
         <motion.label variants={field}>{t("Gender")}
           <select name="gender" defaultValue=""><option value="">{t("Prefer not to say")}</option><option value="M">{t("Male")}</option><option value="F">{t("Female")}</option><option value="O">{t("Other")}</option></select>
@@ -257,7 +287,7 @@ function CallBack({ doctors }) {
         variants={stagger(0.055, 0.2)} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.15 }}>
         <div className="f">
           <motion.label variants={field}>{t("Your name")}<input name="name" type="text" maxLength={80} required autoComplete="name" /></motion.label>
-          <motion.label variants={field}>{t("Mobile number")}<input name="phone" type="tel" inputMode="numeric" maxLength={14} required autoComplete="tel" placeholder={t("10 digit number")} /></motion.label>
+          <PhoneField label={t("Mobile number")} />
           <motion.label variants={field} className="wide">{t("What is the problem? (optional)")}
             <motion.input name="interest" type="text" maxLength={200} value={interest} onChange={e => setInterest(e.target.value)}
               key={pulse} initial={pulse ? { boxShadow: "0 0 0 0px rgba(37,99,235,.55)" } : false} animate={{ boxShadow: "0 0 0 8px rgba(37,99,235,0)" }} transition={{ duration: 0.9 }} />

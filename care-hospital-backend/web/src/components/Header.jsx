@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { motion, useScroll, useSpring } from "framer-motion";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from "framer-motion";
 import { LangSwitch, useLang } from "../lib/i18n.jsx";
 import { PressLink } from "../lib/motion.jsx";
 import { PHONE, TEL } from "../lib/config.js";
@@ -9,6 +9,31 @@ export function ProgressBar() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 28, restDelta: 0.001 });
   return <motion.div className="fx-bar" aria-hidden="true" style={{ scaleX }} />;
+}
+
+/** Round button that appears after scrolling; the ring fills with the page progress, a click glides back to the top. */
+export function ToTop() {
+  const { t } = useLang();
+  const { scrollY, scrollYProgress } = useScroll();
+  const [show, setShow] = useState(false);
+  useMotionValueEvent(scrollY, "change", y => setShow(y > 700));
+  return (
+    <AnimatePresence>
+      {show ? (
+        <motion.button key="top" className="to-top" type="button" aria-label={t("Back to top")} title={t("Back to top")}
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          initial={{ opacity: 0, scale: 0.6, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.6, y: 20 }}
+          whileHover={{ y: -4 }} whileTap={{ scale: 0.9 }} transition={{ type: "spring", stiffness: 320, damping: 22 }}>
+          <svg viewBox="0 0 44 44" aria-hidden="true">
+            <circle cx="22" cy="22" r="19" fill="none" stroke="var(--line)" strokeWidth="3" />
+            <motion.circle cx="22" cy="22" r="19" fill="none" stroke="url(#toTopGrad)" strokeWidth="3" strokeLinecap="round" style={{ pathLength: scrollYProgress, rotate: -90, transformOrigin: "22px 22px" }} />
+            <defs><linearGradient id="toTopGrad" x1="0" x2="1"><stop offset="0" stopColor="#2563eb" /><stop offset="1" stopColor="#06b6d4" /></linearGradient></defs>
+            <path d="M22 28V17M17 21.5l5-5 5 5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </motion.button>
+      ) : null}
+    </AnimatePresence>
+  );
 }
 
 export function TopBar() {

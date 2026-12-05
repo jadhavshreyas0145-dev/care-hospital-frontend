@@ -11,7 +11,7 @@ import "./styles/site.css";
 import { LangProvider } from "./lib/i18n.jsx";
 import { sb } from "./lib/config.js";
 import { DOCTORS } from "./data/doctors.js";
-import Header, { ProgressBar, TopBar } from "./components/Header.jsx";
+import Header, { ProgressBar, ToTop, TopBar } from "./components/Header.jsx";
 import Hero from "./components/Hero.jsx";
 import Ticker from "./components/Ticker.jsx";
 import Doctors from "./components/Doctors.jsx";
@@ -59,6 +59,7 @@ function App() {
         <Contact />
       </main>
       <Footer />
+      <ToTop />
       <Chat />
     </>
   );

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useMotionTemplate, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { useLang } from "../lib/i18n.jsx";
-import { Heading, PressLink, SPRING, Tilt, VIEW, rise, stagger } from "../lib/motion.jsx";
+import { Heading, PressLink, SPRING, Tilt, VIEW, rise, stagger, usePopup } from "../lib/motion.jsx";
 import { MAPS, TEL, TEL2, WA } from "../lib/config.js";
 import Deco from "./Deco.jsx";
 
@@ -22,6 +22,7 @@ const FACILITIES = [
 /** Full-screen photo. It grows out of the thumbnail; drag it down, press Esc or tap outside to close; arrows move between photos. */
 function Lightbox({ index, setIndex }) {
   const { t } = useLang();
+  usePopup();
   const [file, alt, caption] = PHOTOS[index];
   const go = step => setIndex((index + step + PHOTOS.length) % PHOTOS.length);
   useEffect(() => {

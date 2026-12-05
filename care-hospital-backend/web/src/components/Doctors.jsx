@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { useLang } from "../lib/i18n.jsx";
-import { Heading, PressButton, PressLink, SPRING, VIEW } from "../lib/motion.jsx";
+import { Heading, PressButton, PressLink, SPRING, VIEW, usePopup } from "../lib/motion.jsx";
 import { DOC_ILL, SPEC_ICON, SPEC_INFO } from "../data/specialities.js";
 import { TEL } from "../lib/config.js";
 import Deco from "./Deco.jsx";
@@ -101,6 +101,7 @@ const card = {
 /** The doctor card grows into this sheet (shared-element animation). Esc, the backdrop or the close button shut it. */
 function DoctorSheet({ doctor, onClose, canBook, onBook }) {
   const { t } = useLang();
+  usePopup();
   useEffect(() => {
     const onKey = e => { if (e.key === "Escape") onClose(); };
     document.addEventListener("keydown", onKey);
@@ -132,12 +133,26 @@ export default function Doctors({ doctors, specs, active, setActive, canBook, on
   const { t } = useLang();
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(null);                      // doctor whose detail sheet is showing
-  const find = name => { setActive(name); jump("chips"); };
-  const list = doctors.filter(d => active === "All" || d.speciality === active);
+  const [query, setQuery] = useState("");                      // live search by doctor name, speciality or degree
+  const find = name => { setQuery(""); setActive(name); jump("chips"); };
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const list = doctors.filter(d => (active === "All" || d.speciality === active)
+    && words.every(w => (d.name + " " + d.speciality + " " + (d.qualification || "") + " " + t(d.speciality)).toLowerCase().includes(w)));
   return (
     <section id="doctors" className="has-deco"><Deco layout={0} id="doctors" /><div className="wrap">
       <Heading title={t("Find your doctor")} lead={t("Choose a speciality to see the consultants and their OPD timings.")} />
       <SpecShowcase names={specs} doctors={doctors} index={index} setIndex={setIndex} onFind={find} onBook={onBook} canBook={canBook} />
+      <div className="doc-search" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+        <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={t("Search doctor or speciality")} aria-label={t("Search doctor or speciality")} autoComplete="off" enterKeyHint="search" />
+        <AnimatePresence>
+          {query ? <motion.button key="x" type="button" className="doc-search-x" aria-label={t("Clear search")} onClick={() => setQuery("")}
+            initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.5 }}>×</motion.button> : null}
+        </AnimatePresence>
+        <span className="doc-count" aria-live="polite">
+          <motion.b key={list.length} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>{list.length}</motion.b> {t("doctors found")}
+        </span>
+      </div>
       <div className="chips" id="chips" role="group" aria-label="Filter by speciality">
         {["All", ...specs].map(s => (
           <PressButton key={s} className="chip" type="button" aria-pressed={s === active} onClick={() => setActive(s)}>
@@ -163,6 +178,18 @@ export default function Doctors({ doctors, specs, active, setActive, canBook, on
         </AnimatePresence>
       </div>
       <AnimatePresence>{open ? <DoctorSheet key="sheet" doctor={open} onClose={() => setOpen(null)} canBook={canBook} onBook={onBook} /> : null}</AnimatePresence>
+      <AnimatePresence>
+        {list.length ? null : (
+          <motion.div key="none" className="doc-none" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+            <b>{t("No doctor matches your search.")}</b>
+            <span>{t("Call either number. Tell us the problem and we will guide you to the right doctor.")}</span>
+            <div>
+              <PressButton className="btn btn-line" type="button" onClick={() => { setQuery(""); setActive("All"); }}>{t("Clear search")}</PressButton>
+              <PressLink className="btn btn-primary" href={TEL}>{t("Call to book")}</PressLink>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <p className="note">{t("Please call and confirm the consultant's availability and timing before you visit.")}</p>
     </div></section>
   );

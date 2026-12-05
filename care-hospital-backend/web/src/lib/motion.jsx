@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 
 /* Shared Framer Motion settings, so every section moves with the same feel. */
@@ -82,4 +82,13 @@ export function Words({ text, as = "h1", gap = 0.045, delay = 0, ...rest }) {
       ))}
     </Tag>
   );
+}
+
+/** While a pop-up is open: stop the page behind it from scrolling, and hand focus back to where it was on close. */
+export function usePopup() {
+  useEffect(() => {
+    const opener = document.activeElement, was = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = was; if (opener && opener.focus) opener.focus({ preventScroll: true }); };
+  }, []);
 }
