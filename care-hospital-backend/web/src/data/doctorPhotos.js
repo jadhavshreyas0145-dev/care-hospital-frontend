@@ -2,23 +2,26 @@
    so "Dr. Prashant Jain" in the live list finds the "prashant jain" entry. To add one: put the image in
    public/img/doctors/ and add a line here. `focus` is where the face sits in the picture (for round crops).
    `cut` is the same photo with the background removed, shown directly on the speciality card's own background.
-   `zoom` makes every doctor the same size there whatever the original framing: a close-up photo is 1,
-   a photo taken from further away gets a larger number so the head ends up the same size. */
+   The cut-outs are prepared so every head is the same size, so `zoom` stays 1; raise it only for a photo
+   that was not prepared that way. `not` keeps a photo off another doctor who shares the surname. */
 const PHOTOS = [
-  { match: ["prashant", "jain"], src: "/img/doctors/prashant-jain.jpg", focus: "50% 18%", cut: "/img/doctors/prashant-jain-cut.webp", zoom: 1.5 },
-  { match: ["amey", "adate"], src: "/img/doctors/amey-adate.jpg", focus: "50% 28%", cut: "/img/doctors/amey-adate-cut.webp", zoom: 1 },
+  { match: ["prashant", "jain"], src: "/img/doctors/prashant-jain.jpg", focus: "50% 30%", cut: "/img/doctors/prashant-jain-cut.webp", zoom: 1 },
+  { match: ["mehta"], not: ["neel"], src: "/img/doctors/mehta.jpg", focus: "50% 30%", cut: "/img/doctors/mehta-cut.webp", zoom: 1 },   // Dr. Mehta, Pediatric Surgery (not Dr. Neel S. Mehta)
+  { match: ["swapnil", "tambe"], src: "/img/doctors/swapnil-tambe.jpg", focus: "50% 30%", cut: "/img/doctors/swapnil-tambe-cut.webp", zoom: 1 },
+  { match: ["suyog"], src: "/img/doctors/suyog-shetye.jpg", focus: "50% 30%", cut: "/img/doctors/suyog-shetye-cut.webp", zoom: 1 },
+  { match: ["amey", "adate"], src: "/img/doctors/amey-adate.jpg", focus: "50% 30%", cut: "/img/doctors/amey-adate-cut.webp", zoom: 1 },
 ];
 
 /** The photo entry for a doctor name, or null when the hospital has not supplied one. */
 export function doctorPhoto(name) {
   const n = String(name || "").toLowerCase();
-  return PHOTOS.find(p => p.match.every(w => n.includes(w))) || null;
+  return PHOTOS.find(p => p.match.every(w => n.includes(w)) && !(p.not || []).some(w => n.includes(w))) || null;
 }
 
 /* One photo of two doctors together, supplied by the hospital. It is used wherever both of them are listed
    under the same speciality. `people` is in the order they stand in the picture, left to right. */
 const PAIRS = [
-  { src: "/img/doctors/amey-prashant.jpg", people: [["amey", "adate"], ["prashant", "jain"]] },
+  { src: "/img/doctors/swapnil-amey.jpg", people: [["swapnil", "tambe"], ["amey", "adate"]] },
 ];
 
 /** The joint photo for a list of doctor names when it shows exactly those two, else null.
