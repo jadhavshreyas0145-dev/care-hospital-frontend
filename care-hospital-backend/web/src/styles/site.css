@@ -457,3 +457,49 @@ h2{font-size:clamp(22px,2.5vw,29px)}
 .doc-track .doc{flex:none;box-sizing:border-box;min-width:0;height:auto}
 .doc-track .doc:hover{transform:none}
 @media(max-width:559px){.doc-view.looping{-webkit-mask-image:none;mask-image:none}.doc-nav{margin-top:0}}
+
+/* ---- doctor photos (only for doctors whose photo the hospital has supplied) ---- */
+.doc{position:relative}
+.doc-face{position:absolute;top:16px;right:16px;width:58px;height:58px;border-radius:50%;object-fit:cover;background:var(--surface-soft);
+  border:2.5px solid var(--surface);box-shadow:0 0 0 2px var(--teal),0 8px 16px -8px rgba(15,23,42,.45);pointer-events:none}
+.doc-face.big{position:static;width:96px;height:96px;margin-bottom:6px;align-self:flex-start}
+.doc:has(.doc-face:not(.big)) .spec{max-width:calc(100% - 74px)}
+.doc:has(.doc-face:not(.big)) h3{padding-right:0;margin-top:14px}
+/* doctor cut-outs standing on the speciality card's own background: no frame, soft fade at the bottom */
+.spec-art.has-people{place-items:end center;min-height:300px;
+  background:radial-gradient(120% 90% at 50% 30%,#ffffff 0%,#f1f3f6 48%,#dfe4ec 100%)}   /* soft studio backdrop, like a clinic portrait */
+.spec-art.has-people::before{display:none}
+.spec-art.has-people::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(transparent,rgba(148,163,184,.28));pointer-events:none}
+.spec-art.has-people .spec-badge{background:var(--grad);border-color:rgba(255,255,255,.5);z-index:2}
+.spec-people{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-end;gap:0}
+/* every doctor: the same box, the same head size (--zoom evens out close-up and wider photos), aligned at the top */
+.spec-person{margin:0;position:relative;flex:none;width:min(78%,290px);height:94%;z-index:1;cursor:pointer;outline:0;filter:drop-shadow(0 14px 22px rgba(15,23,42,.22))}
+.spec-crop{position:absolute;inset:0;overflow:hidden;
+  -webkit-mask-image:linear-gradient(#000 0,#000 84%,transparent 100%),linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(#000 0,#000 84%,transparent 100%),linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-composite:intersect}
+.spec-crop img{position:absolute;left:50%;top:0;height:calc(100% * var(--zoom,1));width:auto;max-width:none;transform:translateX(-50%)}
+.spec-ring{position:absolute;left:50%;top:6%;width:74%;aspect-ratio:1;margin-left:-37%;border-radius:50%;z-index:-1;background:radial-gradient(circle,rgba(37,99,235,.22),rgba(6,182,212,.12) 55%,transparent 70%)}
+.spec-person figcaption{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;text-align:center;white-space:nowrap;padding:7px 14px;border-radius:16px;
+  font-size:13.5px;color:#fff;background:rgba(11,23,48,.86);border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:2}
+.spec-person figcaption b{font-weight:600}
+.spec-more{display:flex;flex-direction:column;align-items:center;overflow:hidden;font-size:12px;color:#cfdcf5}
+.spec-more span{margin-top:3px}
+.spec-more i{font-style:normal;font-weight:600;color:#67e8f9;margin-top:2px}
+.spec-person:focus-visible figcaption{outline:3px solid var(--warm);outline-offset:2px}
+.spec-art.two .spec-person{width:46%;height:86%}
+.spec-art.two .spec-person+.spec-person{margin-left:-2%}
+.spec-art.two .spec-person figcaption{font-size:12px;padding:6px 10px;bottom:18px}
+@media(max-width:900px){.spec-art.has-people{min-height:240px}.spec-person{width:min(70%,230px)}.spec-person figcaption{bottom:14px;font-size:12.5px}.spec-art.two .spec-person{width:48%}}
+
+/* joint photo of two doctors: fills the picture side of the card; each half is a button */
+.spec-art.has-pair{background:#e9ecef;min-height:300px}
+.spec-art.has-pair::before{display:none}
+.spec-pair{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
+.spec-half{position:absolute;top:0;bottom:0;width:50%;border:0;padding:0 8px 18px;background:rgba(11,23,48,0);cursor:pointer;display:flex;align-items:flex-end;justify-content:center;font:inherit;z-index:1}
+.spec-half.left{left:0}.spec-half.right{right:0}
+.spec-half:focus-visible{outline:3px solid var(--warm);outline-offset:-4px}
+.spec-tag{display:flex;flex-direction:column;align-items:center;text-align:center;white-space:nowrap;padding:7px 14px;border-radius:16px;font-size:13.5px;color:#fff;
+  background:rgba(11,23,48,.86);border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.spec-tag b{font-weight:600}
+.spec-art.has-pair .spec-badge{background:var(--grad);border-color:rgba(255,255,255,.5);z-index:2}
+@media(max-width:900px){.spec-art.has-pair{min-height:230px}.spec-tag{font-size:12px;padding:6px 10px}.spec-half{padding-bottom:12px}}

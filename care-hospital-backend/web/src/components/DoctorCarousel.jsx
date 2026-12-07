@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import gsap from "gsap";
 import { useLang } from "../lib/i18n.jsx";
 import { TEL } from "../lib/config.js";
+import { doctorPhoto } from "../data/doctorPhotos.js";
 
 /* Doctor cards as a slow, endless carousel.
    GSAP moves one element only (the track); Framer Motion keeps the card hover and the card-to-sheet animation,
@@ -127,13 +128,14 @@ export default function DoctorCarousel({ doctors, onOpen, hold }) {
         onScroll={e => { e.currentTarget.scrollLeft = 0; }}>{/* the browser must never scroll this box itself; GSAP owns the movement */}
         <div className="doc-track" ref={track} style={{ gap: GAP }}>
           {sets.map(copy => doctors.map(d => {
-            const id = "doc-" + copy + "-" + d.name, clone = copy > 0;
+            const id = "doc-" + copy + "-" + d.name, clone = copy > 0, face = doctorPhoto(d.name);
             return (
               <motion.article className="doc doc-open" key={id} layoutId={id} style={{ width: cardW || undefined }}
                 whileHover={{ y: -7, scale: 1.015, transition: { type: "spring", stiffness: 380, damping: 22 } }}
                 role="button" tabIndex={clone ? -1 : 0} aria-hidden={clone || undefined} aria-haspopup="dialog" draggable={false}
                 onClick={e => { if (!e.target.closest("a")) onOpen(d, id); }}
                 onKeyDown={e => { if ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) { e.preventDefault(); onOpen(d, id); } }}>
+                {face ? <img className="doc-face" src={face.src} alt={clone ? "" : d.name} loading="lazy" draggable={false} style={{ objectPosition: face.focus }} /> : null}
                 <span className="spec">{t(d.speciality)}</span>
                 <h3>{d.name}</h3>
                 {d.qualification ? <span className="deg">{d.qualification}</span> : null}

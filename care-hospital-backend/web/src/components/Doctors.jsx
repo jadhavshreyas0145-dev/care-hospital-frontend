@@ -4,6 +4,7 @@ import { useLang } from "../lib/i18n.jsx";
 import { Heading, PressButton, PressLink, SPRING, VIEW, usePopup } from "../lib/motion.jsx";
 import { DOC_ILL, SPEC_ICON, SPEC_INFO } from "../data/specialities.js";
 import { TEL } from "../lib/config.js";
+import { doctorPhoto, pairPhoto } from "../data/doctorPhotos.js";
 import Deco from "./Deco.jsx";
 import DoctorCarousel from "./DoctorCarousel.jsx";
 
@@ -12,8 +13,11 @@ const jump = id => { const n = document.getElementById(id); if (n) n.scrollIntoV
 const pad = n => String(n).padStart(2, "0");
 
 /** Picture side of the speciality card: the photo tilts gently towards the pointer. */
-function SpecArt({ icon, name }) {
+function SpecArt({ icon, name, people = [], onPick }) {
+  const { t } = useLang();
   const reduce = useReducedMotion();
+  const [hot, setHot] = useState(null);                        // name of the doctor under the pointer
+  const seen = useRef(false);
   const [photoOk, setPhotoOk] = useState(Boolean(SPEC_PHOTO));
   const rx = useSpring(useMotionValue(0), { stiffness: 160, damping: 18 });
   const ry = useSpring(useMotionValue(0), { stiffness: 160, damping: 18 });
@@ -30,6 +34,73 @@ function SpecArt({ icon, name }) {
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: SPEC_ICON[icon] || SPEC_ICON.stetho }} />
     </motion.span>
   );
+  const pair = people.length > 1 ? pairPhoto(people.map(p => p.name)) : null;
+  if (pair) {
+    /* the hospital's own photo of these two doctors together; each half is a button for that doctor */
+    return (
+      <div className="spec-art has-pair" onPointerLeave={() => setHot(null)}>
+        <motion.img className="spec-pair" src={pair.src} alt={pair.order.join(" and ")} decoding="async" draggable={false}
+          key={"pair-" + name} initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }} />
+        {pair.order.map((who, i) => {
+          const p = people.find(x => x.name === who), on = hot === who, dim = hot && !on;
+          return (
+            <motion.button type="button" className={"spec-half " + (i ? "right" : "left")} key={who} aria-label={who + ", " + p.doctor.timing}
+              animate={{ backgroundColor: dim ? "rgba(11,23,48,0.45)" : "rgba(11,23,48,0)" }} transition={{ duration: 0.25 }} whileTap={{ scale: 0.99 }}
+              onPointerEnter={() => setHot(who)} onFocus={() => setHot(who)} onBlur={() => setHot(null)} onClick={() => onPick(p.doctor)}>
+              <motion.span className="spec-tag" animate={{ y: on ? -8 : 0, scale: on ? 1.06 : 1 }} transition={{ type: "spring", stiffness: 300, damping: 20 }}>
+                <b>{who}</b>
+                <AnimatePresence initial={false}>
+                  {on ? (
+                    <motion.span className="spec-more" key="more" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22 }}>
+                      <span>{p.doctor.timing}</span><i>{t("View details")} {"\u2192"}</i>
+                    </motion.span>
+                  ) : null}
+                </AnimatePresence>
+              </motion.span>
+            </motion.button>
+          );
+        })}
+        {badge}
+      </div>
+    );
+  }
+  if (people.length) {
+    /* this speciality's own doctors, cut out and standing on the card's background. Every doctor gets the same
+       box and the same head size. Hover lifts one and shows the OPD timing; a click opens that doctor's details. */
+    const shown = people.slice(0, 2);
+    return (
+      <div className={"spec-art has-people" + (shown.length > 1 ? " two" : "")} onPointerMove={move} onPointerLeave={() => { rest(); setHot(null); }}>
+        <motion.div className="spec-people" key={"people-" + name} style={{ x: ry, y: rx }}>
+          {shown.map((p, i) => {
+            const on = hot === p.name, dim = hot && !on;
+            return (
+              <motion.figure className="spec-person" key={p.name} style={{ "--zoom": p.zoom || 1 }} role="button" tabIndex={0} aria-label={p.name + ", " + p.doctor.timing}
+                initial={{ opacity: 0, y: 40 }} animate={{ opacity: dim ? 0.55 : 1, y: on ? -10 : 0, scale: on ? 1.05 : dim ? 0.97 : 1 }}
+                transition={{ type: "spring", stiffness: 260, damping: 22, delay: hot === null && !seen.current ? 0.08 + i * 0.12 : 0 }}
+                whileTap={{ scale: 0.97 }} onAnimationComplete={() => { seen.current = true; }}
+                onPointerEnter={() => setHot(p.name)} onFocus={() => setHot(p.name)} onBlur={() => setHot(null)}
+                onClick={() => onPick(p.doctor)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(p.doctor); } }}>
+                <span className="spec-crop"><img src={p.cut || p.src} alt="" decoding="async" draggable={false} /></span>
+                <motion.span className="spec-ring" aria-hidden="true" animate={{ opacity: on ? 1 : 0, scale: on ? 1 : 0.7 }} transition={{ type: "spring", stiffness: 200, damping: 18 }} />
+                <figcaption>
+                  <b>{p.name}</b>
+                  <AnimatePresence initial={false}>
+                    {on ? (
+                      <motion.span className="spec-more" key="more" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22 }}>
+                        <span>{p.doctor.timing}</span>
+                        <i>{t("View details")} {"→"}</i>
+                      </motion.span>
+                    ) : null}
+                  </AnimatePresence>
+                </figcaption>
+              </motion.figure>
+            );
+          })}
+        </motion.div>
+        {badge}
+      </div>
+    );
+  }
   return (
     <div className={"spec-art" + (photoOk ? " has-photo" : "")} aria-hidden="true" onPointerMove={move} onPointerLeave={rest}>
       {photoOk ? (
@@ -45,7 +116,7 @@ function SpecArt({ icon, name }) {
 }
 
 /** Large card that walks through the specialities one at a time (arrows, dots, swipe). */
-function SpecShowcase({ names, doctors, index, setIndex: setIndexRaw, onFind, onBook, canBook }) {
+function SpecShowcase({ names, doctors, index, setIndex: setIndexRaw, onFind, onBook, canBook, onPerson }) {
   const { t } = useLang();
   const touchX = useRef(null);
   const [dir, setDir] = useState(1);                          // which way the card is travelling: 1 forward, -1 back
@@ -81,7 +152,9 @@ function SpecShowcase({ names, doctors, index, setIndex: setIndexRaw, onFind, on
             </motion.div>
           </motion.div>
         </AnimatePresence>
-        <SpecArt icon={info[0]} name={name} />
+        <SpecArt icon={info[0]} name={name}
+          onPick={onPerson}
+          people={doctors.filter(d => d.speciality === name).map(d => { const p = doctorPhoto(d.name); return p ? { ...p, name: d.name, doctor: d } : null; }).filter(Boolean)} />
       </div>
       <button className="spec-nav spec-prev" type="button" aria-label="Previous speciality" onClick={() => setIndex(i - 1)}>{"←"}</button>
       <button className="spec-nav spec-next" type="button" aria-label="Next speciality" onClick={() => setIndex(i + 1)}>{"→"}</button>
@@ -107,6 +180,7 @@ function DoctorSheet({ doctor, layoutId, onClose, canBook, onBook }) {
       <motion.div className="doc sheet" layoutId={layoutId} role="dialog" aria-modal="true" aria-label={doctor.name} onClick={e => e.stopPropagation()}
         transition={{ type: "spring", stiffness: 320, damping: 30 }}>
         <button className="sheet-x" type="button" aria-label="Close" onClick={onClose} autoFocus>×</button>
+        {doctorPhoto(doctor.name) ? <motion.img layout="position" className="doc-face big" src={doctorPhoto(doctor.name).src} alt={doctor.name} style={{ objectPosition: doctorPhoto(doctor.name).focus }} /> : null}
         <motion.span layout="position" className="spec">{t(doctor.speciality)}</motion.span>
         <motion.h3 layout="position">{doctor.name}</motion.h3>
         {doctor.qualification ? <motion.span layout="position" className="deg">{doctor.qualification}</motion.span> : null}
@@ -136,7 +210,7 @@ export default function Doctors({ doctors, specs, active, setActive, canBook, on
   return (
     <section id="doctors" className="has-deco"><Deco layout={0} id="doctors" /><div className="wrap">
       <Heading title={t("Find your doctor")} lead={t("Choose a speciality to see the consultants and their OPD timings.")} />
-      <SpecShowcase names={specs} doctors={doctors} index={index} setIndex={setIndex} onFind={find} onBook={onBook} canBook={canBook} />
+      <SpecShowcase names={specs} doctors={doctors} index={index} setIndex={setIndex} onFind={find} onBook={onBook} canBook={canBook} onPerson={doctor => setOpen({ doctor, id: undefined })} />
       <div className="doc-search" role="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
         <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={t("Search doctor or speciality")} aria-label={t("Search doctor or speciality")} autoComplete="off" enterKeyHint="search" />
