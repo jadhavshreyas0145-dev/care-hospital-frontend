@@ -10,10 +10,42 @@ const ist = d => d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 const fmtSlot = s => { const [hh, mm] = s.split(":").map(Number); return ((hh % 12) || 12) + ":" + String(mm).padStart(2, "0") + (hh < 12 ? " am" : " pm"); };
 const field = rise({ y: 18 });
 const DONE = {
-  en: ["Request received. Your reference is ", ". Please keep it. Our front desk will call you to confirm the time."],
-  hi: ["अनुरोध मिल गया। आपका रेफरेंस है ", "। इसे संभाल कर रखें। समय पक्का करने के लिए हमारा फ्रंट डेस्क आपको कॉल करेगा।"],
-  mr: ["विनंती मिळाली. तुमचा रेफरन्स आहे ", ". तो जपून ठेवा. वेळ निश्चित करण्यासाठी आमचा फ्रंट डेस्क तुम्हाला कॉल करेल."],
+  en: ["Request received. Your reference is:", "Please keep it. Our front desk will call you to confirm the time."],
+  hi: ["अनुरोध मिल गया। आपका रेफरेंस है:", "इसे संभाल कर रखें। समय पक्का करने के लिए हमारा फ्रंट डेस्क आपको कॉल करेगा।"],
+  mr: ["विनंती मिळाली. तुमचा रेफरन्स आहे:", "तो जपून ठेवा. वेळ निश्चित करण्यासाठी आमचा फ्रंट डेस्क तुम्हाला कॉल करेल."],
 };
+
+/** The booking reference shown large after a request goes through, with a copy button and where to look it up. */
+function RefBox({ code, words, payOnline }) {
+  const { t } = useLang();
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(code); ok = true; } catch (e) {
+      /* older browsers and pages without clipboard permission: copy through a hidden field */
+      const ta = document.createElement("textarea"); ta.value = code; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0";
+      document.body.appendChild(ta); ta.select(); try { ok = document.execCommand("copy"); } catch (e2) { ok = false; } ta.remove();
+    }
+    if (ok) { setCopied(true); setTimeout(() => setCopied(false), 2200); }
+  };
+  return (
+    <div className="refbox">
+      <p>{words[0]}</p>
+      <div className="ref-row">
+        <motion.strong className="ref-code" initial={{ scale: 0.9 }} animate={{ scale: 1 }} transition={{ type: "spring", bounce: 0.5, visualDuration: 0.5 }}>{code}</motion.strong>
+        <PressButton type="button" className={"ref-copy" + (copied ? " done" : "")} onClick={copy} aria-label={t("Copy reference")}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            {copied ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : <><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></>}
+          </svg>
+          <span aria-live="polite">{copied ? t("Copied") : t("Copy")}</span>
+        </PressButton>
+      </div>
+      <p>{words[1]}</p>
+      <p className="ref-find">{t("You can check this booking any time in")} <a href="/patient.html">{t("Find booking")} {"\u2192"}</a></p>
+      {payOnline ? <p><a href="/patient.html#pay">{t("Pay the fee online")}</a></p> : null}
+    </div>
+  );
+}
 
 /** Small spray of dots from the submit button when a request goes through. */
 function Burst({ onDone }) {
@@ -161,8 +193,8 @@ function BookForm({ doctors, preset }) {
     setBusy(false);
     if (error) { say((error.message || "Could not send the request") + " You can also call 80979 96418.", "err"); shake(); return; }
     const words = DONE[lang] || DONE.en;
-    if (data.pay_online) { try { sessionStorage.setItem("care_ref", data.ref); sessionStorage.setItem("care_phone", f.phone.value); } catch (e) { /* private mode */ } }
-    say(<>{words[0]}<strong>{data.ref}</strong>{words[1]}{data.pay_online ? <a href="/patient.html#pay">{" " + t("Pay the fee online")}</a> : null}</>, "ok");
+    try { sessionStorage.setItem("care_ref", data.ref); sessionStorage.setItem("care_phone", f.phone.value); } catch (e) { /* private mode */ }   // pre-fills "Find booking"
+    say(<RefBox code={data.ref} words={words} payOnline={data.pay_online} />, "ok");
     setBurst(Date.now());
     form.reset(); setSpec(""); setDoctorId(""); setDate(today);
   };

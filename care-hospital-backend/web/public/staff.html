@@ -108,7 +108,7 @@ const fmtDT = t => t ? new Date(t).toLocaleString("en-IN", { day: "2-digit", mon
 const fmtDay = d => d ? new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "";
 const rs = n => "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const uhid = id => "CMH" + String(id).padStart(6, "0");
-const LABEL = { requested: "Requested", confirmed: "Confirmed", checked_in: "Waiting", in_consultation: "With doctor", completed: "Consult done", checked_out: "Checked out", cancelled: "Cancelled", no_show: "No show" };
+const LABEL = { requested: "Requested", confirmed: "Confirmed", checked_in: "Check In", in_consultation: "Consult Start", completed: "Consult done", checked_out: "Checked out", cancelled: "Cancelled", no_show: "No show" };
 const badge = s => h("span", { class: "badge s-" + s }, LABEL[s] || s);
 const one = x => Array.isArray(x) ? x[0] : x;
 
@@ -304,7 +304,7 @@ async function viewToday(silent) {
   const body = h("div", {},
     h("h1", {}, "Appointments · " + fmtDay(board.date)),
     h("div", { class: "stats" },
-      [["Online requests", count("requested")], ["Confirmed", count("confirmed")], ["Waiting", count("checked_in")], ["With doctor", count("in_consultation")],
+      [["Online requests", count("requested")], ["Confirmed", count("confirmed")], ["Check In", count("checked_in")], ["Consult Start", count("in_consultation")],
        ["Consult done", count("completed")], ["Checked out", count("checked_out")]].map(([l, v]) => h("div", { class: "stat" }, h("b", {}, v), h("span", {}, l))),
       canBill() && h("div", { class: "stat" }, h("b", {}, rs(collected)), h("span", {}, "Payments received"))),
     h("div", { class: "row noprint" },
