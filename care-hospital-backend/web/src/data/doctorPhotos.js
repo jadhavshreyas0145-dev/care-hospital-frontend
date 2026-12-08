@@ -11,6 +11,7 @@ const PHOTOS = [
   { match: ["deepak", "shejol"], src: "/img/doctors/deepak-shejol.jpg", focus: "50% 30%", cut: "/img/doctors/deepak-shejol-cut.webp", zoom: 1 },
   { match: ["rajeev", "naik"], src: "/img/doctors/rajeev-naik.jpg", focus: "50% 30%", cut: "/img/doctors/rajeev-naik-cut.webp", zoom: 1 },
   { match: ["prakash", "palave"], src: "/img/doctors/prakash-palave.jpg", focus: "50% 30%", cut: "/img/doctors/prakash-palave-cut.webp", zoom: 1 },
+  { match: ["sandeep", "bhurke"], src: "/img/doctors/sandeep-bhurke.jpg", focus: "50% 30%", cut: "/img/doctors/sandeep-bhurke-cut.webp", zoom: 1 },
   { match: ["amey", "adate"], src: "/img/doctors/amey-adate.jpg", focus: "50% 30%", cut: "/img/doctors/amey-adate-cut.webp", zoom: 1 },
 ];
 
