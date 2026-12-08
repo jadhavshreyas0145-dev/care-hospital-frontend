@@ -6,10 +6,11 @@
    that was not prepared that way. `not` keeps a photo off another doctor who shares the surname. */
 const PHOTOS = [
   { match: ["prashant", "jain"], src: "/img/doctors/prashant-jain.jpg", focus: "50% 30%", cut: "/img/doctors/prashant-jain-cut.webp", zoom: 1 },
-  { match: ["mehta"], not: ["neel"], src: "/img/doctors/mehta.jpg", focus: "50% 30%", cut: "/img/doctors/mehta-cut.webp", zoom: 1 },   // Dr. Mehta, Pediatric Surgery (not Dr. Neel S. Mehta)
   { match: ["swapnil", "tambe"], src: "/img/doctors/swapnil-tambe.jpg", focus: "50% 30%", cut: "/img/doctors/swapnil-tambe-cut.webp", zoom: 1 },
   { match: ["suyog"], src: "/img/doctors/suyog-shetye.jpg", focus: "50% 30%", cut: "/img/doctors/suyog-shetye-cut.webp", zoom: 1 },
   { match: ["deepak", "shejol"], src: "/img/doctors/deepak-shejol.jpg", focus: "50% 30%", cut: "/img/doctors/deepak-shejol-cut.webp", zoom: 1 },
+  { match: ["rajeev", "naik"], src: "/img/doctors/rajeev-naik.jpg", focus: "50% 30%", cut: "/img/doctors/rajeev-naik-cut.webp", zoom: 1 },
+  { match: ["prakash", "palave"], src: "/img/doctors/prakash-palave.jpg", focus: "50% 30%", cut: "/img/doctors/prakash-palave-cut.webp", zoom: 1 },
   { match: ["amey", "adate"], src: "/img/doctors/amey-adate.jpg", focus: "50% 30%", cut: "/img/doctors/amey-adate-cut.webp", zoom: 1 },
 ];
 
