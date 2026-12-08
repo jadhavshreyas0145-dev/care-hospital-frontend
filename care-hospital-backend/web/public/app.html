@@ -117,7 +117,11 @@ if (!CFG.url || !CFG.key || !window.supabase) {
     h("p", {}, "The portal is not connected to its database yet."))));
   throw new Error("not configured");
 }
-const sb = window.supabase.createClient(CFG.url, CFG.key);
+/* Shared hospital computers: the sign-in is kept only for this browser tab (sessionStorage), not on the computer.
+   Closing the tab or the browser signs the person out, so the next staff member gets a fresh sign-in page. */
+let tabStore; try { tabStore = window.sessionStorage; tabStore.setItem("care-t", "1"); tabStore.removeItem("care-t"); } catch (e) { tabStore = undefined; }
+try { Object.keys(localStorage).forEach(k => { if (/^sb-.*-auth-token/.test(k)) localStorage.removeItem(k); }); } catch (e) { /* storage blocked */ }   // sign-ins left on the computer by the old version
+const sb = window.supabase.createClient(CFG.url, CFG.key, { auth: tabStore ? { storage: tabStore, persistSession: true, autoRefreshToken: true } : { persistSession: false } });
 let me = null, doctors = [], flash = null;
 // Which dashboard this page is: "admin" (admin only), "staff" (everyone else) or "auto" (sign in here, then go to the right one).
 const PORTAL = "auto";
