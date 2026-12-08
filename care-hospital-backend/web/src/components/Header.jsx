@@ -103,7 +103,7 @@ export default function Header({ live }) {
       </a>
       <nav aria-label="Main" id="mainNav" onClick={close}>
         <Item id="doctors">{t("Doctors & timings")}</Item>
-        {live ? <Item id="book">{t("Book online")}</Item> : null}
+        {live ? <Item id="book">{t("Appointment")}</Item> : null}
         {live ? <Item href="/patient.html">{t("Patient login")}</Item> : null}
         <Item id="facilities">{t("Facilities")}</Item>
         <Item id="why">{t("Why Care")}</Item>
