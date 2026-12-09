@@ -39,10 +39,11 @@
   [hidden]{display:none!important}
   @media print{header,.tabs,.acts,.noprint{display:none!important} body{background:#fff} .card{border:0}}
 </style>
+<link rel="stylesheet" href="portal.css">
 </head>
 <body>
 <header><div class="wrap">
-  <a class="brand" href="index.html"><img src="img/logo.png" width="34" height="42" alt=""><span data-no-i18n>Care Multispeciality Hospital</span></a>
+  <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span><span data-no-i18n><strong>Care Multispeciality Hospital</strong><small>Ghatkopar (West), Mumbai</small></span></a>
   <span data-lang-switch></span>
 </div></header>
 <main><div class="wrap" id="app" data-no-i18n aria-live="polite"></div></main>
@@ -205,7 +206,7 @@
         canPay && h("div", { class: "acts" }, h("button", { type: "button", onclick: () => payOnline({ ref: ref.value.trim(), phone: ph.value.trim() }, () => guest.requestSubmit()) }, t("pay")))));
     } }, h("h2", {}, t(EMAIL_SIGNIN ? "find" : "find2")), h("div", { class: "row" },
       h("div", {}, h("label", { for: "rf" }, t("ref")), ref), h("div", {}, h("label", { for: "ph" }, t("phone")), ph)),
-      h("div", { class: "acts" }, h("button", { type: "submit", class: "ghost" }, t("look"))), out);
+      h("div", { class: "acts" }, h("button", { type: "submit", class: EMAIL_SIGNIN ? "ghost" : "" }, t("look"))), out);
     /* Email sign-in is switched off at the hospital's request: patients look a booking up with its reference and mobile number.
        Set EMAIL_SIGNIN to true to bring the "Send me a code" card back. */
     if (!EMAIL_SIGNIN) return [h("h1", {}, t("title")), h("p", { class: "lead" }, t("lead2")), guest];
