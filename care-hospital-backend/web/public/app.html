@@ -1025,15 +1025,27 @@ async function viewSetup() {
   const docSel = () => h("select", { required: true }, h("option", { value: "" }, "Choose doctor"), doctors.map(x => h("option", { value: x.id }, x.name)));
   const num = v => v === "" ? null : Number(v);
 
-  const docRows = doctors.map(x => {
+  const live = doctors.filter(x => x.active), gone = doctors.filter(x => !x.active);
+  const specs = [...new Set(doctors.map(x => x.speciality))].sort();
+  // Remove asks once more on the same button, so a slip of the mouse does not hide a doctor
+  const removeBtn = x => { const b = h("button", { class: "btn sm danger", type: "button", style: "margin-left:6px" }, "Remove"); let armed = false, timer;
+    b.onclick = () => { if (!armed) { armed = true; b.textContent = "Tap again to remove"; timer = setTimeout(() => { armed = false; b.textContent = "Remove"; }, 4000); return; }
+      clearTimeout(timer); run(sb.from("doctors").update({ active: false }).eq("id", x.id)); }; return b; };
+  const docRows = live.map(x => {
     const timing = h("input", { type: "text", value: x.timing || "", maxlength: 80 }), degree = h("input", { type: "text", value: x.qualification || "", maxlength: 120, placeholder: "Degrees" }), fee = h("input", { type: "number", min: 0, step: "1", value: Number(x.fee || 0) });
     const cap = h("input", { type: "number", min: 1, step: "1", value: x.daily_capacity ?? "", placeholder: "no limit" });
-    const onc = h("input", { type: "checkbox", checked: !!x.on_call }), act = h("input", { type: "checkbox", checked: !!x.active });
+    const onc = h("input", { type: "checkbox", checked: !!x.on_call });
     const share = h("input", { type: "number", min: 0, max: 100, step: 1, value: Number(x.payout_pct || 0) });
-    return h("tr", {}, h("td", {}, h("b", {}, x.name), h("small", {}, x.speciality)), h("td", {}, timing, degree), h("td", {}, fee), h("td", {}, share), h("td", {}, cap), h("td", {}, onc), h("td", {}, act),
-      h("td", {}, h("button", { class: "btn sm", onclick: () => run(sb.from("doctors").update({ timing: timing.value.trim(), qualification: degree.value.trim(), fee: Number(fee.value || 0), payout_pct: Number(share.value || 0), daily_capacity: num(cap.value), on_call: onc.checked, active: act.checked }).eq("id", x.id)) }, "Save")));
+    return h("tr", {}, h("td", {}, h("b", {}, x.name), h("small", {}, x.speciality)), h("td", {}, timing, degree), h("td", {}, fee), h("td", {}, share), h("td", {}, cap), h("td", {}, onc),
+      h("td", { style: "white-space:nowrap" }, h("button", { class: "btn sm", onclick: () => run(sb.from("doctors").update({ timing: timing.value.trim(), qualification: degree.value.trim(), fee: Number(fee.value || 0), payout_pct: Number(share.value || 0), daily_capacity: num(cap.value), on_call: onc.checked }).eq("id", x.id)) }, "Save"), removeBtn(x)));
   });
-  const nName = h("input", { type: "text", required: true, maxlength: 80, placeholder: "Dr. Name" }), nSpec = h("input", { type: "text", required: true, maxlength: 60, placeholder: "Speciality" });
+  const nName = h("input", { type: "text", required: true, minlength: 3, maxlength: 80, placeholder: "Dr. Full Name" }), nSpec = h("input", { type: "text", required: true, maxlength: 60, placeholder: "Pick or type a new one", list: "specList" });
+  const nDeg = h("input", { type: "text", maxlength: 120, placeholder: "e.g. MBBS, MD" }), nTime = h("input", { type: "text", maxlength: 80, placeholder: "e.g. Mon–Sat: 6–7 pm" }), nFee = h("input", { type: "number", min: 0, step: 1, value: 0, style: "width:110px" });
+  const newDoctor = () => { let name = nName.value.trim().replace(/\s+/g, " "); if (!/^dr\.?\s/i.test(name)) name = "Dr. " + name;
+    const spec = nSpec.value.trim().replace(/\s+/g, " "), match = specs.find(v => v.toLowerCase() === spec.toLowerCase()) || spec;
+    const same = doctors.filter(x => x.speciality === match).map(x => x.sort || 0), all = doctors.map(x => x.sort || 0);
+    // a doctor in an existing speciality sits with that group on the website; a new speciality goes to the end
+    return sb.from("doctors").insert({ name, speciality: match, qualification: nDeg.value.trim(), timing: nTime.value.trim(), fee: Number(nFee.value || 0), sort: same.length ? Math.max(...same) : Math.max(0, ...all) + 10 }); };
   const lDoc = docSel(), lFrom = h("input", { type: "date", required: true, min: istDate() }), lTo = h("input", { type: "date", required: true, min: istDate() }), lNote = h("input", { type: "text", maxlength: 120 });
   const sDoc = docSel(), sDay = h("select", {}, DAYS.map((t, i) => h("option", { value: i }, t))), sFrom = h("input", { type: "time", required: true }), sTo = h("input", { type: "time", required: true }), sLen = h("input", { type: "number", min: 5, max: 120, step: 5, value: 15, required: true, style: "width:90px" });
   const vName = h("input", { type: "text", required: true, maxlength: 120, placeholder: "Service name" }), vRate = h("input", { type: "number", min: 0, step: "1", required: true, style: "width:110px" });
@@ -1041,10 +1053,17 @@ async function viewSetup() {
 
   shell("setup", h("div", {}, h("h1", {}, "Doctors & prices"),
     h("h2", {}, "Doctors"),
-    h("p", { style: "color:var(--muted)" }, "Fee is added to every new bill for that doctor. Daily limit stops bookings once the day is full. Switch off Active to hide a doctor from the website."),
-    h("div", { class: "tablewrap" }, h("table", {}, h("thead", {}, h("tr", {}, ["Doctor", "Timing and degrees shown on website", "Fee (₹)", "Payout share %", "Daily limit", "On call", "Active", ""].map(t => h("th", {}, t)))), h("tbody", {}, docRows))),
-    h("form", { class: "row", style: "margin-top:12px", onsubmit: sub(() => sb.from("doctors").insert({ name: nName.value.trim(), speciality: nSpec.value.trim(), sort: 999 })) },
-      h("label", {}, "Add a doctor", nName), h("label", {}, "Speciality", nSpec), h("button", { class: "btn sec" }, "Add doctor")),
+    h("div", { class: "card", style: "margin-bottom:16px" }, h("h3", { style: "margin:0 0 4px" }, "Add a doctor"),
+      h("p", { style: "color:var(--muted);margin:0 0 10px" }, "The doctor shows on the website and in booking as soon as you add them."),
+      h("form", { class: "row", onsubmit: sub(newDoctor) },
+        h("label", {}, "Name", nName), h("label", {}, "Speciality", nSpec), h("datalist", { id: "specList" }, specs.map(v => h("option", { value: v }))),
+        h("label", {}, "Degrees", nDeg), h("label", {}, "Timing", nTime), h("label", {}, "Fee (₹)", nFee), h("button", { class: "btn" }, "Add doctor"))),
+    h("p", { style: "color:var(--muted)" }, "Fee is added to every new bill for that doctor. Daily limit stops bookings once the day is full. Remove hides a doctor from the website and from booking; their past appointments and bills are kept."),
+    h("div", { class: "tablewrap" }, h("table", {}, h("thead", {}, h("tr", {}, ["Doctor", "Timing and degrees shown on website", "Fee (₹)", "Payout share %", "Daily limit", "On call", ""].map(t => h("th", {}, t)))), h("tbody", {}, docRows))),
+    gone.length ? h("div", { style: "margin-top:14px" }, h("h3", { style: "margin:0 0 4px" }, "Removed doctors (" + gone.length + ")"),
+      h("p", { style: "color:var(--muted);margin:0 0 8px" }, "Not shown on the website. Add one back at any time."),
+      h("div", { class: "tablewrap" }, h("table", { style: "min-width:0" }, h("tbody", {}, gone.map(x => h("tr", {}, h("td", {}, h("b", {}, x.name), h("small", {}, x.speciality)),
+        h("td", {}, h("button", { class: "btn sm sec", type: "button", onclick: () => run(sb.from("doctors").update({ active: true }).eq("id", x.id)) }, "Add back")))))))) : null,
 
     h("h2", {}, "Sitting days"),
     h("p", { style: "color:var(--muted)" }, "If a doctor has sitting days here, patients pick a fixed time slot and bookings on other days are refused. Leave it empty to allow any day and any time."),
