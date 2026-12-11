@@ -33,3 +33,12 @@ In the Vercel project: Settings -> Build and Deployment -> Root Directory = `car
 - `src/components/`: one file per part of the page (header, hero, doctors, booking, chat ...).
 - `src/data/`: doctor list used before the live list loads, speciality notes, Hindi/Marathi dictionary.
 - `src/styles/`: the styles, moved unchanged from the HTML site.
+
+## Google Maps reviews
+The review section links to the hospital's Google Maps listing using its place ID. The links work without a key or any Places API billing.
+
+Optional in-page public review display: enable Places API (New) in a billing-enabled Google Cloud project, restrict the key to that API, configure quotas and budget alerts, and set these Vercel Production (and optionally Preview) environment variables:
+- `GOOGLE_PLACES_API_KEY`: server-only API key (never prefix this with VITE_).
+- `VITE_GOOGLE_REVIEWS_ENABLED=true`: enables the visitor-initiated Show reviews here button.
+
+Redeploy after changing these variables. Each button press can incur a Place Details Enterprise + Atmosphere request; no requests are made on initial page load. The service returns up to five reviews in Google's order and does not persist them. Keep the Google Maps source links, author attribution, privacy policy and review terms visible. Do not enable the API until billing, quotas and attribution requirements are approved. If the API is unavailable, direct links still work.

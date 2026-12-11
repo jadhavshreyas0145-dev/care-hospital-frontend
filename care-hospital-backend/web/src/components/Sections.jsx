@@ -4,6 +4,7 @@ import { useLang } from "../lib/i18n.jsx";
 import { Heading, PressLink, SPRING, Tilt, VIEW, rise, stagger, usePopup } from "../lib/motion.jsx";
 import { MAPS, TEL, TEL2, WA, INSTAGRAM, FACEBOOK } from "../lib/config.js";
 import Deco from "./Deco.jsx";
+import Reviews from "./Reviews.jsx";
 
 const PHOTOS = [
   ["reception.jpg", "Reception and waiting area on the ground floor", "Reception", "50% 72%"],
@@ -170,6 +171,7 @@ export function Contact() {
           <PressLink className="btn btn-ghost" href="mailto:carehospital007@gmail.com" variants={rise({ y: 22 })}>{t("Email us")}</PressLink>
         </div>
       </motion.div>
+      <div className="contact-right">
       <motion.dl className="info" initial={{ opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }} viewport={VIEW} transition={{ ...SPRING, delay: 0.2 }}>
         <dt>{t("Address")}</dt>
         <dd>{t("Ground Floor, New Taj Building, near Chirag Nagar Police Station, Opp. Naval Park, Ghatkopar (W), Mumbai 400086")}</dd>
@@ -178,6 +180,8 @@ export function Contact() {
         <dt>{t("Email")}</dt>
         <dd><a href="mailto:carehospital007@gmail.com">carehospital007@gmail.com</a></dd>
       </motion.dl>
+        <Reviews />
+      </div>
     </div></section>
   );
 }
