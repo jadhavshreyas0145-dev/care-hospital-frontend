@@ -17,3 +17,6 @@ export const TEL = "tel:+918097996418";
 export const TEL2 = "tel:+918265897786";
 export const WA = "https://wa.me/918097996418?text=Hello%2C%20I%20want%20to%20book%20an%20appointment%20at%20Care%20Multispeciality%20Hospital.";
 export const MAPS = "https://www.google.com/maps/search/?api=1&query=Care+Multispeciality+Hospital+Chirag+Nagar+Ghatkopar+West+Mumbai";
+
+export const INSTAGRAM = "https://www.instagram.com/carehospital.page/";
+export const FACEBOOK = "https://www.facebook.com/profile.php?id=61597332482484&sk=about";

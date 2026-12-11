@@ -79,6 +79,9 @@
   .btn-ghost{border-color:rgba(255,255,255,.4);color:#fff}
   .btn-ghost:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.7)}
   .btn-wa{background:#1fa855;color:#fff}.btn-wa:hover{background:#178a45}
+  .btn-instagram{background:#b52c78;color:#fff}.btn-instagram:hover{background:#962462}
+  .btn-facebook{background:#1763cb;color:#fff}.btn-facebook:hover{background:#1254af}
+  .social-icon{width:18px;height:18px;flex:none}
   .chip:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
 
   /* hero */

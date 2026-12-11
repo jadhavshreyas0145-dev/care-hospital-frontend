@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useMotionTemplate, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { useLang } from "../lib/i18n.jsx";
 import { Heading, PressLink, SPRING, Tilt, VIEW, rise, stagger, usePopup } from "../lib/motion.jsx";
-import { MAPS, TEL, TEL2, WA } from "../lib/config.js";
+import { MAPS, TEL, TEL2, WA, INSTAGRAM, FACEBOOK } from "../lib/config.js";
 import Deco from "./Deco.jsx";
 
 const PHOTOS = [
@@ -159,6 +159,14 @@ export function Contact() {
         <div className="cta" style={{ marginTop: 22 }}>
           <PressLink className="btn btn-light" href={MAPS} target="_blank" rel="noopener" variants={rise({ y: 22 })}>{t("Get directions")}</PressLink>
           <PressLink className="btn btn-wa" href={WA} target="_blank" rel="noopener" variants={rise({ y: 22 })}>{t("WhatsApp 80979 96418")}</PressLink>
+          <PressLink className="btn btn-instagram" href={INSTAGRAM} target="_blank" rel="noopener noreferrer" variants={rise({ y: 22 })}>
+            <svg {...ICON} aria-hidden="true" className="social-icon"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.7" fill="currentColor" stroke="none" /></svg>
+            {t("Instagram")}
+          </PressLink>
+          <PressLink className="btn btn-facebook" href={FACEBOOK} target="_blank" rel="noopener noreferrer" variants={rise({ y: 22 })}>
+            <svg {...ICON} aria-hidden="true" className="social-icon"><path d="M14 21v-8h3l.5-4H14V7c0-1 .4-2 2-2h2V2h-3c-3 0-5 2-5 5v2H7v4h3v8" /></svg>
+            {t("Facebook")}
+          </PressLink>
           <PressLink className="btn btn-ghost" href="mailto:carehospital007@gmail.com" variants={rise({ y: 22 })}>{t("Email us")}</PressLink>
         </div>
       </motion.div>
