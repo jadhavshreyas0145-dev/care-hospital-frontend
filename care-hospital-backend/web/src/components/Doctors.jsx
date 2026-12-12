@@ -149,7 +149,7 @@ function SpecShowcase({ names, doctors, index, setIndex: setIndexRaw, onFind, on
               <PressButton className="btn btn-line" type="button" onClick={() => onFind(name)}>{t("Find doctor")}</PressButton>
               {canBook
                 ? <PressButton className="btn btn-line" type="button" onClick={() => onBook(name)}>{t("Book appointment")}</PressButton>
-                : <PressLink className="btn btn-line" href={TEL}>{t("Call to book")}</PressLink>}
+                : <PressLink className="btn btn-ghost" href={TEL}>{t("Call to book")}</PressLink>}
             </motion.div>
           </motion.div>
         </AnimatePresence>
@@ -191,7 +191,7 @@ function DoctorSheet({ doctor, layoutId, onClose, canBook, onBook }) {
           <p className="sheet-note">{t("Please call and confirm the consultant's availability and timing before you visit.")}</p>
           <div className="sheet-actions">
             <PressLink className="btn btn-primary" href={profileHref(doctor.name)} onClick={onClose}>{t("View profile")}</PressLink>
-            <PressLink className="btn btn-line" href={TEL}>{t("Call to book")}</PressLink>
+            <PressLink className="btn btn-ghost" href={TEL}>{t("Call to book")}</PressLink>
             {canBook ? <PressButton className="btn btn-line" type="button" onClick={() => { onClose(); onBook(doctor.speciality); }}>{t("Book appointment")}</PressButton> : null}
           </div>
         </motion.div>
