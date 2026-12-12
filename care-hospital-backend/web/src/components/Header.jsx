@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from "framer-motion";
 import { LangSwitch, useLang } from "../lib/i18n.jsx";
 import { PressLink } from "../lib/motion.jsx";
-import { PHONE, TEL } from "../lib/config.js";
+import { PHONE, TEL, TEL2 } from "../lib/config.js";
 
 /** Thin gradient line at the very top that fills as the visitor reads down the page. */
 export function ProgressBar() {
@@ -40,28 +40,13 @@ export function TopBar() {
   const { t } = useLang();
   return (
     <div className="top"><div className="wrap">
-      <span><b>{t("Open 24 hours")}</b>{t(" · 24×7 emergency service")}</span>
-      <span>{t("Chirag Nagar, Ghatkopar (West), Mumbai 400086")}</span>
+      <span className="top-sos"><i className="sos-dot" aria-hidden="true" /><b>{t("Open 24 hours")}</b>{t(" · 24×7 emergency service")}</span>
+      <span className="top-phones">
+        <a href={TEL}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.100 4.200 2 2 0 0 1 4.100 2h3a2 2 0 0 1 2 1.700c.1 1 .4 1.900.7 2.800a2 2 0 0 1-.5 2.100L8.100 9.900a16 16 0 0 0 6 6l1.300-1.300a2 2 0 0 1 2.100-.4c.9.3 1.800.6 2.800.7a2 2 0 0 1 1.700 2z" /></svg>80979 96418</a>
+        <a href={TEL2}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.100 4.200 2 2 0 0 1 4.100 2h3a2 2 0 0 1 2 1.700c.1 1 .4 1.900.7 2.800a2 2 0 0 1-.5 2.100L8.100 9.900a16 16 0 0 0 6 6l1.300-1.300a2 2 0 0 1 2.100-.4c.9.3 1.800.6 2.800.7a2 2 0 0 1 1.700 2z" /></svg>82658 97786</a>
+      </span>
       <LangSwitch />
     </div></div>
-  );
-}
-
-function ThemeToggle() {
-  const [dark, setDark] = useState(() => document.documentElement.getAttribute("data-theme") === "dark");
-  const label = dark ? "Switch to light mode" : "Switch to dark mode";
-  const flip = () => {
-    const next = dark ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
-    try { localStorage.setItem("care-theme", next); } catch (e) { /* private mode */ }
-    setDark(!dark);
-  };
-  return (
-    <button className="theme-toggle" type="button" aria-label={label} title={label} onClick={flip}>
-      <motion.span key={dark ? "sun" : "moon"} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} style={{ display: "inline-block" }}>
-        {dark ? "☀" : "☾"}
-      </motion.span>
-    </button>
   );
 }
 
@@ -97,7 +82,7 @@ export default function Header({ live }) {
     <header className={"site-header" + (open ? " open" : "")}><div className="wrap">
       <a className="brand" href="#top" aria-label="Care Multispeciality Hospital home">
         <motion.span className="logo-badge" whileHover={{ scale: 1.08, rotate: -4 }} transition={{ type: "spring", stiffness: 300, damping: 14 }}>
-          <img src="/img/logo-mark.png" width="34" height="34" alt="Care Multispeciality Hospital logo" />
+          <img src="img/logo-mark.png" width="34" height="34" alt="Care Multispeciality Hospital logo" />
         </motion.span>
         <span><strong><em>Care</em> Multispeciality Hospital</strong><span>{t("Ghatkopar (West), Mumbai")}</span></span>
       </a>
@@ -111,8 +96,7 @@ export default function Header({ live }) {
       </nav>
       <div className="header-actions">
         <button className="menu-toggle" type="button" aria-label="Menu" aria-expanded={open} aria-controls="mainNav" onClick={() => setOpen(!open)}><i /></button>
-        <ThemeToggle />
-        <PressLink className="btn btn-primary" href={TEL}>{t("Call 80979 96418")}</PressLink>
+        {live ? <PressLink className="btn btn-primary btn-cta" href="#book">{t("Book appointment")}</PressLink> : <PressLink className="btn btn-primary btn-cta" href={TEL}>{t("Call 80979 96418")}</PressLink>}
       </div>
     </div></header>
   );

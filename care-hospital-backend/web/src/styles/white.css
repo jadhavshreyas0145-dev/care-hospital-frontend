@@ -1,0 +1,88 @@
+/* WHITE THEME + new header. Loaded after site.css; changes colours and the top bar/header only.
+   Layout, content and every animation are untouched. */
+:root, html[data-theme="light"], html[data-theme="dark"]{
+  --bg:#ffffff; --white:#ffffff; --surface:#ffffff; --surface-soft:#f4f8ff; --input:#f7f9fc;
+  --line:#e3eaf4; --mint:#eaf2ff; --page-grad:none; --ink:#10203c; --muted:#56667f;
+  --shadow-sm:0 1px 2px rgba(16,32,60,.05),0 4px 14px -6px rgba(16,32,60,.08);
+  --shadow-md:0 22px 48px -22px rgba(16,32,60,.2);
+  --teal:#1f5fd6; --teal-2:#174bb0;
+  color-scheme:light;
+}
+body{background:#fff}
+.alt{background:var(--surface-soft)}
+.deco-orb{opacity:.16!important}
+.deco-dots{opacity:.28}
+.deco-ecg{opacity:.28}
+
+/* ---------- top bar: emergency + two phone links ---------- */
+.top{background:#f1f6ff;color:var(--ink);border-bottom:1px solid var(--line);font-size:13.5px}
+.top .wrap{max-width:1296px;justify-content:space-between;gap:8px 22px;padding-top:6px;padding-bottom:6px}
+.top b{color:var(--ink)}
+.top-sos{display:inline-flex;align-items:center;gap:8px;font-weight:500;color:var(--muted)}
+.top-sos b{font-weight:700}
+.sos-dot{width:9px;height:9px;border-radius:50%;background:#e5383b;box-shadow:0 0 0 0 rgba(229,56,59,.5);animation:sosPulse 1.8s infinite}
+@keyframes sosPulse{70%{box-shadow:0 0 0 8px rgba(229,56,59,0)}100%{box-shadow:0 0 0 0 rgba(229,56,59,0)}}
+.top-phones{display:inline-flex;gap:8px 22px;align-items:center}
+.top-phones a{display:inline-flex;align-items:center;gap:7px;font-weight:700;text-decoration:none;color:var(--ink);padding:3px 0;transition:color .15s}
+.top-phones a:hover{color:var(--teal)}
+.top-phones svg{width:15px;height:15px;fill:none;stroke:#e5383b;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.langsw{border-color:var(--line)}
+@media(max-width:700px){.top-sos{display:none}.top .wrap{justify-content:space-between}}
+
+/* ---------- header: logo left, anchor menu, call-to-action right ---------- */
+header.site-header{background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(16,32,60,.02)}
+header.site-header .wrap{padding-top:14px;padding-bottom:14px}
+nav{gap:2px;margin-left:auto;margin-right:auto}
+nav a{position:relative;font-size:14.5px;font-weight:600;color:var(--ink);padding:10px 14px;border-radius:0;background:transparent!important}
+nav a:hover{color:var(--teal)}
+nav a.on{color:var(--teal)}
+.nav-ind{position:absolute;left:14px;right:14px;bottom:2px;height:3px;border-radius:3px;background:linear-gradient(90deg,#2563eb,#06b6d4)}
+.header-actions>.btn-cta{padding:12px 22px;font-size:14.5px;box-shadow:0 12px 24px -12px rgba(37,99,235,.75)}
+.theme-toggle{display:none}
+
+/* ---------- hero: white ---------- */
+.hero{background:#fff;color:var(--ink)}
+.hero::before{background:radial-gradient(900px 420px at 88% -10%,rgba(6,182,212,.14),transparent 60%)}
+.hero::after{border-color:rgba(37,99,235,.05)}
+.hero h1{color:var(--navy)}
+.hero p{color:var(--muted)}
+.hero.vmode h1,.hero.vmode p{text-shadow:none}
+.hero-media::after{background:
+  linear-gradient(90deg,rgba(255,255,255,.97) 0%,rgba(255,255,255,.92) 38%,rgba(255,255,255,.55) 70%,rgba(255,255,255,.18) 100%),
+  linear-gradient(180deg,rgba(255,255,255,0) 60%,rgba(255,255,255,.9) 100%)}
+.hero-media{background-color:#eaf2ff}
+.pill{background:#fff;border-color:var(--line);color:var(--ink);box-shadow:var(--shadow-sm)}
+.hero .btn-light{background:var(--grad);color:#fff;box-shadow:0 10px 22px -10px rgba(37,99,235,.8)}
+.hero .btn-light:hover{background:var(--grad);filter:brightness(1.08)}
+.hero .btn-ghost{border-color:#c9d6ea;color:var(--ink);background:#fff}
+.hero .btn-ghost:hover{border-color:var(--teal);color:var(--teal);background:#fff}
+.hero-pic{border-color:var(--line);box-shadow:0 30px 60px -28px rgba(16,32,60,.35)}
+.stats{border-top-color:var(--line)}
+.stat{border-left-color:var(--line)}
+.stat b{color:var(--navy)}
+.stat span{color:var(--muted)}
+
+/* ---------- speciality ticker, doctor artwork panel ---------- */
+.fx-tick{background:#f1f6ff;color:var(--ink);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.spec-art{background:linear-gradient(135deg,#d7e6ff 0%,#c9efe8 120%)}
+.spec-art::before{background:rgba(255,255,255,.45);box-shadow:0 0 0 46px rgba(255,255,255,.28),0 0 0 100px rgba(255,255,255,.18)}
+.spec-badge{background:var(--grad)}
+.spec-card{box-shadow:var(--shadow-md)}
+
+/* ---------- contact + footer: light ---------- */
+.contact{background:var(--surface-soft);color:var(--ink);border-top:1px solid var(--line)}
+.contact h2{color:var(--navy)}
+.contact h2::before{background:var(--grad)}
+.contact p{color:var(--muted)!important}
+.phones a{color:var(--navy)}
+.phones a:hover{color:var(--teal)}
+.info{background:#fff;border-color:var(--line);box-shadow:var(--shadow-sm)}
+.info dt{color:var(--muted)}
+.info a{color:var(--teal)}
+.contact .btn-light{background:#fff;border:1.5px solid var(--line);color:var(--navy)}
+.contact .btn-ghost{border-color:#c9d6ea;color:var(--ink)}
+.contact .btn-ghost:hover{border-color:var(--teal);color:var(--teal);background:#fff}
+footer{background:#fff;color:var(--muted);border-top:1px solid var(--line)}
+footer a{color:var(--teal)!important}
+.callbar{background:#fff}
+.to-top{box-shadow:0 12px 26px -12px rgba(16,32,60,.35)}

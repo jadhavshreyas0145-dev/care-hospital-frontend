@@ -8,6 +8,7 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/noto-sans-devanagari";
 import "@fontsource-variable/playfair-display";       // hospital name in the header
 import "./styles/site.css";
+import "./styles/white.css";
 import { LangProvider } from "./lib/i18n.jsx";
 import { sb } from "./lib/config.js";
 import { DOCTORS } from "./data/doctors.js";
