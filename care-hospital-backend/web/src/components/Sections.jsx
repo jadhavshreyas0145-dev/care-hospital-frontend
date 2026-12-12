@@ -158,8 +158,14 @@ export function Contact() {
           <motion.a href={TEL2} variants={rise({ y: 22 })}>82658 97786</motion.a>
         </div>
         <div className="cta" style={{ marginTop: 22 }}>
-          <PressLink className="btn btn-light" href={MAPS} target="_blank" rel="noopener" variants={rise({ y: 22 })}>{t("Get directions")}</PressLink>
-          <PressLink className="btn btn-wa" href={WA} target="_blank" rel="noopener" variants={rise({ y: 22 })}>{t("WhatsApp 80979 96418")}</PressLink>
+          <PressLink className="btn btn-light" href={MAPS} target="_blank" rel="noopener" variants={rise({ y: 22 })}>
+            <svg {...ICON} aria-hidden="true" className="social-icon"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+            {t("Get directions")}
+          </PressLink>
+          <PressLink className="btn btn-wa" href={WA} target="_blank" rel="noopener" variants={rise({ y: 22 })}>
+            <svg {...ICON} aria-hidden="true" className="social-icon"><path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 8 19.5L3 21z" /><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2L9 8.5z" fill="currentColor" stroke="none" /></svg>
+            {t("WhatsApp 80979 96418")}
+          </PressLink>
           <PressLink className="btn btn-instagram" href={INSTAGRAM} target="_blank" rel="noopener noreferrer" variants={rise({ y: 22 })}>
             <svg {...ICON} aria-hidden="true" className="social-icon"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.7" fill="currentColor" stroke="none" /></svg>
             {t("Instagram")}
@@ -168,7 +174,10 @@ export function Contact() {
             <svg {...ICON} aria-hidden="true" className="social-icon"><path d="M14 21v-8h3l.5-4H14V7c0-1 .4-2 2-2h2V2h-3c-3 0-5 2-5 5v2H7v4h3v8" /></svg>
             {t("Facebook")}
           </PressLink>
-          <PressLink className="btn btn-ghost" href="mailto:carehospital007@gmail.com" variants={rise({ y: 22 })}>{t("Email us")}</PressLink>
+          <PressLink className="btn btn-ghost" href="mailto:carehospital007@gmail.com" variants={rise({ y: 22 })}>
+            <svg {...ICON} aria-hidden="true" className="social-icon"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M3.5 7l8.5 6 8.5-6" /></svg>
+            {t("Email us")}
+          </PressLink>
         </div>
       </motion.div>
       <div className="contact-right">
