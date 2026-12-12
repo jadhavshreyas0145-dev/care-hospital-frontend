@@ -62,7 +62,12 @@ The project combines a static, responsive frontend with Supabase Postgres, authe
 │   ├── chat.js
 │   └── img/
 ├── care-hospital-backend/
-│   ├── site/                     Static staff portal and deployed website copy
+│   ├── web/                      React public website and Vite build
+│   │   ├── src/
+│   │   ├── public/
+│   │   ├── index.html
+│   │   └── package.json
+│   ├── site/                     Static website and staff portal fallback
 │   ├── supabase/
 │   │   ├── schema.sql
 │   │   ├── migrations/
@@ -75,14 +80,16 @@ The project combines a static, responsive frontend with Supabase Postgres, authe
 └── README.md
 ```
 
-The frontend is intentionally framework-free: HTML, CSS, JavaScript, Supabase JS, and static assets.
-No Node build step is required to preview or deploy it.
+The `care-hospital-backend/web/` app is built with React and Vite. The original public and staff
+HTML pages in `care-hospital-frontend/` and `care-hospital-backend/site/` remain available as
+framework-free static fallback copies.
 
 ## Technology Stack
 
 | Area | Technology |
 |---|---|
 | Frontend | HTML5, CSS3, vanilla JavaScript |
+| React website | React 19, Vite, Framer Motion |
 | Database | Supabase Postgres |
 | Authentication | Supabase Auth |
 | Storage | Supabase Storage |
@@ -97,7 +104,7 @@ No Node build step is required to preview or deploy it.
 
 - A modern web browser
 - A Supabase account and project
-- Node.js 18 or newer for the automated tests
+- Node.js 20.19+ or 22.12+ for the React/Vite app and automated tests
 - Supabase CLI for deploying migrations and Edge Functions
 - Optional: Deno for local Edge Function development
 - Optional: Razorpay, OpenAI/Gemini, WhatsApp, Resend, or SMTP accounts
@@ -120,12 +127,24 @@ Do not place a Supabase `service_role` key, Razorpay secret, OpenAI key, or othe
 `config.js` or any HTML file. Use the Supabase Edge Function secrets shown in
 [`care-hospital-backend/supabase/functions/.env.example`](care-hospital-backend/supabase/functions/.env.example).
 
-The same configuration variables must be updated in the deployed copy under
-`care-hospital-backend/site/config.js`.
+For static deployments, update the deployed copy under
+`care-hospital-backend/site/config.js`. For the React/Vite deployment, update
+`care-hospital-backend/web/public/config.js`.
 
 ## Local Preview
 
-Because the frontend is static, serve it with any local HTTP server.
+The React website can be run locally with Vite:
+
+```powershell
+cd care-hospital-backend/web
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000`. The React app serves the home and appointment pages; patient, staff,
+admin, and privacy routes use the plain HTML copies in `web/public/`.
+
+To preview the framework-free frontend instead:
 
 ```powershell
 cd care-hospital-frontend
@@ -139,8 +158,10 @@ Open:
 - `http://localhost:8080/app.html`
 - `http://localhost:8080/privacy.html`
 
-Static hosting tools such as Netlify, Vercel, GitHub Pages, or an ordinary web server can host the
+Static hosting tools such as Vercel, Netlify, GitHub Pages, or an ordinary web server can host the
 frontend. Supabase Auth redirect URLs and allowed origins must include the deployment domain.
+The included [`vercel.json`](care-hospital-backend/web/vercel.json) configures the React app build
+as a Vite project. Set the Vercel root directory to `care-hospital-backend/web` when deploying it.
 
 ## Supabase Setup
 
@@ -180,6 +201,31 @@ supabase functions deploy razorpay-webhook
 supabase functions deploy razorpay-refund
 supabase functions deploy send-notifications
 ```
+
+Set `ALLOWED_ORIGINS` to the exact frontend origin(s). The secret values in
+`care-hospital-backend/supabase/functions/.env.example` must be configured in Supabase; never copy
+Razorpay, OpenAI, provider, or Supabase service-role secrets into frontend files.
+
+## Razorpay setup
+
+The payment functions use the hospital's Razorpay account and server-side prices:
+
+- `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` authenticate order and payment API calls.
+- `RAZORPAY_WEBHOOK_SECRET` verifies events sent to `razorpay-webhook`.
+- `razorpay-order` accepts an authenticated `appointment_id` or a guest `ref` plus `phone`.
+  It reads the fee from Supabase and never accepts an amount from the browser.
+- `razorpay-verify` validates the checkout signature and payment status before recording success.
+- `razorpay-webhook` provides an independent server-side confirmation and deduplicates repeated events.
+- Keep online payments disabled until test-mode end-to-end checks pass.
+
+In the Razorpay Dashboard, register the webhook URL:
+
+```text
+https://YOUR-PROJECT-REF.supabase.co/functions/v1/razorpay-webhook
+```
+
+Use test keys and test payments first. Confirm success, failure, repeat webhook delivery, and refund
+behavior before enabling `online_pay_enabled` for patients.
 
 API endpoint documentation is available in
 [`care-hospital-backend/docs/openapi.yaml`](care-hospital-backend/docs/openapi.yaml).
