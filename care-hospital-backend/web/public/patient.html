@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My appointments | Care Multispeciality Hospital</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="img/logo.png">
+<style>
+  :root{--navy:#12344d;--navy-2:#0c2638;--teal:#0f8a8a;--mint:#e7f3f2;--ink:#16242f;--muted:#5b6b78;--line:#dbe5ea;--bg:#f6f9fa;--bad:#a3261b;--badbg:#fdecea;--okbg:#e6f4ea;--ok:#1d6b3a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  header{background:#fff;border-bottom:1px solid var(--line)}
+  .wrap{max-width:860px;margin:0 auto;padding:0 16px}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy);font-weight:700}
+  .brand img{background:#fff;border-radius:6px}
+  main{padding:20px 0 60px}
+  h1{font-size:24px;margin:0 0 4px;color:var(--navy)} h2{font-size:18px;margin:0 0 10px;color:var(--navy)}
+  p.lead{color:var(--muted);margin:0 0 16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+  label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+  input,select,textarea{width:100%;border:1px solid #c5d3da;border-radius:9px;padding:10px;font:inherit;font-size:16px;background:#fff;color:inherit}
+  input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px} @media(max-width:560px){.row{grid-template-columns:1fr}}
+  button,.btn{display:inline-block;border:0;border-radius:9px;background:var(--teal);color:#fff;padding:10px 16px;font:600 15px inherit;cursor:pointer;text-decoration:none;min-height:42px}
+  button.ghost{background:#fff;color:var(--navy);border:1px solid #c5d3da} button.danger{background:#fff;color:var(--bad);border:1px solid #e0a39c}
+  button:disabled{opacity:.6;cursor:default}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+  .tabs button{background:#fff;color:var(--navy);border:1px solid var(--line)} .tabs button[aria-selected=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .msg{padding:10px 12px;border-radius:9px;margin:10px 0;font-size:15px} .msg.err{background:var(--badbg);color:var(--bad)} .msg.ok{background:var(--okbg);color:var(--ok)}
+  .appt{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .appt b{color:var(--navy)} .small{font-size:13.5px;color:var(--muted)}
+  .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:600;background:var(--mint);color:var(--navy);margin-right:6px}
+  .pill.bad{background:var(--badbg);color:var(--bad)} .pill.good{background:var(--okbg);color:var(--ok)}
+  table{width:100%;border-collapse:collapse;font-size:14.5px} th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)} td.n,th.n{text-align:right}
+  .consent{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:14.5px} .consent input{width:auto;margin-top:4px}
+  [hidden]{display:none!important}
+  @media print{header,.tabs,.acts,.noprint{display:none!important} body{background:#fff} .card{border:0}}
+</style>
+<link rel="stylesheet" href="portal.css">
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span><span data-no-i18n><strong>Care Multispeciality Hospital</strong><small>Ghatkopar (West), Mumbai</small></span></a>
+  <span data-lang-switch></span>
+</div></header>
+<main><div class="wrap" id="app" data-no-i18n aria-live="polite"></div></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="i18n.js"></script>
+<script>
+(function () {
+  "use strict";
+  const S = {
+    en: { title: "My appointments", lead: "Sign in to see, book, change or pay for your appointments.", notlive: "Online services are not switched on yet. Please call 80979 96418.",
+      email: "Email address", sendcode: "Send me a code", code: "6 digit code from the email", verify: "Sign in", codesent: "We sent a code to your email. It may take a minute.", other: "Use another email",
+      lead2: "Enter your booking reference and mobile number to see your appointment or pay the fee.", find2: "Find your booking", find: "Find a booking without signing in", ref: "Booking reference", phone: "Mobile number used for the booking", look: "Find booking",
+      profile: "Your details", mobile: "Mobile number", addr: "Address", name: "Full name", age: "Age", gender: "Gender", g_: "Prefer not to say", gM: "Male", gF: "Female", gO: "Other", save: "Save",
+      consent: "The hospital may call or message me about my appointments.", first: "Before you start, tell us who you are. The mobile number is how the front desk finds you.",
+      tabA: "Appointments", tabB: "Book", tabP: "Payments", tabM: "Messages", tabU: "My details", out: "Sign out",
+      none: "Nothing here yet.", doctor: "Doctor", spec: "Speciality", date: "Date", time: "Time", reason: "What is the problem? (optional)", book: "Request appointment",
+      chooseS: "Choose speciality", chooseD: "Choose doctor", chooseT: "Choose time", anytime: "The front desk will give you a time",
+      booked: "Request sent. Your reference is ", cancel: "Cancel", move: "Ask for another time", pay: "Pay fee online", sure: "Cancel this appointment?",
+      moved: "Your request for a new time has been sent. The front desk will confirm it.", sendreq: "Send request", back: "Back",
+      st_requested: "Waiting for confirmation", st_confirmed: "Confirmed", st_checked_in: "Checked in", st_in_consultation: "With the doctor", st_completed: "Consultation done", st_checked_out: "Visit complete", st_cancelled: "Cancelled", st_no_show: "Missed",
+      ps_unpaid: "Not paid", ps_pending: "Payment pending", ps_paid: "Paid", ps_failed: "Payment failed", ps_refunded: "Refunded", ps_partially_refunded: "Partly refunded",
+      fee: "Fee", receipt: "Receipt", print: "Print", amount: "Amount", mode: "Paid by", bill: "Bill", item: "Item", qty: "Qty", total: "Total", paid: "Paid", due: "Balance",
+      lang: "Language for messages", channel: "Send my appointment messages by", cW: "WhatsApp", cS: "SMS", cE: "Email", cN: "Do not send messages",
+      paying: "Opening the payment page…", payok: "Payment received. Thank you.", paywait: "Payment received, waiting for the bank to confirm. This page will show it shortly.", payno: "Payment was not completed.",
+      phoneNote: "To change your mobile number, please ask at the front desk.", err: "Something went wrong. Please try again or call 80979 96418." },
+    hi: { title: "मेरी अपॉइंटमेंट", lead: "अपनी अपॉइंटमेंट देखने, बुक करने, बदलने या भुगतान करने के लिए साइन इन करें।", notlive: "ऑनलाइन सेवाएँ अभी चालू नहीं हैं। कृपया 80979 96418 पर कॉल करें।",
+      email: "ईमेल पता", sendcode: "मुझे कोड भेजें", code: "ईमेल में आया 6 अंकों का कोड", verify: "साइन इन करें", codesent: "हमने आपके ईमेल पर कोड भेजा है। एक मिनट लग सकता है।", other: "दूसरा ईमेल इस्तेमाल करें",
+      lead2: "अपनी अपॉइंटमेंट देखने या फीस भरने के लिए बुकिंग रेफरेंस और मोबाइल नंबर डालें।", find2: "अपनी बुकिंग खोजें", find: "बिना साइन इन किए बुकिंग खोजें", ref: "बुकिंग रेफरेंस", phone: "बुकिंग में दिया गया मोबाइल नंबर", look: "बुकिंग खोजें",
+      profile: "आपकी जानकारी", mobile: "मोबाइल नंबर", addr: "पता", name: "पूरा नाम", age: "उम्र", gender: "लिंग", g_: "बताना नहीं चाहते", gM: "पुरुष", gF: "महिला", gO: "अन्य", save: "सेव करें",
+      consent: "अस्पताल मेरी अपॉइंटमेंट के बारे में मुझे कॉल या मैसेज कर सकता है।", first: "शुरू करने से पहले अपनी जानकारी दें। मोबाइल नंबर से ही फ्रंट डेस्क आपको पहचानता है।",
+      tabA: "अपॉइंटमेंट", tabB: "बुक करें", tabP: "भुगतान", tabM: "संदेश", tabU: "मेरी जानकारी", out: "साइन आउट",
+      none: "अभी यहाँ कुछ नहीं है।", doctor: "डॉक्टर", spec: "विशेषज्ञता", date: "तारीख", time: "समय", reason: "क्या तकलीफ़ है? (वैकल्पिक)", book: "अपॉइंटमेंट का अनुरोध भेजें",
+      chooseS: "विशेषज्ञता चुनें", chooseD: "डॉक्टर चुनें", chooseT: "समय चुनें", anytime: "फ्रंट डेस्क आपको समय बताएगा",
+      booked: "अनुरोध भेज दिया गया। आपका रेफरेंस है ", cancel: "रद्द करें", move: "दूसरा समय माँगें", pay: "फ़ीस ऑनलाइन भरें", sure: "यह अपॉइंटमेंट रद्द करें?",
+      moved: "नए समय का अनुरोध भेज दिया गया है। फ्रंट डेस्क इसे पक्का करेगा।", sendreq: "अनुरोध भेजें", back: "वापस",
+      st_requested: "पुष्टि का इंतज़ार", st_confirmed: "कन्फर्म", st_checked_in: "चेक-इन हो गया", st_in_consultation: "डॉक्टर के पास", st_completed: "परामर्श पूरा", st_checked_out: "विज़िट पूरी", st_cancelled: "रद्द", st_no_show: "नहीं आए",
+      ps_unpaid: "भुगतान नहीं हुआ", ps_pending: "भुगतान बाकी", ps_paid: "भुगतान हो गया", ps_failed: "भुगतान विफल", ps_refunded: "रिफंड हो गया", ps_partially_refunded: "आंशिक रिफंड",
+      fee: "फ़ीस", receipt: "रसीद", print: "प्रिंट करें", amount: "रकम", mode: "भुगतान का तरीका", bill: "बिल", item: "मद", qty: "संख्या", total: "कुल", paid: "भुगतान", due: "बकाया",
+      lang: "संदेशों की भाषा", channel: "अपॉइंटमेंट के संदेश इससे भेजें", cW: "WhatsApp", cS: "SMS", cE: "ईमेल", cN: "संदेश न भेजें",
+      paying: "भुगतान पेज खुल रहा है…", payok: "भुगतान मिल गया। धन्यवाद।", paywait: "भुगतान मिल गया, बैंक की पुष्टि का इंतज़ार है। थोड़ी देर में यहाँ दिखेगा।", payno: "भुगतान पूरा नहीं हुआ।",
+      phoneNote: "मोबाइल नंबर बदलने के लिए कृपया फ्रंट डेस्क से कहें।", err: "कुछ गड़बड़ हुई। दोबारा कोशिश करें या 80979 96418 पर कॉल करें।" },
+    mr: { title: "माझ्या अपॉइंटमेंट", lead: "तुमच्या अपॉइंटमेंट पाहण्यासाठी, बुक करण्यासाठी, बदलण्यासाठी किंवा पैसे भरण्यासाठी साइन इन करा.", notlive: "ऑनलाइन सेवा अजून सुरू नाहीत. कृपया 80979 96418 वर कॉल करा.",
+      email: "ईमेल पत्ता", sendcode: "मला कोड पाठवा", code: "ईमेलमधील 6 अंकी कोड", verify: "साइन इन करा", codesent: "आम्ही तुमच्या ईमेलवर कोड पाठवला आहे. एक मिनिट लागू शकतो.", other: "दुसरा ईमेल वापरा",
+      lead2: "तुमची अपॉइंटमेंट पाहण्यासाठी किंवा फी भरण्यासाठी बुकिंग रेफरन्स आणि मोबाइल नंबर टाका.", find2: "तुमची बुकिंग शोधा", find: "साइन इन न करता बुकिंग शोधा", ref: "बुकिंग रेफरन्स", phone: "बुकिंगसाठी दिलेला मोबाइल नंबर", look: "बुकिंग शोधा",
+      profile: "तुमची माहिती", mobile: "मोबाइल नंबर", addr: "पत्ता", name: "पूर्ण नाव", age: "वय", gender: "लिंग", g_: "सांगू इच्छित नाही", gM: "पुरुष", gF: "स्त्री", gO: "इतर", save: "सेव्ह करा",
+      consent: "माझ्या अपॉइंटमेंटबद्दल हॉस्पिटल मला कॉल किंवा मेसेज करू शकते.", first: "सुरू करण्यापूर्वी तुमची माहिती द्या. मोबाइल नंबरवरूनच फ्रंट डेस्क तुम्हाला ओळखतो.",
+      tabA: "अपॉइंटमेंट", tabB: "बुक करा", tabP: "पेमेंट", tabM: "संदेश", tabU: "माझी माहिती", out: "साइन आउट",
+      none: "इथे अजून काही नाही.", doctor: "डॉक्टर", spec: "विभाग", date: "तारीख", time: "वेळ", reason: "काय त्रास आहे? (ऐच्छिक)", book: "अपॉइंटमेंटची विनंती पाठवा",
+      chooseS: "विभाग निवडा", chooseD: "डॉक्टर निवडा", chooseT: "वेळ निवडा", anytime: "फ्रंट डेस्क तुम्हाला वेळ सांगेल",
+      booked: "विनंती पाठवली. तुमचा रेफरन्स आहे ", cancel: "रद्द करा", move: "दुसरी वेळ मागा", pay: "फी ऑनलाइन भरा", sure: "ही अपॉइंटमेंट रद्द करायची?",
+      moved: "नवीन वेळेची विनंती पाठवली आहे. फ्रंट डेस्क ती निश्चित करेल.", sendreq: "विनंती पाठवा", back: "मागे",
+      st_requested: "पुष्टीची प्रतीक्षा", st_confirmed: "कन्फर्म", st_checked_in: "चेक-इन झाले", st_in_consultation: "डॉक्टरांकडे", st_completed: "तपासणी पूर्ण", st_checked_out: "भेट पूर्ण", st_cancelled: "रद्द", st_no_show: "आले नाहीत",
+      ps_unpaid: "पैसे भरलेले नाहीत", ps_pending: "पेमेंट बाकी", ps_paid: "पैसे भरले", ps_failed: "पेमेंट अयशस्वी", ps_refunded: "रिफंड झाला", ps_partially_refunded: "अंशतः रिफंड",
+      fee: "फी", receipt: "पावती", print: "प्रिंट करा", amount: "रक्कम", mode: "पेमेंटचा प्रकार", bill: "बिल", item: "बाब", qty: "संख्या", total: "एकूण", paid: "भरले", due: "बाकी",
+      lang: "संदेशांची भाषा", channel: "अपॉइंटमेंटचे संदेश यावर पाठवा", cW: "WhatsApp", cS: "SMS", cE: "ईमेल", cN: "संदेश पाठवू नका",
+      paying: "पेमेंट पेज उघडत आहे…", payok: "पेमेंट मिळाले. धन्यवाद.", paywait: "पेमेंट मिळाले, बँकेच्या पुष्टीची प्रतीक्षा आहे. थोड्या वेळात इथे दिसेल.", payno: "पेमेंट पूर्ण झाले नाही.",
+      phoneNote: "मोबाइल नंबर बदलण्यासाठी कृपया फ्रंट डेस्कला सांगा.", err: "काहीतरी चुकले. पुन्हा प्रयत्न करा किंवा 80979 96418 वर कॉल करा." }
+  };
+  const L = () => (S[window.CARE_I18N && window.CARE_I18N.lang] ? window.CARE_I18N.lang : "en");
+  const t = k => S[L()][k] ?? S.en[k] ?? k;
+  const app = document.getElementById("app");
+  // every piece of text goes in as a text node, so nothing typed by anyone can run as code
+  function h(tag, attrs, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else if (k === "class") n.className = v;
+      else if (k in n && k !== "list" && k !== "type") n[k] = v;
+      else n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of kids.flat()) if (c != null && c !== false) n.append(c);
+    return n;
+  }
+  const rs = n => "₹" + Number(n || 0).toLocaleString("en-IN");
+  const dFmt = d => new Date(d + "T00:00:00").toLocaleDateString(L() === "en" ? "en-IN" : L() + "-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const ist = d => d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const slotFmt = s => { const [hh, mm] = s.split(":").map(Number); return ((hh % 12) || 12) + ":" + String(mm).padStart(2, "0") + (hh < 12 ? " am" : " pm"); };
+  const note = (text, cls) => h("div", { class: "msg " + (cls || "ok"), role: cls === "err" ? "alert" : "status" }, text);
+  const errText = e => { const m = (e && e.message) || ""; return /^[A-Z][a-z]/.test(m) && m.length < 200 && !/violates|constraint|function|relation|JWT|schema/i.test(m) ? m : t("err"); };
+
+  const CFG = window.CARE_CONFIG || {};
+  if (!CFG.url || !CFG.key || !window.supabase) { app.append(h("h1", {}, t("title")), note(t("notlive"), "err")); return; }
+  const sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { storageKey: "care-patient", persistSession: true, autoRefreshToken: true } });
+  const FN = CFG.url.replace(/\/$/, "") + "/functions/v1/";
+  async function call(fn, body, token) {
+    const r = await fetch(FN + fn, { method: "POST", headers: { "Content-Type": "application/json", apikey: CFG.key, Authorization: "Bearer " + (token || CFG.key) }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => null);
+    if (!j || !j.success) throw new Error((j && j.message) || t("err"));
+    return j.data;
+  }
+  let session = null, profile = null, tab = "A", flash = null, doctors = null, pendingEmail = "";
+
+  // ---------- paying online ----------
+  function loadCheckout() {
+    return new Promise((res, rej) => {
+      if (window.Razorpay) return res();
+      const s = h("script", { src: "https://checkout.razorpay.com/v1/checkout.js", onload: res, onerror: () => rej(new Error(t("err"))) });
+      document.head.append(s);
+    });
+  }
+  async function payOnline(body, after) {
+    flash = note(t("paying")); render();
+    try {
+      const tok = session && session.access_token;
+      const o = await call("razorpay-order", body, body.appointment_id ? tok : null);
+      await loadCheckout();
+      new window.Razorpay({
+        key: o.key_id, order_id: o.order_id, amount: o.amount, currency: o.currency, name: "Care Multispeciality Hospital",
+        description: o.doctor + " · " + o.ref, prefill: o.prefill, theme: { color: "#0f8a8a" },
+        modal: { ondismiss: () => { flash = note(t("payno"), "err"); render(); } },
+        handler: async resp => {
+          try {
+            const v = await call("razorpay-verify", { razorpay_order_id: resp.razorpay_order_id, razorpay_payment_id: resp.razorpay_payment_id, razorpay_signature: resp.razorpay_signature });
+            flash = note(v.status === "paid" ? t("payok") : t("paywait"));
+          } catch (e) { flash = note(t("paywait")); }       // the bank side still finishes it through the server
+          after ? after() : render();
+        }
+      }).open();
+    } catch (e) { flash = note(errText(e), "err"); render(); }
+  }
+
+  // ---------- signed out ----------
+  const EMAIL_SIGNIN = false;
+  function viewSignIn() {
+    const email = h("input", { type: "email", id: "em", required: true, autocomplete: "email", value: pendingEmail });
+    const code = h("input", { type: "text", id: "cd", inputMode: "numeric", pattern: "[0-9]{6}", maxLength: 6, autocomplete: "one-time-code", required: true });
+    const step1 = h("form", { class: "card", onsubmit: async ev => {
+      ev.preventDefault(); const b = ev.submitter || ev.target.querySelector("button[type=submit]"); b.disabled = true;
+      const { error } = await sb.auth.signInWithOtp({ email: email.value.trim(), options: { shouldCreateUser: true, data: { kind: "patient" } } });
+      b.disabled = false;
+      if (error) { flash = note(errText(error), "err"); } else { pendingEmail = email.value.trim(); flash = note(t("codesent")); }
+      render();
+    } }, h("label", { for: "em" }, t("email")), email, h("div", { class: "acts" }, h("button", { type: "submit" }, t("sendcode"))));
+    const step2 = h("form", { class: "card", onsubmit: async ev => {
+      ev.preventDefault(); const b = ev.submitter || ev.target.querySelector("button[type=submit]"); b.disabled = true;
+      const { error } = await sb.auth.verifyOtp({ email: pendingEmail, token: code.value.trim(), type: "email" });
+      b.disabled = false;
+      if (error) { flash = note(errText(error), "err"); render(); }
+    } }, h("p", { class: "small" }, pendingEmail), h("label", { for: "cd" }, t("code")), code,
+      h("div", { class: "acts" }, h("button", { type: "submit" }, t("verify")), h("button", { type: "button", class: "ghost", onclick: () => { pendingEmail = ""; render(); } }, t("other"))));
+
+    let saved = {}; try { saved = { ref: sessionStorage.getItem("care_ref") || "", phone: sessionStorage.getItem("care_phone") || "" }; } catch (e) {}
+    const ref = h("input", { type: "text", id: "rf", required: true, maxLength: 20, value: saved.ref || "", autocapitalize: "characters" });
+    const ph = h("input", { type: "tel", id: "ph", required: true, maxLength: 16, inputMode: "numeric", autocomplete: "tel", value: saved.phone || "" });
+    const out = h("div", {});
+    const guest = h("form", { class: "card", id: "pay", onsubmit: async ev => {
+      ev.preventDefault(); const b = ev.submitter || ev.target.querySelector("button[type=submit]"); b.disabled = true;
+      const { data, error } = await sb.rpc("booking_lookup", { p_ref: ref.value, p_phone: ph.value });
+      b.disabled = false;
+      if (error) return out.replaceChildren(note(errText(error), "err"));
+      const canPay = CFG.pay !== false && data.fee > 0 && ["requested", "confirmed"].includes(data.status) && ["unpaid", "pending", "failed"].includes(data.payment_status);
+      out.replaceChildren(h("div", { class: "card" },
+        h("b", {}, data.doctor), h("div", { class: "small" }, data.speciality),
+        h("p", {}, dFmt(data.date), data.time ? " · " + data.time : ""),
+        h("span", { class: "pill" }, t("st_" + data.status)), h("span", { class: "pill" }, t("ps_" + data.payment_status)),
+        data.fee > 0 && h("p", { class: "small" }, t("fee") + ": " + rs(data.fee)),
+        canPay && h("div", { class: "acts" }, h("button", { type: "button", onclick: () => payOnline({ ref: ref.value.trim(), phone: ph.value.trim() }, () => guest.requestSubmit()) }, t("pay")))));
+    } }, h("h2", {}, t(EMAIL_SIGNIN ? "find" : "find2")), h("div", { class: "row" },
+      h("div", {}, h("label", { for: "rf" }, t("ref")), ref), h("div", {}, h("label", { for: "ph" }, t("phone")), ph)),
+      h("div", { class: "acts" }, h("button", { type: "submit", class: EMAIL_SIGNIN ? "ghost" : "" }, t("look"))), out);
+    /* Email sign-in is switched off at the hospital's request: patients look a booking up with its reference and mobile number.
+       Set EMAIL_SIGNIN to true to bring the "Send me a code" card back. */
+    if (!EMAIL_SIGNIN) return [h("h1", {}, t("title")), h("p", { class: "lead" }, t("lead2")), guest];
+    return [h("h1", {}, t("title")), h("p", { class: "lead" }, t("lead")), pendingEmail ? step2 : step1, guest];
+  }
+
+  // ---------- details form (first time and later) ----------
+  function viewProfile(first) {
+    const p = profile || {};
+    const f = { name: h("input", { id: "pn", required: true, maxLength: 80, autocomplete: "name", value: p.full_name || "" }),
+      phone: h("input", { id: "pp", type: "tel", required: true, inputMode: "numeric", maxLength: 16, autocomplete: "tel", value: p.phone || "", disabled: !first }),
+      age: h("input", { id: "pa", type: "number", min: 0, max: 120, value: p.age ?? "" }),
+      gender: h("select", { id: "pg" }, [["", t("g_")], ["M", t("gM")], ["F", t("gF")], ["O", t("gO")]].map(([v, x]) => h("option", { value: v, selected: (p.gender || "") === v }, x))),
+      address: h("input", { id: "pd", maxLength: 200, autocomplete: "street-address", value: p.address || "" }),
+      lang: h("select", { id: "pl" }, [["en", "English"], ["hi", "हिंदी"], ["mr", "मराठी"]].map(([v, x]) => h("option", { value: v, selected: (p.lang || L()) === v }, x))),
+      channel: h("select", { id: "pc" }, [["whatsapp", t("cW")], ["sms", t("cS")], ["email", t("cE")], ["none", t("cN")]].map(([v, x]) => h("option", { value: v, selected: (p.notify_channel || "whatsapp") === v }, x))),
+      consent: h("input", { type: "checkbox", id: "pk", checked: !!p.comm_consent }) };
+    return h("form", { class: "card", onsubmit: async ev => {
+      ev.preventDefault(); const b = ev.submitter || ev.target.querySelector("button[type=submit]"); b.disabled = true;
+      const age = f.age.value === "" ? null : Number(f.age.value);
+      let error;
+      if (first) ({ error } = await sb.rpc("patient_register", { p_name: f.name.value, p_phone: f.phone.value, p_age: age, p_gender: f.gender.value || null, p_consent: f.consent.checked, p_lang: f.lang.value }));
+      if (!error) ({ error } = await sb.rpc("patient_update_profile", { p_name: f.name.value, p_age: age, p_gender: f.gender.value || null, p_address: f.address.value, p_lang: f.lang.value, p_channel: f.channel.value, p_consent: f.consent.checked }));
+      b.disabled = false;
+      if (error) { flash = note(errText(error), "err"); return render(); }
+      flash = note("✓"); await loadProfile(); if (first) tab = "A"; render();
+    } }, h("h2", {}, t("profile")), first && h("p", { class: "small" }, t("first")),
+      h("div", { class: "row" }, h("div", {}, h("label", { for: "pn" }, t("name")), f.name), h("div", {}, h("label", { for: "pp" }, t("mobile")), f.phone, !first && h("p", { class: "small" }, t("phoneNote")))),
+      h("div", { class: "row" }, h("div", {}, h("label", { for: "pa" }, t("age")), f.age), h("div", {}, h("label", { for: "pg" }, t("gender")), f.gender)),
+      h("label", { for: "pd" }, t("addr")), f.address,
+      h("div", { class: "row" }, h("div", {}, h("label", { for: "pl" }, t("lang")), f.lang), h("div", {}, h("label", { for: "pc" }, t("channel")), f.channel)),
+      h("label", { class: "consent", for: "pk" }, f.consent, h("span", {}, t("consent"))),
+      h("div", { class: "acts" }, h("button", { type: "submit" }, t("save"))));
+  }
+
+  // ---------- appointments ----------
+  async function viewAppointments() {
+    const { data, error } = await sb.rpc("my_appointments");
+    if (error) return [note(errText(error), "err")];
+    if (!data.length) return [h("div", { class: "card" }, t("none"))];
+    return data.map(a => {
+      const box = h("div", { class: "card" });
+      const moveForm = () => {
+        const d = h("input", { type: "date", required: true, min: ist(new Date()), max: ist(new Date(Date.now() + 30 * 864e5)), id: "md" + a.id });
+        const s = h("select", { id: "ms" + a.id }); const sw = h("div", { hidden: true }, h("label", { for: "ms" + a.id }, t("time")), s);
+        d.addEventListener("change", async () => {
+          const r = await sb.rpc("doctor_slots", { p_doctor: a.doctor_id, p_date: d.value }); const free = (r.data || []).filter(x => x.free);
+          sw.hidden = !(r.data || []).length; s.required = !sw.hidden;
+          s.replaceChildren(h("option", { value: "" }, t("chooseT")), ...free.map(x => h("option", { value: x.slot }, slotFmt(x.slot))));
+        });
+        box.append(h("form", { onsubmit: async ev => {
+          ev.preventDefault();
+          const { error } = await sb.rpc("patient_request_reschedule", { p_appt: a.id, p_date: d.value, p_slot: s.value || null, p_note: null });
+          flash = error ? note(errText(error), "err") : note(t("moved")); render();
+        } }, h("div", { class: "row" }, h("div", {}, h("label", { for: "md" + a.id }, t("date")), d), sw),
+          h("div", { class: "acts" }, h("button", { type: "submit" }, t("sendreq")), h("button", { type: "button", class: "ghost", onclick: render }, t("back")))));
+      };
+      box.append(h("div", { class: "appt" },
+        h("div", {}, h("b", {}, a.doctor), h("div", { class: "small" }, a.speciality), h("div", {}, dFmt(a.appt_date), a.appt_time ? " · " + a.appt_time : "")),
+        h("div", {}, h("div", { class: "small" }, a.booking_ref || ""), a.fee > 0 && h("div", { class: "small" }, t("fee") + ": " + rs(a.fee)))),
+        h("div", { style: "margin-top:8px" },
+          h("span", { class: "pill" + (a.status === "cancelled" || a.status === "no_show" ? " bad" : a.status === "confirmed" ? " good" : "") }, t("st_" + a.status)),
+          a.fee > 0 && h("span", { class: "pill" + (a.payment_status === "paid" ? " good" : a.payment_status === "failed" ? " bad" : "") }, t("ps_" + a.payment_status))),
+        (a.can_pay || a.can_change) && h("div", { class: "acts" },
+          a.can_pay && CFG.pay !== false && h("button", { type: "button", onclick: () => payOnline({ appointment_id: a.id }) }, t("pay")),
+          a.can_change && h("button", { type: "button", class: "ghost", onclick: ev => { ev.target.disabled = true; moveForm(); } }, t("move")),
+          a.can_change && h("button", { type: "button", class: "danger", onclick: async ev => {
+            if (ev.target.dataset.sure !== "1") { ev.target.dataset.sure = "1"; ev.target.textContent = t("sure"); return; }   // second press confirms
+            const { error } = await sb.rpc("patient_cancel", { p_appt: a.id });
+            flash = error ? note(errText(error), "err") : null; render();
+          } }, t("cancel"))));
+      return box;
+    });
+  }
+
+  async function viewBook() {
+    if (!doctors) { const r = await sb.from("doctors").select("id,name,speciality,timing,fee").eq("active", true).order("sort"); doctors = r.data || []; }
+    const tr = s => (window.CARE_I18N ? window.CARE_I18N.tr(s) : s);
+    const spec = h("select", { id: "bs", required: true }, h("option", { value: "" }, t("chooseS")), [...new Set(doctors.map(d => d.speciality))].map(s => h("option", { value: s }, tr(s))));
+    const doc = h("select", { id: "bd", required: true }), date = h("input", { id: "bt", type: "date", required: true, min: ist(new Date()), max: ist(new Date(Date.now() + 30 * 864e5)), value: ist(new Date()) });
+    const slot = h("select", { id: "bl" }), slotWrap = h("div", { hidden: true }, h("label", { for: "bl" }, t("time")), slot), hint = h("p", { class: "small" });
+    const reason = h("textarea", { id: "br", rows: 2, maxLength: 300 });
+    const fill = () => doc.replaceChildren(h("option", { value: "" }, t("chooseD")), ...doctors.filter(d => d.speciality === spec.value).map(d => h("option", { value: d.id }, d.name + " (" + d.timing + ")" + (d.fee > 0 ? " · " + rs(d.fee) : ""))));
+    async function slots() {
+      slotWrap.hidden = true; slot.required = false; hint.textContent = "";
+      if (!doc.value || !date.value) return;
+      const r = await sb.rpc("doctor_slots", { p_doctor: Number(doc.value), p_date: date.value }); const all = r.data || [], free = all.filter(x => x.free);
+      if (!all.length) { hint.textContent = t("anytime"); return; }
+      slot.replaceChildren(h("option", { value: "" }, t("chooseT")), ...free.map(x => h("option", { value: x.slot }, slotFmt(x.slot))));
+      slot.required = true; slotWrap.hidden = false;
+    }
+    spec.addEventListener("change", () => { fill(); slots(); }); doc.addEventListener("change", slots); date.addEventListener("change", slots); fill();
+    return [h("form", { class: "card", onsubmit: async ev => {
+      ev.preventDefault(); const b = ev.submitter || ev.target.querySelector("button[type=submit]"); b.disabled = true;
+      const { data, error } = await sb.rpc("patient_book", { p_doctor: Number(doc.value), p_date: date.value, p_slot: slot.value || null, p_reason: reason.value });
+      b.disabled = false;
+      if (error) { flash = note(errText(error), "err"); return render(); }
+      flash = note(t("booked") + data.ref); tab = "A"; render();
+    } }, h("div", { class: "row" }, h("div", {}, h("label", { for: "bs" }, t("spec")), spec), h("div", {}, h("label", { for: "bd" }, t("doctor")), doc)),
+      h("div", { class: "row" }, h("div", {}, h("label", { for: "bt" }, t("date")), date), slotWrap), hint,
+      h("label", { for: "br" }, t("reason")), reason, h("div", { class: "acts" }, h("button", { type: "submit" }, t("book"))))];
+  }
+
+  async function viewPayments() {
+    const { data, error } = await sb.rpc("my_payments");
+    if (error) return [note(errText(error), "err")];
+    if (!data.length) return [h("div", { class: "card" }, t("none"))];
+    const out = h("div", {});
+    const show = async id => {
+      const { data: r, error } = await sb.rpc("my_receipt", { p_bill: id });
+      if (error || !r) return out.replaceChildren(note(errText(error), "err"));
+      out.replaceChildren(h("div", { class: "card" },
+        h("h2", {}, "Care Multispeciality Hospital"), h("div", { class: "small" }, "Ground floor, New Taj Building, near Chirag Nagar Police Station, Ghatkopar (W), Mumbai 400086 · 80979 96418"),
+        h("p", {}, h("b", {}, t("receipt") + " " + r.bill_no), " · " + new Date(r.date).toLocaleDateString("en-IN"), h("br"), r.patient, r.doctor ? " · " + r.doctor : ""),
+        h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, t("item")), h("th", { class: "n" }, t("qty")), h("th", { class: "n" }, t("amount")))),
+          h("tbody", {}, r.items.map(i => h("tr", {}, h("td", {}, i.description), h("td", { class: "n" }, String(i.qty)), h("td", { class: "n" }, rs(i.amount)))))),
+        h("p", { style: "text-align:right" }, t("total") + ": ", h("b", {}, rs(r.total)), h("br"), t("paid") + ": " + rs(r.paid), h("br"), t("due") + ": " + rs(r.due)),
+        h("div", { class: "acts" }, h("button", { type: "button", class: "ghost", onclick: () => window.print() }, t("print")))));
+      if (out.scrollIntoView) out.scrollIntoView({ block: "start" });
+    };
+    return [h("div", { class: "card noprint" }, h("table", {},
+      h("thead", {}, h("tr", {}, h("th", {}, t("date")), h("th", {}, t("bill")), h("th", {}, t("mode")), h("th", { class: "n" }, t("amount")), h("th", {}, ""))),
+      h("tbody", {}, data.map(p => h("tr", {}, h("td", {}, new Date(p.at).toLocaleDateString("en-IN")), h("td", {}, p.bill_no || p.booking_ref || ""),
+        h("td", {}, p.mode + (p.kind === "payment" ? "" : " · " + p.kind)), h("td", { class: "n" }, (p.kind === "refund" ? "−" : "") + rs(p.amount)),
+        h("td", {}, p.bill_id && h("button", { type: "button", class: "ghost", onclick: () => show(p.bill_id) }, t("receipt")))))))), out];
+  }
+
+  async function viewMessages() {
+    const { data, error } = await sb.rpc("my_notifications");
+    if (error) return [note(errText(error), "err")];
+    if (!data.length) return [h("div", { class: "card" }, t("none"))];
+    return data.map(m => h("div", { class: "card" }, h("div", { class: "small" }, new Date(m.created_at).toLocaleString("en-IN") + " · " + m.channel), h("div", {}, m.message)));
+  }
+
+  async function loadProfile() { const { data } = await sb.rpc("my_profile"); profile = data || null; }
+
+  let seq = 0;
+  async function render() {
+    const my = ++seq, f = flash; flash = null;
+    let body;
+    if (!session) body = viewSignIn();
+    else if (!profile) body = [h("h1", {}, t("title")), viewProfile(true), h("div", { class: "acts" }, h("button", { type: "button", class: "ghost", onclick: () => sb.auth.signOut() }, t("out")))];
+    else {
+      const tabs = h("div", { class: "tabs", role: "tablist" }, [["A", "tabA"], ["B", "tabB"], ["P", "tabP"], ["M", "tabM"], ["U", "tabU"]].map(([k, l]) =>
+        h("button", { type: "button", role: "tab", "aria-selected": String(tab === k), onclick: () => { tab = k; render(); } }, t(l))),
+        h("button", { type: "button", class: "ghost", onclick: () => sb.auth.signOut() }, t("out")));
+      const inner = tab === "A" ? await viewAppointments() : tab === "B" ? await viewBook() : tab === "P" ? await viewPayments() : tab === "M" ? await viewMessages() : [viewProfile(false)];
+      body = [h("h1", {}, t("title")), h("p", { class: "lead" }, profile.full_name), tabs, ...inner];
+    }
+    if (my !== seq) return;                 // a newer render started while this one was loading
+    app.replaceChildren(...(f ? [f] : []), ...body.flat().filter(Boolean));
+  }
+  document.addEventListener("care:lang", render);
+  // the library must not be called from inside its own sign-in callback, so the work is put off by a tick
+  sb.auth.onAuthStateChange((_e, s) => setTimeout(async () => {
+    const was = session && session.user && session.user.id; session = s;
+    if (!s) { profile = null; pendingEmail = ""; } else if (s.user.id !== was) await loadProfile();
+    render();
+  }, 0));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 250" width="800" height="1000">
+  <!-- arc over the cross -->
+  <path d="M36 80 A68 68 0 0 1 164 80" fill="none" stroke="#2fb14a" stroke-width="5" stroke-linecap="round"/>
+  <!-- cross -->
+  <path d="M88 54h24v22h22v24h-22v22H88v-22H66V76h22z" fill="#2fb14a"/>
+  <!-- left hand -->
+  <g id="hand" fill="#2b4fc0">
+    <path d="M12 104c1 24 15 44 42 53 20 7 34 15 41 31 4-22-4-42-25-51-10-4-19-6-27-12 6 2 14 3 21 3-10-5-22-9-33-13-8-3-14-7-19-11z"/>
+    <path d="M26 96c4 9 11 16 20 21M38 92c3 8 9 15 17 20" fill="none" stroke="#2b4fc0" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <use href="#hand" transform="translate(200 0) scale(-1 1)"/>
+  <text x="100" y="238" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="50" letter-spacing="4" fill="#2b4fc0">CARE</text>
+</svg>

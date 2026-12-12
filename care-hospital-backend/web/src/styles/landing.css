@@ -1,0 +1,132 @@
+/* Ads landing page styles (moved unchanged from the HTML version) */
+
+  /* Landing page for ads and reels: one job only, getting the visitor to ask for a call back or to call. */
+  :root{--navy:#0b1730;--navy-2:#070f22;--blue:#2563eb;--blue-2:#1d4ed8;--sky:#cfdfff;--ink:#0f172a;--muted:#4a5873;--line:#c3d3f2;--bg:#dfe9ff;--card:#eef4ff;--warm:#f59e0b;
+        --grad:linear-gradient(135deg,#2563eb 0%,#0ea5e9 60%,#06b6d4 100%);--shadow:0 22px 48px -20px rgba(37,99,235,.32)}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Plus Jakarta Sans Variable","Segoe UI",Roboto,"Noto Sans Devanagari",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+  .top{background:var(--navy-2);color:#c5d2e8;font-size:13.5px}
+  .top .wrap{display:flex;gap:10px 18px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding-top:7px;padding-bottom:7px}
+  .top b{color:#fff;font-weight:600}
+  .bar{background:var(--card);border-bottom:1px solid var(--line)}
+  .bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:12px;padding-bottom:12px}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;min-width:0}
+  .brand img{flex:none;border-radius:8px;background:#fff}
+  .brand strong{display:block;font-size:15px;font-weight:800;letter-spacing:.4px;color:var(--navy);line-height:1.2}
+  .brand span span{font-size:12.5px;color:var(--muted)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 24px;border-radius:999px;font-weight:700;text-decoration:none;border:1.5px solid transparent;font-size:15.5px;cursor:pointer;font-family:inherit;line-height:1.2;transition:background .15s,transform .15s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn-primary{background:var(--grad);color:#fff;box-shadow:0 10px 22px -10px rgba(37,99,235,.8)}
+  .btn-primary:hover{filter:brightness(1.08)}
+  .btn-wa{background:#1fa855;color:#fff}.btn-wa:hover{background:#178a45}
+  .btn-out{border-color:var(--line);background:var(--card);color:var(--navy)}
+  .btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+
+  .hero{background:linear-gradient(160deg,#dfe9ff 0%,#e6e4ff 55%,#d8f1fa 100%);padding:46px 0 56px;border-bottom:1px solid var(--line)}
+  .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:44px;align-items:start}
+  .pill{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);padding:6px 14px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--navy)}
+  .dot{width:8px;height:8px;border-radius:50%;background:#23b26d;box-shadow:0 0 0 4px rgba(35,178,109,.18)}
+  h1{font-size:clamp(28px,4vw,44px);line-height:1.14;margin:18px 0 14px;letter-spacing:-.8px;font-weight:800;color:var(--navy);text-wrap:balance}
+  .lead{font-size:17.5px;color:var(--muted);margin:0 0 22px;max-width:520px}
+  .ticks{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:10px}
+  .ticks li{position:relative;padding-left:34px;font-weight:600;color:var(--navy)}
+  .ticks li::before{content:"";position:absolute;left:0;top:2px;width:22px;height:22px;border-radius:50%;background:var(--grad)}
+  .ticks li::after{content:"";position:absolute;left:7px;top:8px;width:8px;height:5px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg)}
+  .cta{display:flex;gap:12px;flex-wrap:wrap}
+  .photo{margin-top:28px;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow)}
+  .photo img{display:block;width:100%;height:220px;object-fit:cover}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:var(--shadow)}
+  .card h2{margin:0 0 6px;font-size:22px;color:var(--navy);letter-spacing:-.3px}
+  .card>p{margin:0 0 18px;color:var(--muted);font-size:15px}
+  form{display:grid;gap:14px}
+  label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:600;color:var(--navy)}
+  input,select{font:inherit;font-size:16px;font-weight:400;border:1px solid var(--line);border-radius:10px;padding:13px;background:var(--card);color:var(--ink);min-width:0;transition:border-color .15s,box-shadow .15s}
+  input:focus,select:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.2)}
+  .check{flex-direction:row;align-items:flex-start;gap:9px;font-weight:400;font-size:14px;color:var(--ink)}
+  .check input{width:18px;height:18px;padding:0;margin-top:3px;flex:none;accent-color:var(--blue)}
+  .hp{position:absolute;left:-9999px}
+  form .btn{width:100%;padding:15px;font-size:16.5px;border-radius:14px}
+  .res{padding:13px 16px;border-radius:10px;font-weight:600}
+  .res.ok{background:#dff3e7;color:#1a7f4b}.res.err{background:#fbe9e7;color:#b3261e}
+  .small{font-size:13.5px;color:var(--muted);margin:14px 0 0;text-align:center}
+  .small a{color:var(--blue-2);font-weight:600}
+
+  section{padding:56px 0}
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .why{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .why b{display:block;font-size:17.5px;color:var(--navy);margin-bottom:6px}
+  .why p{margin:0;color:var(--muted);font-size:15px}
+  .where{background:var(--card);border-top:1px solid var(--line)}
+  .where .wrap{display:flex;gap:18px 40px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .where p{margin:0;max-width:560px}
+  .where b{color:var(--navy)}
+  footer{background:var(--navy-2);color:#a3b3cf;font-size:13.5px;padding:22px 0 96px;text-align:center}
+  footer a{color:#d6e4f5}
+  .callbar{display:none;position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px;gap:10px;z-index:30;box-shadow:0 -8px 24px -14px rgba(15,47,87,.35)}
+  .callbar .btn{flex:1;padding:13px 8px;font-size:15px}
+  @media(max-width:880px){
+    .grid{grid-template-columns:minmax(0,1fr);gap:26px}
+    .hero{padding:28px 0 36px}
+    .three{grid-template-columns:1fr}
+    .photo{display:none}
+    .bar .btn{display:none}
+    .callbar{display:flex}
+    .top .wrap>span:nth-child(2){display:none}
+    .brand strong{font-size:13.5px}
+    .cta{display:none}
+    .lead,.ticks{display:none}          /* phone: the form comes straight after the headline */
+    h1{margin-bottom:0}
+  }
+  @media(min-width:881px){footer{padding-bottom:22px}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+
+/* language switch */
+.langsw{display:inline-flex;border:1px solid #dbe5ea;border-radius:999px;overflow:hidden;background:#fff;flex:none}.langsw button{border:0;background:none;padding:6px 11px;font:inherit;font-size:13.5px;color:#12344d;cursor:pointer;min-height:32px}.langsw button[aria-pressed=true]{background:#12344d;color:#fff}.langsw button:focus-visible{outline:2px solid #0f8a8a;outline-offset:-2px}
+
+
+/* keep form fields inside the card whatever the font width */
+.card,.card form,.card label{min-width:0;max-width:100%}
+.card input:not([type=checkbox]),.card select{width:100%;min-width:0;box-sizing:border-box}
+.check span{min-width:0}
+
+/* ---- typography: calmer, lighter look ---- */
+:root{--font-body:"Plus Jakarta Sans Variable","Noto Sans Devanagari Variable","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      --font-head:"Outfit Variable","Noto Sans Devanagari Variable","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{font-family:var(--font-body);font-weight:400}
+button,input,select,textarea{font-family:inherit}
+h1,h2,h3,.brand strong,.stat b,.bs-phone,.phones a,.bs-steps .n,.spec-count{font-family:var(--font-head)}
+h1{font-weight:600;letter-spacing:-.015em}
+h2{font-weight:600;letter-spacing:-.01em}
+h3,.spec-body h3{font-weight:600;letter-spacing:0}
+.brand strong{font-weight:700;letter-spacing:.06em}
+.stat b,.bs-phone,.phones a,.bs-steps .n{font-weight:600}
+.btn,.chip,nav a,.hchip{font-weight:600}
+b,strong{font-weight:600}
+.spec,.spec-tags span,.bs-tag,.helper-q{font-weight:600}
+
+/* hospital name in the header: bold italic serif, all in the dark navy */
+.brand strong{font-family:"Playfair Display Variable",Georgia,"Times New Roman",serif;font-style:italic;font-weight:800;font-size:19px;letter-spacing:.005em;text-transform:none;line-height:1.15;color:var(--navy)}
+.brand strong em{font-style:inherit;font-weight:inherit;color:inherit;background:none}
+@media(max-width:520px){.brand strong{font-size:16.5px;white-space:normal}}
+
+/* header logo: the hospital's symbol on a round white badge with a thin brand-colour ring */
+.logo-badge{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#2563eb,#22c55e) border-box;border:2.5px solid transparent;
+  box-shadow:0 8px 18px -10px rgba(37,99,235,.6)}
+.logo-badge img{display:block;width:34px;height:34px;border-radius:0;background:none;box-shadow:none}
+@media(max-width:520px){.logo-badge{width:46px;height:46px}.logo-badge img{width:30px;height:30px}}
+
+/* main headings in the same serif as the hospital name (Hindi and Marathi fall back to the Devanagari font) */
+h1,h2{font-family:"Playfair Display Variable","Noto Sans Devanagari Variable",Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:-.005em}
+h1{line-height:1.14}
+.card h2,.call-copy h2{font-weight:700}
+
+/* ---- type scale: one step smaller, calmer ---- */
+h1{font-size:clamp(26px,3.4vw,40px)}
+.card h2{font-size:20px}
+.brand strong{font-size:18px}
+@media(max-width:520px){.brand strong{font-size:16px}}

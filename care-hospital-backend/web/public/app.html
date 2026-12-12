@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Staff Portal | Care Multispeciality Hospital</title>
+<style>
+  :root{--navy:#12344d;--navy-2:#0c2638;--teal:#0f8a8a;--teal-2:#0b6f70;--mint:#e7f3f2;--ink:#16242f;--muted:#5b6b78;--line:#dbe5ea;--bg:#f6f9fa;--red:#b3261e;--amber:#9a6700;--green:#1a7f4b}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.45}
+  button,input,select,textarea{font:inherit}
+  .bar{background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
+  .bar b{font-size:16px;letter-spacing:.3px}
+  .bar .who{margin-left:auto;font-size:13.5px;color:#c9dbe5}
+  .tabs{display:flex;gap:4px;flex-wrap:wrap}
+  .tabs a{color:#c9dbe5;text-decoration:none;padding:7px 12px;border-radius:8px;font-weight:600;font-size:14.5px}
+  .tabs a.on,.tabs a:hover{background:rgba(255,255,255,.14);color:#fff}
+  main{max-width:1240px;margin:0 auto;padding:20px 18px 60px}
+  h1{font-size:22px;margin:0 0 14px;color:var(--navy)}
+  h2{font-size:17px;margin:22px 0 10px;color:var(--navy)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+  label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+  input,select,textarea{border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink);min-width:0}
+  input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+  .btn{border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+  .btn:hover{background:var(--teal-2)}
+  .btn.sec{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+  .btn.sec:hover{border-color:var(--teal)}
+  .btn.danger{background:#fff;color:var(--red);border:1.5px solid #f0c9c6}
+  .btn.sm{padding:5px 10px;font-size:13.5px}
+  .btn:disabled{opacity:.5;cursor:default}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .stat b{display:block;font-size:24px;color:var(--navy);line-height:1.1}
+  .stat span{font-size:12.5px;color:var(--muted);font-weight:600}
+  .tablewrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:12px}
+  table{border-collapse:collapse;width:100%;min-width:720px}
+  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);background:#fbfdfd}
+  tr:last-child td{border-bottom:0}
+  td small{color:var(--muted);display:block}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+  .s-requested{background:#fff4d6;color:var(--amber)} .s-confirmed{background:#e3eefc;color:#1d4f91}
+  .s-checked_in{background:#e7f3f2;color:var(--teal-2)} .s-in_consultation{background:#ece5fb;color:#5a37a6}
+  .s-completed{background:#fde9d9;color:#a04a00} .s-checked_out{background:#dff3e7;color:var(--green)}
+  .s-cancelled,.s-no_show{background:#f3e3e2;color:var(--red)} .s-paid{background:#dff3e7;color:var(--green)}
+  .s-unpaid{background:#fff4d6;color:var(--amber)} .s-pending{background:#fff4d6;color:var(--amber)}
+  .acts{display:flex;gap:6px;flex-wrap:wrap}
+  .msg{padding:10px 14px;border-radius:8px;margin-bottom:14px;font-weight:600}
+  .msg.err{background:#fbe9e7;color:var(--red)} .msg.ok{background:#dff3e7;color:var(--green)}
+  .empty{padding:26px;text-align:center;color:var(--muted)}
+  .auth{max-width:400px;margin:8vh auto;padding:0 16px}
+  .auth .card{padding:24px}
+  .auth label{margin-bottom:12px}
+  .auth .btn{width:100%;padding:11px}
+  .link{background:none;border:0;color:var(--teal-2);font-weight:700;cursor:pointer;padding:0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:700px){.grid2{grid-template-columns:1fr}}
+  .s-emerg{background:#b3261e;color:#fff}
+  .late{color:var(--red);font-weight:700}
+  .inline{display:flex;gap:6px;align-items:center;flex-direction:row;font-weight:600;color:var(--ink)}
+  td input[type=text],td input[type=number]{width:100%;min-width:70px}
+  @media(min-width:960px){
+    .app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+    .bar{flex-direction:column;align-items:stretch;padding:18px 12px;position:sticky;top:0;height:100vh;flex-wrap:nowrap}
+    .tabs{flex-direction:column}
+    .bar .who{margin:auto 0 0;display:flex;flex-direction:column;gap:8px}
+  }
+  .receipt-head{display:none}
+  @media print{
+    .bar,.noprint{display:none!important}
+    .app{display:block}
+    body{background:#fff} main{padding:0;max-width:none}
+    .receipt-head{display:block;text-align:center;border-bottom:2px solid #000;margin-bottom:12px;padding-bottom:8px}
+    .tablewrap,.card{border:0} table{min-width:0}
+  }
+</style>
+<link rel="stylesheet" href="portal.css">
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+"use strict";
+const CFG = window.CARE_CONFIG || {};
+const root = document.getElementById("root");
+
+/* ---------- tiny DOM helper: all text goes in as text nodes, never as HTML ---------- */
+function h(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (k === "value") n.value = v;
+    else if (v === true) n.setAttribute(k, "");
+    else n.setAttribute(k, v);
+  }
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false) n.append(c.nodeType ? c : String(c));
+  return n;
+}
+const istDate = (d = new Date()) => d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+const fmtTime = t => t ? new Date(t).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" }) : "";
+const fmtDT = t => t ? new Date(t).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Asia/Kolkata" }) : "";
+const fmtDay = d => d ? new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "";
+const rs = n => "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const uhid = id => "CMH" + String(id).padStart(6, "0");
+const LABEL = { requested: "Requested", confirmed: "Confirmed", checked_in: "Check In", in_consultation: "Consult Start", completed: "Consult done", checked_out: "Checked out", cancelled: "Cancelled", no_show: "No show" };
+const badge = s => h("span", { class: "badge s-" + s }, LABEL[s] || s);
+const one = x => Array.isArray(x) ? x[0] : x;
+
+if (!CFG.url || !CFG.key || !window.supabase) {
+  root.append(h("div", { class: "auth" }, h("div", { class: "card" }, h("h1", {}, "Staff portal"),
+    h("p", {}, "The portal is not connected to its database yet."))));
+  throw new Error("not configured");
+}
+/* Shared hospital computers: the sign-in is kept only for this browser tab (sessionStorage), not on the computer.
+   Closing the tab or the browser signs the person out, so the next staff member gets a fresh sign-in page. */
+let tabStore; try { tabStore = window.sessionStorage; tabStore.setItem("care-t", "1"); tabStore.removeItem("care-t"); } catch (e) { tabStore = undefined; }
+try { Object.keys(localStorage).forEach(k => { if (/^sb-.*-auth-token/.test(k)) localStorage.removeItem(k); }); } catch (e) { /* storage blocked */ }   // sign-ins left on the computer by the old version
+const sb = window.supabase.createClient(CFG.url, CFG.key, { auth: tabStore ? { storage: tabStore, persistSession: true, autoRefreshToken: true } : { persistSession: false } });
+let me = null, doctors = [], flash = null;
+// Which dashboard this page is: "admin" (admin only), "staff" (everyone else) or "auto" (sign in here, then go to the right one).
+const PORTAL = "auto";
+const PORTAL_PAGE = { admin: "admin.html", staff: "staff.html" };
+const PORTAL_NAME = { admin: "Admin dashboard", staff: "Staff dashboard", auto: "Staff portal" }[PORTAL];
+document.title = PORTAL_NAME + " | Care Multispeciality Hospital";
+
+const NAV = {
+  admin: ["owner", "today", "new", "patients", "ipd", "bills", "online", "enquiries", "team", "setup", "content", "staff", "activity", "marketing"],
+  reception: ["today", "new", "patients", "ipd", "bills", "online", "enquiries", "team"],
+  doctor: ["today", "ipd", "team"],
+  billing: ["today", "ipd", "bills", "online", "team"],
+  marketing: ["marketing", "enquiries", "content", "team"],
+};
+const TITLES = { online: "Online desk", content: "Chat & messages", ipd: "Admitted patients", owner: "Owner dashboard", enquiries: "Enquiries", today: "Appointments", new: "New appointment", patients: "Patients", bills: "Billing", team: "My day & team", setup: "Doctors & prices", staff: "Staff & access", activity: "Staff activity", marketing: "Marketing numbers" };
+const APPT = "id,patient_id,doctor_id,appt_date,appt_time,slot_time,source,heard_from,priority,status,token_no,confirmed_at,checked_in_at,consult_start_at,consult_end_at,checked_out_at,cancelled_at,created_at";
+const HEARD = { google: "Google", meta: "Facebook / Instagram", website: "Website", referral: "Doctor / friend referral", camp: "Health camp", walk_by: "Saw the hospital", other: "Other" };
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const home = () => (NAV[me.role] || ["today"])[0];
+
+// reason and notes come from a function that returns only what this role may see
+async function withNotes(rows) {
+  if (!rows.length || !["reception", "doctor", "admin"].includes(me.role)) return rows;
+  const { data } = await sb.rpc("clinical_notes", { p_ids: rows.map(r => r.id) });
+  const m = new Map((data || []).map(x => [x.appointment_id, x]));
+  rows.forEach(r => { const x = m.get(r.id); if (x) { r.reason = x.reason; r.notes = x.notes; } });
+  return rows;
+}
+function downloadCsv(name, header, rows) {
+  const esc = v => { v = v == null ? "" : String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+  const csv = [header, ...rows].map(r => r.map(esc).join(",")).join("\r\n");
+  const a = h("a", { href: URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })), download: name });
+  document.body.append(a); a.click(); a.remove();
+  sb.rpc("log_event", { p_action: "export", p_detail: name + " (" + rows.length + " rows)" });   // every export is recorded
+}
+function dialog(title, body, onSave) {
+  const dlg = h("dialog", { style: "border:0;border-radius:12px;padding:20px;max-width:460px;width:92%" });
+  const shut = () => { dlg.close(); dlg.remove(); };
+  dlg.append(h("h2", { style: "margin-top:0" }, title), body,
+    h("div", { class: "row", style: "margin:14px 0 0" }, h("button", { class: "btn", onclick: () => { shut(); onSave(); } }, "Save"), h("button", { class: "btn sec", onclick: shut }, "Back")));
+  document.body.append(dlg); dlg.showModal();
+}
+const isFront = () => me.role === "reception" || me.role === "admin";
+const canBill = () => ["reception", "billing", "admin"].includes(me.role);
+
+function setFlash(text, kind = "ok") { flash = { text, kind }; }
+function takeFlash() { if (!flash) return null; const f = flash; flash = null; return h("div", { class: "msg " + f.kind, role: "status" }, f.text); }
+function fail(e) { const m = (e && e.message) || ""; setFlash(/appt_slot_uniq/.test(m) ? "That time slot was just taken. Please pick another time." : m || "Something went wrong. Please try again.", "err"); }
+
+/* ---------- auth ---------- */
+async function boot() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return renderAuth();
+  const { data, error } = await sb.from("staff").select("*").eq("id", session.user.id).maybeSingle();
+  if (error || !data) return renderAuth("Could not load your staff profile. Please sign in again.");
+  me = data;
+  if (me.role === "pending" || !me.active) return renderPending();
+  // each dashboard is for one kind of user; anyone else is sent to their own page (the database enforces the real limits)
+  const want = me.role === "admin" ? "admin" : "staff";
+  if (PORTAL !== want) {
+    if (PORTAL === "admin") { try { sessionStorage.setItem("care_note", "That page is for the hospital admin only."); } catch (e) {} }
+    location.replace(PORTAL_PAGE[want] + (PORTAL === "auto" ? location.hash : ""));
+    return;
+  }
+  try { const n = sessionStorage.getItem("care_note"); if (n) { sessionStorage.removeItem("care_note"); setFlash(n, "err"); } } catch (e) {}
+  const d = await sb.from("doctors").select("id,name,speciality,timing,qualification,fee,on_call,daily_capacity,active,sort").order("sort");
+  doctors = d.data || [];
+  window.onhashchange = route;
+  armIdle();
+  route();
+}
+
+function renderAuth(message, mode = "in") {
+  const name = h("input", { type: "text", autocomplete: "name", required: true, maxlength: 80 });
+  const email = h("input", { type: "email", autocomplete: "username", required: true });
+  const pass = h("input", { type: "password", autocomplete: mode === "in" ? "current-password" : "new-password", required: true, minlength: 8 });
+  const btn = h("button", { class: "btn", type: "submit" }, mode === "in" ? "Sign in" : "Create account");
+  const note = h("div", {});
+  if (message) note.append(h("div", { class: "msg err" }, message));
+  const form = h("form", { onsubmit: async ev => {
+    ev.preventDefault(); btn.disabled = true; note.replaceChildren();
+    try {
+      if (mode === "in") {
+        const { error } = await sb.auth.signInWithPassword({ email: email.value.trim(), password: pass.value });
+        if (error) throw error;
+        await sb.rpc("log_event", { p_action: "login" });
+        return boot();
+      }
+      const { data, error } = await sb.auth.signUp({ email: email.value.trim(), password: pass.value, options: { data: { full_name: name.value.trim() } } });
+      if (error) throw error;
+      if (data.session) return boot();
+      note.append(h("div", { class: "msg ok" }, "Account created. Open the confirmation email, then sign in. An admin must approve your access."));
+    } catch (e) { note.append(h("div", { class: "msg err" }, friendly(e))); }
+    btn.disabled = false;
+  } },
+    mode === "up" && h("label", {}, "Full name", name),
+    h("label", {}, "Email", email),
+    h("label", {}, "Password (8+ characters)", pass),
+    btn,
+    mode === "in" && h("button", { class: "btn sec", type: "button", style: "margin-top:10px;width:100%", onclick: async ev => {
+      note.replaceChildren();
+      if (!email.value.trim()) { note.append(h("div", { class: "msg err" }, "Type your email first.")); return; }
+      ev.target.disabled = true;
+      // no password needed: the link in the email signs you in. Only works for an email that already has an account.
+      const { error } = await sb.auth.signInWithOtp({ email: email.value.trim(), options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } });
+      ev.target.disabled = false;
+      note.append(h("div", { class: "msg " + (error ? "err" : "ok") }, error ? friendly(error) : "We sent a sign-in link to that email. Open it on this computer, then come back to this page."));
+    } }, "Email me a sign-in link instead"));
+  function friendly(e) {
+    const m = (e && e.message) || "Could not sign in";
+    if (/rate limit/i.test(m)) return "Too many emails were sent in the last hour. Please wait about an hour and try again.";
+    if (/signups not allowed|user not found/i.test(m)) return "No account with that email. Use Create account first.";
+    return m;
+  }
+  root.replaceChildren(h("div", { class: "auth" },
+    h("div", { class: "card" },
+      h("h1", {}, "Care Hospital " + PORTAL_NAME.toLowerCase()),
+      note, form,
+      h("p", { style: "margin:14px 0 0;font-size:14px" },
+        mode === "in" ? "New staff member? " : "Already have an account? ",
+        h("button", { class: "link", type: "button", onclick: () => renderAuth(null, mode === "in" ? "up" : "in") }, mode === "in" ? "Create an account" : "Sign in")))));
+}
+
+function renderPending() {
+  root.replaceChildren(h("div", { class: "auth" }, h("div", { class: "card" },
+    h("h1", {}, me.active ? "Waiting for approval" : "Access turned off"),
+    h("p", {}, me.active ? "Your account is created. An admin needs to give you a role before you can use the portal." : "Your access has been turned off. Please speak to the hospital admin."),
+    h("button", { class: "btn sec", onclick: () => signOut() }, "Sign out"))));
+}
+async function signOut(message) { try { await sb.rpc("log_event", { p_action: "logout" }); } catch (e) {} await sb.auth.signOut(); me = null; clearInterval(timer); clearTimeout(idleT); location.hash = ""; renderAuth(typeof message === "string" ? message : null); }
+let idleT = null;
+function armIdle() { clearTimeout(idleT); if (me) idleT = setTimeout(() => signOut("Signed out after 30 minutes without activity. Please sign in again."), 30 * 60 * 1000); }
+["click", "keydown", "touchstart"].forEach(e => document.addEventListener(e, armIdle, { passive: true }));
+
+/* ---------- shell + router ---------- */
+function shell(view, body) {
+  const nav = NAV[me.role] || [];
+  root.replaceChildren(h("div", { class: "app" },
+    h("div", { class: "bar" },
+      h("b", {}, "CARE HOSPITAL" + (PORTAL === "admin" ? " · ADMIN" : "")),
+      h("nav", { class: "tabs", "aria-label": "Sections" }, nav.map(v => h("a", { href: "#" + v, class: v === view ? "on" : "" }, TITLES[v]))),
+      h("span", { class: "who" }, (me.full_name || me.email) + " · " + me.role + " ",
+        h("button", { class: "btn sec sm", onclick: () => signOut() }, "Sign out"))),
+    h("main", {}, takeFlash(), body)));
+}
+let timer = null;
+function route() {
+  clearInterval(timer);
+  const [view, arg] = (location.hash.slice(1) || home()).split("/");
+  const nav = NAV[me.role] || [];
+  if (view === "bill" && canBill()) return viewBill(Number(arg), false);
+  if (view === "ibill" && canBill()) return viewBill(Number(arg), true);
+  if (view === "patient" && nav.includes("patients")) return viewPatient(Number(arg));
+  if (!nav.includes(view)) { location.hash = home(); return; }
+  ({ today: viewToday, new: viewNew, patients: () => viewPatients(), bills: viewBills, staff: viewStaff, activity: () => viewActivity(), setup: viewSetup, marketing: viewMarketing, team: viewTeam, owner: viewOwner, enquiries: viewEnquiries, ipd: viewIpd, online: viewOnline, content: viewContent })[view]();
+}
+const loading = view => shell(view, h("div", { class: "empty" }, "Loading…"));
+
+/* ---------- appointments board ---------- */
+const board = { date: istDate(), doctor: "", status: "" };
+async function viewToday(silent) {
+  if (!silent) loading("today");
+  const sel = APPT + ", patients(id,full_name,phone,age,gender), doctors(name,speciality)" + (canBill() ? ", bills(id,status,total,due)" : "");
+  let q = sb.from("appointments").select(sel).eq("appt_date", board.date).order("token_no", { nullsFirst: false }).order("id");
+  if (board.doctor) q = q.eq("doctor_id", board.doctor);
+  const { data, error } = await q;
+  if (error) { fail(error); return shell("today", h("div", {})); }
+  const all = await withNotes(data || []);
+  all.sort((a, b) => b.priority - a.priority);          // emergencies first, then token order
+  const rows = board.status ? all.filter(a => a.status === board.status) : all;
+  const count = s => all.filter(a => a.status === s).length;
+  let collected = 0;
+  if (canBill()) {
+    const pay = await sb.from("payments").select("kind,amount").gte("at", board.date + "T00:00:00+05:30").lte("at", board.date + "T23:59:59.999+05:30");
+    collected = (pay.data || []).reduce((t, p) => t + (p.kind === "payment" ? 1 : -1) * Number(p.amount), 0);
+  }
+
+  const dateIn = h("input", { type: "date", value: board.date, onchange: e => { board.date = e.target.value || istDate(); viewToday(); } });
+  const docIn = h("select", { onchange: e => { board.doctor = e.target.value; viewToday(); } },
+    h("option", { value: "" }, "All doctors"), doctors.map(d => h("option", { value: d.id, selected: String(d.id) === String(board.doctor) }, d.name)));
+  const stIn = h("select", { onchange: e => { board.status = e.target.value; viewToday(); } },
+    h("option", { value: "" }, "All statuses"), Object.keys(LABEL).map(s => h("option", { value: s, selected: s === board.status }, LABEL[s])));
+
+  const body = h("div", {},
+    h("h1", {}, "Appointments · " + fmtDay(board.date)),
+    h("div", { class: "stats" },
+      [["Online requests", count("requested")], ["Confirmed", count("confirmed")], ["Check In", count("checked_in")], ["Consult Start", count("in_consultation")],
+       ["Consult done", count("completed")], ["Checked out", count("checked_out")]].map(([l, v]) => h("div", { class: "stat" }, h("b", {}, v), h("span", {}, l))),
+      canBill() && h("div", { class: "stat" }, h("b", {}, rs(collected)), h("span", {}, "Payments received"))),
+    h("div", { class: "row noprint" },
+      me.role !== "doctor" && h("label", {}, "Date", dateIn), me.role !== "doctor" && h("label", {}, "Doctor", docIn), h("label", {}, "Status", stIn),
+      me.role === "doctor" && h("label", {}, "Date", dateIn),
+      h("button", { class: "btn sec", onclick: () => viewToday() }, "Refresh"),
+      isFront() && h("a", { class: "btn", href: "#new", style: "text-decoration:none" }, "+ New appointment")),
+    rows.length ? h("div", { class: "tablewrap" }, h("table", {},
+      h("thead", {}, h("tr", {}, ["Token", "Patient", "Doctor", "Status", "In / out", "Next step"].map(t => h("th", {}, t)))),
+      h("tbody", {}, rows.map(apptRow)))) : h("div", { class: "card empty" }, "No appointments for this day."));
+  shell("today", body);
+  clearInterval(timer);
+  timer = setInterval(() => { if (!document.querySelector("dialog[open]")) viewToday(true); }, 45000);
+}
+
+function apptRow(a) {
+  const p = a.patients || {}, d = a.doctors || {}, b = one(a.bills), s = a.status, acts = [];
+  const go = (label, to, cls) => h("button", { class: "btn sm " + (cls || ""), onclick: ev => setStatus(a, to, ev.currentTarget) }, label);
+  if (isFront()) {
+    if (s === "requested") acts.push(go("Confirm", "confirmed"), go("Cancel", "cancelled", "danger"));
+    if (s === "confirmed") acts.push(go("Check in", "checked_in"), go("No show", "no_show", "danger"), go("Cancel", "cancelled", "danger"));
+  }
+  if (isFront() || me.role === "doctor") {
+    if (s === "checked_in") acts.push(go("Start consult", "in_consultation"));
+    if (["confirmed", "checked_in"].includes(s)) acts.push(h("button", { class: "btn sm sec", onclick: async () => {
+      const { error } = await sb.from("appointments").update({ priority: a.priority ? 0 : 1 }).eq("id", a.id); if (error) fail(error); viewToday(true); } }, a.priority ? "Remove emergency" : "Emergency"));
+  }
+  if (isFront() && ["requested", "confirmed"].includes(s)) acts.push(h("button", { class: "btn sm sec", onclick: () => rescheduleDialog(a) }, "Reschedule"));
+  if ((me.role === "doctor" || me.role === "admin") && s === "in_consultation")
+    acts.push(h("button", { class: "btn sm", onclick: () => completeDialog(a) }, "Consult done"));
+  else if (me.role === "reception" && s === "in_consultation") acts.push(go("Consult done", "completed"));
+  if (canBill() && (b || ["checked_in", "in_consultation", "completed"].includes(s)))
+    acts.push(h("a", { class: "btn sm sec", href: "#bill/" + a.id, style: "text-decoration:none" }, b ? (b.status === "paid" ? "Bill (paid)" : b.status === "partial" ? "Due " + rs(b.due) : "Bill " + rs(b.total)) : "Make bill"));
+  if (canBill() && s === "completed" && b && b.status === "paid") acts.push(go("Check out", "checked_out"));
+  else if (me.role === "admin" && s === "completed" && b && b.status !== "cancelled") acts.push(go("Check out with dues", "checked_out", "sec"));
+  return h("tr", {},
+    h("td", {}, a.token_no ? h("b", {}, "#" + a.token_no) : "—", a.appt_time && h("small", {}, a.appt_time)),
+    h("td", {}, h("b", {}, p.full_name || ""), h("small", {}, [p.phone, p.age != null ? p.age + "y" : "", p.gender].filter(Boolean).join(" · ")),
+      a.reason && h("small", {}, "Reason: " + a.reason), a.notes && me.role !== "billing" && h("small", {}, "Notes: " + a.notes)),
+    h("td", {}, d.name || "", h("small", {}, d.speciality || "")),
+    h("td", {}, badge(s), a.priority ? h("span", { class: "badge s-emerg", style: "margin-left:4px" }, "EMERGENCY") : null,
+      h("small", {}, a.source === "website" ? "Online" : a.source === "phone" ? "Phone" : "Walk-in")),
+    h("td", {}, a.checked_in_at ? "In " + fmtTime(a.checked_in_at) : "—", waitNote(a), a.consult_start_at && h("small", {}, "Doctor " + fmtTime(a.consult_start_at) + (a.consult_end_at ? " – " + fmtTime(a.consult_end_at) : "")),
+      a.checked_out_at && h("small", {}, "Out " + fmtTime(a.checked_out_at))),
+    h("td", {}, h("div", { class: "acts" }, acts.length ? acts : "—")));
+}
+
+function waitNote(a) {
+  if (a.status !== "checked_in" || !a.checked_in_at) return null;
+  const m = Math.max(0, Math.floor((Date.now() - new Date(a.checked_in_at)) / 60000));
+  return h("small", { class: m >= 30 ? "late" : "" }, "Waiting " + m + " min");
+}
+function rescheduleDialog(a) {
+  const date = h("input", { type: "date", value: a.appt_date, min: istDate() });
+  const doc = h("select", {}, doctors.filter(d => d.active || d.id === a.doctor_id).map(d => h("option", { value: d.id, selected: d.id === a.doctor_id }, d.name)));
+  const time = h("input", { type: "text", maxlength: 20, value: a.slot_time ? "" : (a.appt_time || ""), placeholder: "e.g. 6:30 pm" });
+  const tf = slotField(() => doc.value, () => date.value, time, a.slot_time);
+  date.addEventListener("change", tf.load); doc.addEventListener("change", tf.load); tf.load();
+  dialog("Reschedule: " + ((a.patients || {}).full_name || ""), h("div", {}, h("label", { style: "margin-bottom:10px" }, "Date", date), h("label", { style: "margin-bottom:10px" }, "Doctor", doc), h("label", {}, "Time", tf.el)),
+    async () => { const { error } = await sb.from("appointments").update({ appt_date: date.value, doctor_id: Number(doc.value), ...tf.get() }).eq("id", a.id);
+      if (error) fail(error); else { setFlash("Appointment moved to " + fmtDay(date.value) + "."); board.date = date.value; } viewToday(); });
+}
+async function setStatus(a, to, btn, extra) {
+  if ((to === "cancelled" || to === "no_show") && btn && !btn.dataset.sure) {
+    btn.dataset.sure = "1"; btn.textContent = "Tap again to confirm"; setTimeout(() => { if (btn.isConnected) viewToday(true); }, 4000); return;
+  }
+  if (btn) btn.disabled = true;
+  const { error } = await sb.from("appointments").update({ status: to, ...(extra || {}) }).eq("id", a.id);
+  if (error) fail(error);
+  viewToday(true);
+}
+function completeDialog(a) {
+  const notes = h("textarea", { rows: 4, maxlength: 1000, style: "width:100%" }, a.notes || "");
+  const dlg = h("dialog", { style: "border:0;border-radius:12px;padding:20px;max-width:440px;width:92%" },
+    h("h2", { style: "margin-top:0" }, "Consult done: " + ((a.patients || {}).full_name || "")),
+    h("label", {}, "Notes for the file (optional)", notes),
+    h("div", { class: "row", style: "margin:14px 0 0" },
+      h("button", { class: "btn", onclick: () => { dlg.close(); dlg.remove(); setStatus(a, "completed", null, { notes: notes.value.trim() || null }); } }, "Save"),
+      h("button", { class: "btn sec", onclick: () => { dlg.close(); dlg.remove(); } }, "Back")));
+  document.body.append(dlg); dlg.showModal();
+}
+
+/* ---------- new appointment ---------- */
+async function viewNew() {
+  let picked = null;
+  const phone = h("input", { type: "tel", inputmode: "numeric", maxlength: 10, pattern: "[0-9]{10}", required: true, placeholder: "10 digit mobile" });
+  const name = h("input", { type: "text", maxlength: 80, required: true });
+  const age = h("input", { type: "number", min: 0, max: 120, style: "width:90px" });
+  const gender = h("select", {}, [["", "—"], ["M", "Male"], ["F", "Female"], ["O", "Other"]].map(([v, t]) => h("option", { value: v }, t)));
+  const doc = h("select", { required: true }, h("option", { value: "" }, "Choose doctor"), doctors.filter(d => d.active).map(d => h("option", { value: d.id }, d.name + " — " + d.speciality)));
+  const date = h("input", { type: "date", value: istDate(), min: istDate(), required: true });
+  const time = h("input", { type: "text", maxlength: 20, placeholder: "e.g. 6:30 pm", style: "width:120px" });
+  const source = h("select", {}, h("option", { value: "walk_in" }, "Walk-in"), h("option", { value: "phone" }, "Phone call"));
+  const tf = slotField(() => doc.value, () => date.value, time);
+  doc.addEventListener("change", tf.load); date.addEventListener("change", tf.load);
+  const reason = h("input", { type: "text", maxlength: 300, style: "width:100%" });
+  const heard = h("select", {}, h("option", { value: "" }, "Not asked"), Object.entries(HEARD).map(([v, t]) => h("option", { value: v }, t)));
+  const consent = h("input", { type: "checkbox" }), emerg = h("input", { type: "checkbox" });
+  const matches = h("div", {});
+  const pick = p => { picked = p; name.value = p.full_name; age.value = p.age ?? ""; gender.value = p.gender || "";
+    matches.replaceChildren(h("div", { class: "msg ok" }, "Existing patient " + uhid(p.id) + " selected. ", h("button", { class: "link", type: "button", onclick: () => { picked = null; matches.replaceChildren(); } }, "Use as new patient instead"))); };
+  phone.addEventListener("input", async () => {
+    picked = null; matches.replaceChildren();
+    const v = phone.value.replace(/\D/g, ""); if (v.length !== 10) return;
+    const { data } = await sb.from("patients").select("*").eq("phone", v).limit(6);
+    if (data && data.length) matches.replaceChildren(h("div", { class: "card", style: "margin-bottom:12px" }, h("b", {}, "Already registered on this number:"),
+      data.map(p => h("div", { style: "margin-top:6px" }, h("button", { class: "btn sm sec", type: "button", onclick: () => pick(p) }, p.full_name + " · " + uhid(p.id))))));
+  });
+  async function save(ev, checkIn) {
+    ev.preventDefault();
+    const form = ev.currentTarget.form || ev.currentTarget; if (!form.reportValidity()) return;
+    try {
+      let pid = picked && picked.id;
+      if (!pid) {
+        const { data, error } = await sb.from("patients").insert({ full_name: name.value.trim(), phone: phone.value.replace(/\D/g, ""), age: age.value === "" ? null : Number(age.value), gender: gender.value || null, comm_consent: consent.checked, consent_at: consent.checked ? new Date().toISOString() : null }).select("id").single();
+        if (error) throw error; pid = data.id;
+      }
+      const { data: ap, error: e2 } = await sb.from("appointments").insert({ patient_id: pid, doctor_id: Number(doc.value), appt_date: date.value, ...tf.get(), reason: reason.value.trim() || null, source: source.value, heard_from: heard.value || null, priority: emerg.checked ? 1 : 0, status: "confirmed" }).select("id").single();
+      if (e2) throw e2;
+      if (checkIn) { const { error: e3 } = await sb.from("appointments").update({ status: "checked_in" }).eq("id", ap.id); if (e3) throw e3; }
+      setFlash(checkIn ? "Patient checked in." : "Appointment saved."); board.date = date.value; location.hash = "today";
+    } catch (e) { fail(e); viewNew(); }
+  }
+  shell("new", h("div", {}, h("h1", {}, "New appointment"),
+    h("form", { class: "card", style: "max-width:760px", onsubmit: ev => save(ev, false) },
+      h("div", { class: "grid2" }, h("label", {}, "Mobile number", phone), h("label", {}, "Patient name", name)),
+      matches,
+      h("div", { class: "row", style: "margin-top:12px" }, h("label", {}, "Age", age), h("label", {}, "Gender", gender), h("label", {}, "Came by", source)),
+      h("div", { class: "row" }, h("label", { style: "flex:1;min-width:240px" }, "Doctor", doc), h("label", {}, "Date", date), h("label", {}, "Time", tf.el)),
+      h("label", { style: "margin-bottom:12px" }, "Reason for visit", reason),
+      h("div", { class: "row" }, h("label", {}, "How did they hear about us?", heard),
+        h("label", { class: "inline" }, emerg, "Emergency (seen first)"),
+        h("label", { class: "inline" }, consent, "Patient agrees to calls / WhatsApp from the hospital")),
+      h("div", { class: "row", style: "margin:0" },
+        h("button", { class: "btn", type: "button", onclick: ev => save(ev, true) }, "Save and check in now"),
+        h("button", { class: "btn sec", type: "submit" }, "Save for later")))));
+}
+
+/* ---------- patients ---------- */
+async function viewPatients(term = "", page = 0) {
+  const SIZE = 50;
+  const q = h("input", { type: "search", placeholder: "Name, mobile or patient ID", value: term, style: "min-width:260px" });
+  let req = sb.from("patients").select("*", { count: "exact" }).order("id", { ascending: false }).range(page * SIZE, page * SIZE + SIZE - 1);
+  const clean = term.replace(/[^\p{L}\p{N} ]/gu, "").trim();
+  const idMatch = /^cmh\s*0*(\d+)$/i.exec(clean);
+  if (idMatch) req = req.eq("id", Number(idMatch[1]));
+  else if (clean) req = /^\d+$/.test(clean) ? req.like("phone", clean + "%") : req.ilike("full_name", "%" + clean + "%");
+  const { data, error, count } = await req; if (error) fail(error);
+  const rows = data || [], total = count || rows.length, pages = Math.max(1, Math.ceil(total / SIZE));
+  shell("patients", h("div", {}, h("h1", {}, "Patients"),
+    h("form", { class: "row", onsubmit: ev => { ev.preventDefault(); viewPatients(q.value, 0); } }, h("label", {}, "Search", q), h("button", { class: "btn" }, "Search"),
+      me.role === "admin" && h("button", { class: "btn sec", type: "button", disabled: !rows.length, onclick: () => downloadCsv("patients-page-" + (page + 1) + ".csv", ["ID", "Name", "Mobile", "Age", "Gender", "Registered", "Contact OK", "Do not contact"],
+        rows.map(p => [uhid(p.id), p.full_name, p.phone, p.age, p.gender, fmtDT(p.created_at), p.comm_consent ? "yes" : "no", p.opt_out ? "yes" : "no"])) }, "Download CSV")),
+    rows.length ? h("div", { class: "tablewrap" }, h("table", {},
+      h("thead", {}, h("tr", {}, ["ID", "Name", "Mobile", "Age / gender", "Registered", ""].map(t => h("th", {}, t)))),
+      h("tbody", {}, rows.map(p => h("tr", {}, h("td", {}, uhid(p.id)), h("td", {}, h("b", {}, p.full_name)), h("td", {}, p.phone),
+        h("td", {}, [p.age != null ? p.age + "y" : "", p.gender].filter(Boolean).join(" \u00B7 ") || "\u2014"), h("td", {}, fmtDT(p.created_at)),
+        h("td", {}, h("a", { class: "btn sm sec", href: "#patient/" + p.id, style: "text-decoration:none" }, "History"))))))) : h("div", { class: "card empty" }, "No patients found."),
+    h("div", { class: "row", style: "margin-top:12px;align-items:center" },
+      h("button", { class: "btn sec sm", disabled: page === 0, onclick: () => viewPatients(term, page - 1) }, "Previous"),
+      h("span", {}, "Page " + (page + 1) + " of " + pages + " \u00B7 " + total + " patients"),
+      h("button", { class: "btn sec sm", disabled: page + 1 >= pages, onclick: () => viewPatients(term, page + 1) }, "Next"))));
+}
+async function viewPatient(id) {
+  loading("patients");
+  const [{ data: p }, { data: ap }] = await Promise.all([
+    sb.from("patients").select("*").eq("id", id).maybeSingle(),
+    sb.from("appointments").select(APPT + ", doctors(name,speciality), bills(id,status,total,bill_no)").eq("patient_id", id).order("appt_date", { ascending: false }).order("id", { ascending: false })]);
+  if (!p) { setFlash("Patient not found.", "err"); location.hash = "patients"; return; }
+  await withNotes(ap || []);
+  const setContact = async patch => { const { error } = await sb.from("patients").update(patch).eq("id", id); if (error) fail(error); viewPatient(id); };
+  shell("patients", h("div", {}, h("a", { href: "#patients" }, "← All patients"),
+    h("h1", { style: "margin-top:8px" }, p.full_name + " · " + uhid(p.id)),
+    h("p", {}, [p.phone, p.age != null ? p.age + " years" : "", p.gender].filter(Boolean).join(" · ")),
+    h("div", { class: "card row", style: "align-items:center" },
+      h("span", {}, "Contact permission: ", h("b", {}, p.opt_out ? "Do not contact" : p.comm_consent ? "Agreed" + (p.consent_at ? " on " + fmtDT(p.consent_at) : "") : "Not given")),
+      !p.opt_out && !p.comm_consent && h("button", { class: "btn sm sec", onclick: () => setContact({ comm_consent: true, consent_at: new Date().toISOString() }) }, "Patient agreed"),
+      !p.opt_out && h("button", { class: "btn sm danger", onclick: () => setContact({ opt_out: true, comm_consent: false }) }, "Patient said do not contact"),
+      p.opt_out && h("button", { class: "btn sm sec", onclick: () => setContact({ opt_out: false }) }, "Remove do-not-contact")),
+    h("h2", {}, "Visits"),
+    (ap || []).length ? h("div", { class: "tablewrap" }, h("table", {},
+      h("thead", {}, h("tr", {}, ["Date", "Doctor", "Status", "Notes", "Bill"].map(t => h("th", {}, t)))),
+      h("tbody", {}, ap.map(a => { const b = one(a.bills); return h("tr", {}, h("td", {}, fmtDay(a.appt_date)), h("td", {}, (a.doctors || {}).name, h("small", {}, (a.doctors || {}).speciality)),
+        h("td", {}, badge(a.status)), h("td", {}, a.reason && h("small", {}, "Reason: " + a.reason), a.notes || ""),
+        h("td", {}, b ? h("a", { href: "#bill/" + a.id }, b.bill_no + " · " + rs(b.total) + " · " + b.status) : "—")); })))) : h("div", { class: "card empty" }, "No visits yet.")));
+}
+
+/* ---------- billing: payments, dues, shift, expenses ---------- */
+const billsState = { date: istDate() };
+const MODES = ["cash", "upi", "card", "insurance", "other"];
+const EXP_CAT = { salary: "Salary", rent: "Rent", electricity: "Electricity", medicines: "Medicines", supplies: "Supplies", maintenance: "Maintenance", marketing: "Marketing", doctor_payout: "Doctor payout", other: "Other" };
+const billBadge = st => h("span", { class: "badge s-" + (st === "paid" ? "paid" : st === "cancelled" ? "cancelled" : "unpaid") }, st === "partial" ? "part paid" : st);
+const net = rows => rows.reduce((t, p) => t + (p.kind === "payment" ? 1 : -1) * Number(p.amount), 0);
+
+async function viewBills() {
+  loading("bills");
+  const from = billsState.date + "T00:00:00+05:30", to = billsState.date + "T23:59:59.999+05:30", admin = me.role === "admin";
+  const [payQ, dueQ, shiftQ, expQ, closedQ] = await Promise.all([
+    sb.from("payments").select("*, bills(bill_no, appointment_id, admission_id, patients(full_name, phone))").gte("at", from).lte("at", to).order("id", { ascending: false }),
+    sb.from("bills").select("id,bill_no,appointment_id,admission_id,total,due,status,created_at, patients(full_name,phone)").in("status", ["unpaid", "partial"]).gt("subtotal", 0).order("id", { ascending: false }).limit(100),
+    sb.from("cash_shifts").select("*").eq("staff_id", me.id).is("closed_at", null).maybeSingle(),
+    sb.from("expenses").select("*").eq("exp_date", billsState.date).order("id", { ascending: false }),
+    sb.from("cash_shifts").select("*").gte("closed_at", from).lte("closed_at", to).order("id", { ascending: false })]);
+  if (payQ.error) fail(payQ.error);
+  const pays = payQ.data || [], dues = dueQ.data || [], shift = shiftQ.data, exps = expQ.data || [], closed = closedQ.data || [];
+  const byMode = {}; pays.forEach(p => byMode[p.mode] = (byMode[p.mode] || 0) + (p.kind === "payment" ? 1 : -1) * Number(p.amount));
+  const run = async fn => { const { error } = await fn(); if (error) fail(error); viewBills(); };
+
+  const counted = h("input", { type: "number", min: 0, step: "1", required: true, style: "width:130px", placeholder: "₹" }), sNote = h("input", { type: "text", maxlength: 200, placeholder: "Note (optional)" });
+  const eCat = h("select", {}, Object.entries(EXP_CAT).map(([v, t]) => h("option", { value: v }, t))), eAmt = h("input", { type: "number", min: 1, step: "1", required: true, style: "width:120px" });
+  const eMode = h("select", {}, ["cash", "upi", "card", "bank"].map(m => h("option", { value: m }, m.toUpperCase()))), eNote = h("input", { type: "text", maxlength: 200, style: "min-width:220px" });
+
+  shell("bills", h("div", {}, h("h1", {}, "Billing · " + fmtDay(billsState.date)),
+    h("div", { class: "row noprint" }, h("label", {}, "Date", h("input", { type: "date", value: billsState.date, onchange: e => { billsState.date = e.target.value || istDate(); viewBills(); } })),
+      h("button", { class: "btn sec", disabled: !pays.length, onclick: () => downloadCsv("payments-" + billsState.date + ".csv", ["Time", "Bill no", "Patient", "Type", "Amount", "Mode", "Note"],
+        pays.map(p => [fmtDT(p.at), (p.bills || {}).bill_no, ((p.bills || {}).patients || {}).full_name, p.kind, p.amount, p.mode, p.note])) }, "Download CSV")),
+    h("div", { class: "stats" },
+      h("div", { class: "stat" }, h("b", {}, rs(net(pays))), h("span", {}, "Money received")),
+      Object.entries(byMode).map(([m, v]) => h("div", { class: "stat" }, h("b", {}, rs(v)), h("span", {}, m.toUpperCase()))),
+      h("div", { class: "stat" }, h("b", {}, rs(dues.reduce((t, b) => t + Number(b.due), 0))), h("span", {}, "Still to collect (" + dues.length + " bills)"))),
+
+    h("h2", {}, "My cash shift"),
+    h("div", { class: "card" }, !shift
+      ? h("div", { class: "row", style: "margin:0;align-items:center" }, h("span", {}, "No shift open."), h("button", { class: "btn", onclick: () => run(() => sb.rpc("open_shift")) }, "Open my shift"))
+      : h("form", { class: "row", style: "margin:0", onsubmit: ev => { ev.preventDefault(); (async () => { const { data, error } = await sb.rpc("close_shift", { p_counted: Number(counted.value), p_note: sNote.value.trim() || null });
+            if (error) fail(error); else { const d = Number(data.diff); setFlash("Shift closed. Cash expected " + rs(data.expected_cash) + ", counted " + rs(data.counted_cash) + (d === 0 ? ". Cash matches." : d < 0 ? ". Short by " + rs(-d) + "." : ". Extra " + rs(d) + "."), d === 0 ? "ok" : "err"); } viewBills(); })(); } },
+          h("span", { style: "align-self:center" }, "Open since " + fmtDT(shift.opened_at)), h("label", {}, "Cash counted in drawer", counted), h("label", {}, "Note", sNote), h("button", { class: "btn" }, "Close shift"))),
+    closed.length ? h("div", { class: "tablewrap", style: "margin-top:10px" }, h("table", { style: "min-width:0" },
+      h("thead", {}, h("tr", {}, ["Closed", "Cash expected", "Cash counted", "Difference", "UPI", "Card", "Note"].map((t, i) => h("th", { class: i > 0 && i < 6 ? "num" : "" }, t)))),
+      h("tbody", {}, closed.map(c => h("tr", {}, h("td", {}, fmtDT(c.closed_at)), h("td", { class: "num" }, rs(c.expected_cash)), h("td", { class: "num" }, rs(c.counted_cash)),
+        h("td", { class: "num" }, h("span", { class: Number(c.diff) ? "late" : "" }, (Number(c.diff) > 0 ? "+" : "") + rs(c.diff))), h("td", { class: "num" }, rs(c.expected_upi)), h("td", { class: "num" }, rs(c.expected_card)), h("td", {}, c.note || "")))))) : null,
+
+    h("h2", {}, "Payments on this day"),
+    pays.length ? h("div", { class: "tablewrap" }, h("table", {},
+      h("thead", {}, h("tr", {}, ["Time", "Bill", "Patient", "Amount", "Mode", ""].map((t, i) => h("th", { class: i === 3 ? "num" : "" }, t)))),
+      h("tbody", {}, pays.map(p => h("tr", {}, h("td", {}, fmtTime(p.at)), h("td", {}, (p.bills || {}).bill_no), h("td", {}, ((p.bills || {}).patients || {}).full_name),
+        h("td", { class: "num" }, p.kind === "refund" ? h("span", { class: "late" }, "−" + rs(p.amount) + " refund") : rs(p.amount)), h("td", {}, p.mode.toUpperCase(), p.note && h("small", {}, p.note)),
+        h("td", {}, h("a", { class: "btn sm sec", href: billHref(p.bills), style: "text-decoration:none" }, "Open"))))))) : h("div", { class: "card empty" }, "No payments on this day."),
+
+    h("h2", {}, "Bills with money still to collect"),
+    dues.length ? h("div", { class: "tablewrap" }, h("table", {},
+      h("thead", {}, h("tr", {}, ["Bill", "Patient", "Total", "Due", ""].map((t, i) => h("th", { class: i === 2 || i === 3 ? "num" : "" }, t)))),
+      h("tbody", {}, dues.map(b => h("tr", {}, h("td", {}, b.bill_no, h("small", {}, fmtDay(istDate(new Date(b.created_at))))), h("td", {}, (b.patients || {}).full_name, h("small", {}, (b.patients || {}).phone)),
+        h("td", { class: "num" }, rs(b.total)), h("td", { class: "num" }, h("b", {}, rs(b.due))), h("td", {}, h("a", { class: "btn sm sec", href: billHref(b), style: "text-decoration:none" }, "Open"))))))) : h("div", { class: "card empty" }, "Nothing pending."),
+
+    h("h2", {}, "Expenses on this day"),
+    exps.length ? h("div", { class: "tablewrap" }, h("table", { style: "min-width:0" },
+      h("thead", {}, h("tr", {}, ["Category", "Amount", "Paid by", "Note", "Status"].map((t, i) => h("th", { class: i === 1 ? "num" : "" }, t)))),
+      h("tbody", {}, exps.map(e => h("tr", {}, h("td", {}, EXP_CAT[e.category]), h("td", { class: "num" }, rs(e.amount)), h("td", {}, e.paid_mode.toUpperCase()), h("td", {}, e.note || ""),
+        h("td", {}, e.approved ? h("span", { class: "badge s-paid" }, "Approved") : h("span", { class: "badge s-unpaid" }, "Waiting for admin"),
+          admin && !e.approved && h("button", { class: "btn sm", style: "margin-left:6px", onclick: () => run(() => sb.from("expenses").update({ approved: true }).eq("id", e.id)) }, "Approve"))))))) : null,
+    h("form", { class: "row", style: "margin-top:12px", onsubmit: ev => { ev.preventDefault(); run(() => sb.from("expenses").insert({ exp_date: billsState.date, category: eCat.value, amount: Number(eAmt.value), paid_mode: eMode.value, note: eNote.value.trim() || null })); } },
+      h("label", {}, "Add expense", eCat), h("label", {}, "Amount (₹)", eAmt), h("label", {}, "Paid by", eMode), h("label", {}, "Note", eNote), h("button", { class: "btn sec" }, "Add expense"))));
+}
+
+const billHref = b => b && b.admission_id ? "#ibill/" + b.admission_id : "#bill/" + (b || {}).appointment_id;
+
+/* one bill screen for both: OPD visit (id = appointment) and IPD stay (id = admission) */
+async function viewBill(id, ipd) {
+  loading("bills");
+  let a, b;
+  if (ipd) {
+    const q = await sb.from("admissions").select("*, patients(id,full_name,phone,age,gender), doctors(name,speciality), beds(label, wards(name))").eq("id", id).maybeSingle();
+    a = q.data; if (!a) { setFlash("Admission not found.", "err"); location.hash = "ipd"; return; }
+    b = (await sb.from("bills").select("*").eq("admission_id", id).maybeSingle()).data;
+    if (!b) { setFlash("Bill not found.", "err"); location.hash = "ipd"; return; }
+  } else {
+    const q = await sb.from("appointments").select(APPT + ", patients(id,full_name,phone,age,gender), doctors(name,speciality)").eq("id", id).maybeSingle();
+    a = q.data; if (!a) { setFlash("Appointment not found.", "err"); location.hash = "today"; return; }
+    b = (await sb.from("bills").select("*").eq("appointment_id", id).maybeSingle()).data;
+    if (!b) {
+      if (!["checked_in", "in_consultation", "completed"].includes(a.status)) { setFlash("A bill can be made only after the patient has checked in.", "err"); location.hash = "today"; return; }
+      const ins = await sb.from("bills").insert({ appointment_id: id, patient_id: a.patient_id }).select("*").single();
+      if (ins.error) { fail(ins.error); location.hash = "today"; return; }
+      b = (await sb.from("bills").select("*").eq("id", ins.data.id).single()).data || ins.data;      // re-read: the doctor's fee is added after insert
+    }
+  }
+  const [{ data: items }, { data: svcs }, { data: pays }] = await Promise.all([
+    sb.from("bill_items").select("*").eq("bill_id", b.id).order("id"), sb.from("services").select("*").eq("active", true).order("name"), sb.from("payments").select("*").eq("bill_id", b.id).order("id")]);
+  const priceList = svcs || [], payments = pays || [], admin = me.role === "admin", front = isFront();
+  const staying = ipd && a.status === "admitted";
+  const open = staying ? !["paid", "cancelled"].includes(b.status) : b.status === "unpaid";
+  const canPay = staying || (["unpaid", "partial"].includes(b.status) && Number(b.due) > 0);
+  const credit = Math.max(0, Number(b.paid_total) - Number(b.total));
+  const p = a.patients || {}, d = a.doctors || {};
+  const redo = () => viewBill(id, ipd);
+  const act = async fn => { const { error } = await fn(); if (error) fail(error); redo(); };
+
+  const desc = h("input", { type: "text", maxlength: 120, required: true, placeholder: "Item", style: "min-width:220px" });
+  const qty = h("input", { type: "number", min: "0.01", step: "0.01", value: 1, required: true, style: "width:80px" });
+  const rate = h("input", { type: "number", min: 0, step: "0.01", required: true, style: "width:110px", placeholder: "₹" });
+  const svc = h("select", { onchange: e => { const x = priceList.find(v => String(v.id) === e.target.value); if (x) { desc.value = x.name; rate.value = Number(x.rate); } } },
+    h("option", { value: "" }, "Price list…"), priceList.map(x => h("option", { value: x.id }, x.name + (Number(x.rate) ? " · " + rs(x.rate) : ""))));
+  const disc = h("input", { type: "number", min: 0, step: "0.01", value: Number(b.discount), style: "width:110px" });
+  const amt = h("input", { type: "number", min: "0.01", step: "0.01", value: Number(b.due) || "", required: true, style: "width:120px", ...(staying ? {} : { max: Number(b.due) }) });
+  const mode = h("select", {}, MODES.map(m => h("option", { value: m }, m.toUpperCase())));
+  const rAmt = h("input", { type: "number", min: "0.01", max: Number(b.paid_total), step: "0.01", value: credit || "", required: true, style: "width:120px" }), rMode = h("select", {}, MODES.map(m => h("option", { value: m }, m.toUpperCase()))), rNote = h("input", { type: "text", maxlength: 200, required: true, placeholder: "Reason for refund" });
+  const checkout = async () => { const { error } = await sb.from("appointments").update({ status: "checked_out" }).eq("id", a.id); if (error) { fail(error); return redo(); } setFlash("Patient checked out."); location.hash = "today"; };
+  const discharge = async ev => { const t = ev.currentTarget; if (!t.dataset.sure) { t.dataset.sure = "1"; t.textContent = "Tap again to discharge"; return; }
+    const { data, error } = await sb.rpc("discharge_patient", { p_adm: a.id }); if (error) { fail(error); return redo(); }
+    setFlash("Patient discharged. Total " + rs(data.total) + ", paid " + rs(data.paid) + (Number(data.credit) ? ". Refund due to patient: " + rs(data.credit) + " (admin)." : Number(data.due) ? ". Still due: " + rs(data.due) + "." : "."), Number(data.due) || Number(data.credit) ? "err" : "ok"); redo(); };
+
+  shell(ipd ? "ipd" : "bills", h("div", {},
+    h("a", { href: ipd ? "#ipd" : "#today", class: "noprint" }, ipd ? "← Back to admitted patients" : "← Back to appointments"),
+    h("div", { class: "receipt-head" }, h("h1", { style: "margin:0" }, "CARE MULTISPECIALITY HOSPITAL"),
+      h("div", {}, "New Taj Building, Chirag Nagar, Ghatkopar (W), Mumbai 400086 · 80979 96418")),
+    h("h1", { style: "margin-top:8px" }, (ipd ? "Admission bill " : "Bill ") + b.bill_no + " ", billBadge(b.status), staying ? h("span", { class: "badge s-checked_in", style: "margin-left:4px" }, "Still admitted") : null),
+    h("div", { class: "card", style: "margin-bottom:14px" },
+      h("div", { class: "grid2" },
+        h("div", {}, h("b", {}, p.full_name), h("div", {}, [uhid(p.id), p.phone, p.age != null ? p.age + "y" : "", p.gender].filter(Boolean).join(" · "))),
+        h("div", {}, h("b", {}, d.name), h("div", {}, ipd ? ((a.beds || {}).wards || {}).name + ", bed " + (a.beds || {}).label + " · admitted " + fmtDT(a.admitted_at) + (a.discharged_at ? " · discharged " + fmtDT(a.discharged_at) : "")
+          : d.speciality + " · " + fmtDay(a.appt_date))))),
+    h("div", { class: "tablewrap" }, h("table", { style: "min-width:0" },
+      h("thead", {}, h("tr", {}, h("th", {}, "Item"), h("th", { class: "num" }, "Qty"), h("th", { class: "num" }, "Rate"), h("th", { class: "num" }, "Amount"), open && h("th", { class: "noprint" }, ""))),
+      h("tbody", {},
+        (items || []).map(i => h("tr", {}, h("td", {}, i.description), h("td", { class: "num" }, Number(i.qty)), h("td", { class: "num" }, rs(i.rate)), h("td", { class: "num" }, rs(i.amount)),
+          open && h("td", { class: "noprint" }, h("button", { class: "btn sm danger", onclick: () => act(() => sb.from("bill_items").delete().eq("id", i.id)) }, "Remove")))),
+        !(items || []).length && h("tr", {}, h("td", { colspan: 5, class: "empty" }, "No items yet.")),
+        [["Subtotal", rs(b.subtotal)], Number(b.discount) > 0 && ["Discount", "−" + rs(b.discount)], ["Total", rs(b.total), 1], [ipd ? "Paid / advance" : "Paid", rs(b.paid_total)],
+          credit > 0 ? ["Advance left over", rs(credit), 1] : ["Balance due", rs(b.due), 1]].filter(Boolean).map(([l, v, bold]) =>
+          h("tr", {}, h("td", { colspan: 3, class: "num" }, bold ? h("b", {}, l) : l), h("td", { class: "num" }, bold ? h("b", {}, v) : v), open && h("td", { class: "noprint" })))))),
+    open && h("form", { class: "row noprint", style: "margin-top:14px", onsubmit: ev => { ev.preventDefault(); const x = priceList.find(v => String(v.id) === svc.value && v.name === desc.value.trim());
+        act(() => sb.from("bill_items").insert({ bill_id: b.id, service_id: x ? x.id : null, description: desc.value.trim(), qty: Number(qty.value), rate: Number(rate.value) })); } },
+      h("label", {}, "From price list", svc), h("label", {}, "Item", desc), h("label", {}, "Qty", qty), h("label", {}, "Rate", rate), h("button", { class: "btn sec" }, "Add"),
+      staying && h("button", { class: "btn sec", type: "button", onclick: () => act(() => sb.rpc("room_charges", { p_adm: a.id })) }, "Update room charges")),
+    (open || admin) && b.status !== "cancelled" && h("div", { class: "row noprint", style: "margin-top:10px" },
+      h("label", {}, "Discount (₹)", disc), h("button", { class: "btn sec", onclick: () => act(() => sb.from("bills").update({ discount: Number(disc.value || 0) }).eq("id", b.id)) }, "Apply discount"),
+      !ipd && open && !payments.length && h("button", { class: "btn danger", style: "margin-left:auto", onclick: ev => { const t = ev.currentTarget; if (!t.dataset.sure) { t.dataset.sure = "1"; t.textContent = "Tap again to cancel this bill"; return; } act(() => sb.from("bills").update({ status: "cancelled" }).eq("id", b.id)); } }, "Cancel bill")),
+
+    canPay && h("form", { class: "row noprint card", style: "margin-top:14px", onsubmit: ev => { ev.preventDefault(); const btn = ev.currentTarget.querySelector("button"); btn.disabled = true;
+        act(() => sb.from("payments").insert({ bill_id: b.id, amount: Number(amt.value), mode: mode.value })); } },
+      h("label", {}, staying ? "Advance / payment (₹)" : "Amount received (₹)", amt), h("label", {}, "Payment by", mode), h("button", { class: "btn" }, "Payment received"),
+      h("span", { style: "align-self:center;color:var(--muted)" }, staying ? "Advance can be taken before the charges are added." : "Enter a smaller amount to take a part payment.")),
+
+    payments.length ? h("div", {}, h("h2", {}, "Payments"), h("div", { class: "tablewrap" }, h("table", { style: "min-width:0" },
+      h("tbody", {}, payments.map(y => h("tr", {}, h("td", {}, fmtDT(y.at)), h("td", {}, y.kind === "refund" ? "Refund" : "Payment"), h("td", {}, y.mode.toUpperCase()),
+        h("td", { class: "num" }, (y.kind === "refund" ? "−" : "") + rs(y.amount)), h("td", {}, y.note || ""))))))) : null,
+    admin && Number(b.paid_total) > 0 && h("form", { class: "row noprint", style: "margin-top:12px", onsubmit: ev => { ev.preventDefault(); act(() => sb.from("payments").insert({ bill_id: b.id, kind: "refund", amount: Number(rAmt.value), mode: rMode.value, note: rNote.value.trim() })); } },
+      h("label", {}, "Refund (₹), admin only", rAmt), h("label", {}, "Paid back by", rMode), h("label", {}, "Reason", rNote), h("button", { class: "btn danger" }, "Refund")),
+
+    h("div", { class: "row noprint", style: "margin-top:14px" },
+      h("button", { class: "btn sec", onclick: () => window.print() }, "Print"),
+      staying && front && h("button", { class: "btn", onclick: discharge }, "Discharge patient"),
+      staying && front && h("span", { style: "color:var(--muted)" }, "Room charges are added at discharge. The balance must be paid first; an admin can approve discharge with dues."),
+      !ipd && a.status === "completed" && b.status === "paid" && h("button", { class: "btn", onclick: checkout }, "Check out patient"),
+      !ipd && a.status === "completed" && b.status !== "paid" && b.status !== "cancelled" && admin && h("button", { class: "btn sec", onclick: checkout }, "Check out with " + rs(b.due) + " due (admin)"),
+      !ipd && a.status === "completed" && b.status !== "paid" && !admin && h("span", { style: "color:var(--muted)" }, "Check-out opens when the bill is fully paid. An admin can approve check-out with dues."),
+      !ipd && !["completed", "checked_out"].includes(a.status) && h("span", { style: "color:var(--muted)" }, "Check-out opens once the consult is marked done."))));
+}
+
+/* ---------- admitted patients and beds ---------- */
+async function viewIpd() {
+  loading("ipd");
+  const front = isFront();
+  const [wq, bq, aq] = await Promise.all([sb.from("wards").select("*").eq("active", true).order("id"), sb.from("beds").select("*").eq("active", true).order("id"),
+    sb.from("admissions").select("*, patients(id,full_name,phone), doctors(name)" + (canBill() ? ", bills(id,total,paid_total,due,status)" : "")).eq("status", "admitted").order("admitted_at")]);
+  if (aq.error) fail(aq.error);
+  const wards = wq.data || [], beds = bq.data || [], adm = aq.data || [];
+  const byBed = new Map(adm.map(a => [a.bed_id, a])), free = beds.filter(b => !byBed.has(b.id));
+  const wardOf = b => wards.find(w => w.id === b.ward_id) || {};
+  const days = a => Math.max(1, Math.ceil((Date.now() - new Date(a.admitted_at)) / 864e5));
+  const bedOpts = () => wards.flatMap(w => free.filter(b => b.ward_id === w.id).map(b => h("option", { value: b.id }, w.name + " · bed " + b.label + " · " + rs(w.daily_rate) + "/day")));
+  const run = async (fn, msg) => { const { error } = await fn(); if (error) fail(error); else if (msg) setFlash(msg); viewIpd(); };
+
+  let picked = null;
+  const phone = h("input", { type: "tel", inputmode: "numeric", maxlength: 10, pattern: "[0-9]{10}", required: true, placeholder: "10 digit mobile" }), name = h("input", { type: "text", maxlength: 80, required: true });
+  const doc = h("select", { required: true }, h("option", { value: "" }, "Choose doctor"), doctors.filter(d => d.active).map(d => h("option", { value: d.id }, d.name + " — " + d.speciality)));
+  const bed = h("select", { required: true }, h("option", { value: "" }, free.length ? "Choose bed" : "No free bed"), bedOpts()), matches = h("div", {});
+  phone.addEventListener("input", async () => {
+    picked = null; matches.replaceChildren();
+    const v = phone.value.replace(/\D/g, ""); if (v.length !== 10) return;
+    const { data } = await sb.from("patients").select("*").eq("phone", v).limit(6);
+    if (data && data.length) matches.replaceChildren(h("div", { class: "card", style: "margin-bottom:12px" }, h("b", {}, "Already registered on this number:"),
+      data.map(p => h("div", { style: "margin-top:6px" }, h("button", { class: "btn sm sec", type: "button", onclick: () => { picked = p; name.value = p.full_name; matches.replaceChildren(h("div", { class: "msg ok" }, "Existing patient " + uhid(p.id) + " selected.")); } }, p.full_name + " · " + uhid(p.id))))));
+  });
+  async function admit(ev) {
+    ev.preventDefault();
+    try {
+      let pid = picked && picked.id;
+      if (!pid) { const { data, error } = await sb.from("patients").insert({ full_name: name.value.trim(), phone: phone.value.replace(/\D/g, "") }).select("id").single(); if (error) throw error; pid = data.id; }
+      const { error } = await sb.rpc("admit_patient", { p_patient: pid, p_doctor: Number(doc.value), p_bed: Number(bed.value) }); if (error) throw error;
+      setFlash("Patient admitted.");
+    } catch (e) { fail(e); }
+    viewIpd();
+  }
+  function moveDialog(a) {
+    const to = h("select", {}, h("option", { value: "" }, free.length ? "Choose bed" : "No free bed"), bedOpts());
+    dialog("Move " + ((a.patients || {}).full_name || ""), h("label", {}, "New bed", to), () => { if (to.value) run(() => sb.rpc("transfer_bed", { p_adm: a.id, p_bed: Number(to.value) }), "Patient moved."); });
+  }
+
+  shell("ipd", h("div", {}, h("h1", {}, "Admitted patients"),
+    h("div", { class: "stats" }, [["Beds in use", adm.length + " of " + beds.length], ["Free beds", free.length]].map(([l, v]) => h("div", { class: "stat" }, h("b", {}, v), h("span", {}, l))),
+      wards.map(w => { const all = beds.filter(b => b.ward_id === w.id); return h("div", { class: "stat" }, h("b", {}, all.filter(b => byBed.has(b.id)).length + " / " + all.length), h("span", {}, w.name)); })),
+    wards.map(w => h("div", {}, h("h2", {}, w.name + " · " + rs(w.daily_rate) + " per day"),
+      h("div", { class: "acts" }, beds.filter(b => b.ward_id === w.id).map(b => { const a = byBed.get(b.id);
+        return h("span", { class: "badge " + (a ? "s-completed" : "s-paid"), style: "padding:8px 12px;font-size:13px" }, b.label + (a ? " · " + ((a.patients || {}).full_name || "") : " · free")); })))),
+
+    h("h2", {}, "Who is admitted"),
+    adm.length ? h("div", { class: "tablewrap" }, h("table", {},
+      h("thead", {}, h("tr", {}, ["Patient", "Doctor", "Bed", "Since", canBill() && "Bill", ""].filter(Boolean).map(t => h("th", {}, t)))),
+      h("tbody", {}, adm.map(a => { const b = beds.find(x => x.id === a.bed_id) || {}, bl = one(a.bills), p = a.patients || {};
+        const cr = bl ? Number(bl.paid_total) - Number(bl.total) : 0;
+        return h("tr", {}, h("td", {}, h("b", {}, p.full_name), h("small", {}, p.phone)), h("td", {}, (a.doctors || {}).name), h("td", {}, wardOf(b).name, h("small", {}, "bed " + b.label)),
+          h("td", {}, fmtDT(a.admitted_at), h("small", {}, "day " + days(a))),
+          canBill() && h("td", {}, bl ? "Charges " + rs(bl.total) : "—", bl && h("small", {}, "Advance / paid " + rs(bl.paid_total) + (cr > 0 ? " · " + rs(cr) + " left over" : " · due " + rs(bl.due)))),
+          h("td", {}, h("div", { class: "acts" }, canBill() && h("a", { class: "btn sm", href: "#ibill/" + a.id, style: "text-decoration:none" }, "Bill / advance / discharge"),
+            front && h("button", { class: "btn sm sec", onclick: () => moveDialog(a) }, "Move bed")))); })))) : h("div", { class: "card empty" }, "No one is admitted."),
+
+    front && h("div", {}, h("h2", {}, "Admit a patient"),
+      h("form", { class: "card", style: "max-width:760px", onsubmit: admit },
+        h("div", { class: "grid2" }, h("label", {}, "Mobile number", phone), h("label", {}, "Patient name", name)), matches,
+        h("div", { class: "row", style: "margin-top:12px" }, h("label", { style: "flex:1;min-width:240px" }, "Doctor", doc), h("label", { style: "flex:1;min-width:240px" }, "Bed", bed)),
+        h("button", { class: "btn", disabled: !free.length }, "Admit")))));
+}
+
+/* ---------- owner dashboard (admin) ---------- */
+const ownState = { from: istDate(new Date(Date.now() - 29 * 864e5)), to: istDate(), doctor: "", spec: "" };
+async function viewOwner() {
+  loading("owner");
+  const [sumQ, payQ] = await Promise.all([
+    sb.rpc("owner_summary", { p_from: ownState.from, p_to: ownState.to, p_doctor: ownState.doctor ? Number(ownState.doctor) : null, p_speciality: ownState.spec || null }),
+    sb.rpc("doctor_payouts", { p_from: ownState.from, p_to: ownState.to })]);
+  if (sumQ.error) { fail(sumQ.error); return shell("owner", h("div", {})); }
+  const j = sumQ.data || {}, n = k => Number(j[k] || 0), payouts = (payQ.data || []).filter(x => Number(x.collected) || Number(x.visits));
+  const specs = [...new Set(doctors.map(d => d.speciality))];
+  const set = (k, v) => { ownState[k] = v; if (k === "spec") ownState.doctor = ""; viewOwner(); };
+  const profit = n("revenue") - n("expenses"), cash = n("collected") - n("expenses");
+  const stat = (l, v, note) => h("div", { class: "stat" }, h("b", {}, v), h("span", {}, l), note && h("small", { style: "display:block;color:var(--muted)" }, note));
+  shell("owner", h("div", {}, h("h1", {}, "Owner dashboard"),
+    h("div", { class: "row" },
+      h("label", {}, "From", h("input", { type: "date", value: ownState.from, onchange: e => set("from", e.target.value || istDate()) })),
+      h("label", {}, "To", h("input", { type: "date", value: ownState.to, onchange: e => set("to", e.target.value || istDate()) })),
+      h("label", {}, "Department", h("select", { onchange: e => set("spec", e.target.value) }, h("option", { value: "" }, "All departments"), specs.map(x => h("option", { value: x, selected: x === ownState.spec }, x)))),
+      h("label", {}, "Doctor", h("select", { onchange: e => set("doctor", e.target.value) }, h("option", { value: "" }, "All doctors"),
+        doctors.filter(d => !ownState.spec || d.speciality === ownState.spec).map(d => h("option", { value: d.id, selected: String(d.id) === String(ownState.doctor) }, d.name)))),
+      h("button", { class: "btn sec", onclick: () => downloadCsv("owner-" + ownState.from + "-to-" + ownState.to + ".csv", ["Doctor", "Department", "Visits", "Billed", "Received", "Dues"],
+        (j.by_doctor || []).map(r => [r.doctor, r.speciality, r.visits, r.revenue, r.collected, r.dues])) }, "Download CSV")),
+    h("div", { class: "stats" },
+      stat("Bookings", n("bookings"), n("online_requests") + " from website"), stat("Patients who came", n("visits"), n("cancelled") + " cancelled / no show"),
+      stat("Billed (revenue)", rs(n("revenue")), "bills made in this period"), stat("Money received", rs(n("collected")), "payments minus refunds"),
+      j.has_expenses ? stat("Expenses", rs(n("expenses")), "approved only") : stat("Expenses", "—", "shown without a doctor filter"),
+      j.has_expenses && stat("Profit", rs(profit), "billed − expenses"), j.has_expenses && stat("Cash flow", rs(cash), "received − expenses"),
+      stat("Still to collect", rs(n("dues_all")), "all open bills"), stat("Beds in use now", n("admitted_now") + " of " + n("beds"))),
+    h("p", { style: "color:var(--muted);max-width:820px" }, "Billed is what patients were charged. Money received is what actually came in, on the day it came. The gap between them is the dues."),
+    h("h2", {}, "By doctor"),
+    (j.by_doctor || []).length ? h("div", { class: "tablewrap" }, h("table", {},
+      h("thead", {}, h("tr", {}, ["Doctor", "Visits", "Billed", "Received", "Dues"].map((t, i) => h("th", { class: i ? "num" : "" }, t)))),
+      h("tbody", {}, j.by_doctor.map(r => h("tr", {}, h("td", {}, h("b", {}, r.doctor), h("small", {}, r.speciality)), h("td", { class: "num" }, r.visits), h("td", { class: "num" }, rs(r.revenue)), h("td", { class: "num" }, rs(r.collected)), h("td", { class: "num" }, rs(r.dues))))))) : h("div", { class: "card empty" }, "No visits in this period."),
+    h("div", { class: "grid2", style: "margin-top:8px" },
+      h("div", {}, h("h2", {}, "Received by mode"), h("div", { class: "tablewrap" }, h("table", { style: "min-width:0" }, h("tbody", {},
+        Object.entries(j.by_mode || {}).map(([m, v]) => h("tr", {}, h("td", {}, m.toUpperCase()), h("td", { class: "num" }, rs(v)))), !Object.keys(j.by_mode || {}).length && h("tr", {}, h("td", { class: "empty" }, "No payments.")))))),
+      h("div", {}, h("h2", {}, "Expenses by category"), h("div", { class: "tablewrap" }, h("table", { style: "min-width:0" }, h("tbody", {},
+        Object.entries(j.by_expense || {}).map(([c, v]) => h("tr", {}, h("td", {}, EXP_CAT[c] || c), h("td", { class: "num" }, rs(v)))), !Object.keys(j.by_expense || {}).length && h("tr", {}, h("td", { class: "empty" }, "No approved expenses."))))))),
+    h("h2", {}, "Doctor payout (share of money received)"),
+    payouts.length ? h("div", { class: "tablewrap" }, h("table", { style: "min-width:0" },
+      h("thead", {}, h("tr", {}, ["Doctor", "Visits", "Received", "Share", "Payout"].map((t, i) => h("th", { class: i ? "num" : "" }, t)))),
+      h("tbody", {}, payouts.map(r => h("tr", {}, h("td", {}, r.doctor), h("td", { class: "num" }, r.visits), h("td", { class: "num" }, rs(r.collected)), h("td", { class: "num" }, Number(r.payout_pct) + "%"), h("td", { class: "num" }, h("b", {}, rs(r.payout)))))))) : h("div", { class: "card empty" }, "Nothing to pay out. Set each doctor's share in Doctors & prices."),
+    h("h2", {}, "Day by day"),
+    h("div", { class: "tablewrap" }, h("table", { style: "min-width:0" },
+      h("thead", {}, h("tr", {}, ["Day", "Patients who came", "Money received"].map((t, i) => h("th", { class: i ? "num" : "" }, t)))),
+      h("tbody", {}, (j.by_day || []).filter(r => Number(r.visits) || Number(r.collected)).map(r => h("tr", {}, h("td", {}, fmtDay(r.day)), h("td", { class: "num" }, r.visits), h("td", { class: "num" }, rs(r.collected)))))))));
+}
+
+/* ---------- enquiries and health camps ---------- */
+const enqState = { status: "", due: false };
+const LEAD_ST = { new: "New", contacted: "Contacted", follow_up: "Follow up", booked: "Booked", not_interested: "Not interested" };
+const LEAD_SRC = { ...HEARD, phone: "Phone call" };
+async function viewEnquiries() {
+  loading("enquiries");
+  const today = istDate(), canBook = isFront(), canCamp = me.role === "marketing" || me.role === "admin";
+  let q = sb.from("leads").select("*").order("id", { ascending: false }).limit(200);
+  if (enqState.status) q = q.eq("status", enqState.status);
+  if (enqState.due) q = q.lte("callback_date", today).in("status", ["new", "contacted", "follow_up"]);
+  const [lq, cq, sq] = await Promise.all([q, sb.from("camps").select("*").order("camp_date", { ascending: false }), sb.from("staff").select("id,full_name,email,role,active").order("full_name")]);
+  if (lq.error) fail(lq.error);
+  const leads = lq.data || [], camps = cq.data || [], staff = (sq.data || []).filter(s => s.active && ["reception", "marketing", "admin"].includes(s.role));
+  const run = async fn => { const { error } = await fn(); if (error) fail(error); else setFlash("Saved."); viewEnquiries(); };
+  const campName = id => (camps.find(c => c.id === id) || {}).name;
+
+  const row = l => {
+    const st = h("select", {}, Object.entries(LEAD_ST).filter(([v]) => v !== "booked" || l.status === "booked").map(([v, t]) => h("option", { value: v, selected: v === l.status }, t)));
+    const who = h("select", {}, h("option", { value: "" }, "Nobody"), staff.map(s => h("option", { value: s.id, selected: s.id === l.assigned_to }, s.full_name || s.email)));
+    const cb = h("input", { type: "date", value: l.callback_date || "", disabled: !l.consent }), notes = h("input", { type: "text", maxlength: 1000, value: l.notes || "", placeholder: "Notes" });
+    const booked = l.status === "booked";
+    return h("tr", {},
+      h("td", {}, h("b", {}, l.full_name), h("small", {}, l.phone), h("small", {}, LEAD_SRC[l.source] + (l.camp_id ? " · " + (campName(l.camp_id) || "camp") : "") + " · " + fmtDay(istDate(new Date(l.created_at))))),
+      h("td", {}, l.interest || "—", h("small", {}, l.consent ? "Agreed to be contacted" : h("span", { class: "late" }, "No permission to call back"))),
+      h("td", {}, booked ? h("span", { class: "badge s-paid" }, "Booked") : st), h("td", {}, who), h("td", {}, cb, l.callback_date && l.callback_date <= today && !booked ? h("small", { class: "late" }, "Call due") : null), h("td", {}, notes),
+      h("td", {}, h("div", { class: "acts" },
+        h("button", { class: "btn sm sec", onclick: () => run(() => sb.from("leads").update({ ...(booked ? {} : { status: st.value }), assigned_to: who.value || null, callback_date: cb.value || null, notes: notes.value.trim() || null }).eq("id", l.id)) }, "Save"),
+        canBook && !booked && h("button", { class: "btn sm", onclick: () => bookLead(l) }, "Book appointment"))));
+  };
+  function bookLead(l) {
+    const date = h("input", { type: "date", value: today, min: today }), doc = h("select", {}, h("option", { value: "" }, "Choose doctor"), doctors.filter(d => d.active).map(d => h("option", { value: d.id }, d.name + " — " + d.speciality)));
+    const time = h("input", { type: "text", disabled: true, placeholder: "No fixed slots for this doctor" }), tf = slotField(() => doc.value, () => date.value, time);
+    date.addEventListener("change", tf.load); doc.addEventListener("change", tf.load);
+    dialog("Book: " + l.full_name, h("div", {}, h("label", { style: "margin-bottom:10px" }, "Doctor", doc), h("label", { style: "margin-bottom:10px" }, "Date", date), h("label", {}, "Time", tf.el)),
+      async () => { if (!doc.value) { setFlash("Choose a doctor.", "err"); return viewEnquiries(); }
+        const { error } = await sb.rpc("convert_lead", { p_lead: l.id, p_doctor: Number(doc.value), p_date: date.value, p_slot: tf.get().slot_time });
+        if (error) fail(error); else setFlash("Appointment booked for " + fmtDay(date.value) + "."); viewEnquiries(); });
+  }
+  const nName = h("input", { type: "text", required: true, minlength: 2, maxlength: 80 }), nPhone = h("input", { type: "tel", required: true, pattern: "[0-9]{10}", maxlength: 10, placeholder: "10 digit mobile" });
+  const nSrc = h("select", {}, Object.entries(LEAD_SRC).map(([v, t]) => h("option", { value: v, selected: v === "phone" }, t))), nInt = h("input", { type: "text", maxlength: 200, style: "min-width:200px" });
+  const nCamp = h("select", {}, h("option", { value: "" }, "No camp"), camps.map(c => h("option", { value: c.id }, c.name + " · " + fmtDay(c.camp_date)))), nCons = h("input", { type: "checkbox" });
+  const cName = h("input", { type: "text", required: true, minlength: 2, maxlength: 80 }), cDate = h("input", { type: "date", required: true }), cLoc = h("input", { type: "text", maxlength: 120 });
+
+  shell("enquiries", h("div", {}, h("h1", {}, "Enquiries"),
+    h("div", { class: "row" },
+      h("label", {}, "Status", h("select", { onchange: e => { enqState.status = e.target.value; viewEnquiries(); } }, h("option", { value: "" }, "All"), Object.entries(LEAD_ST).map(([v, t]) => h("option", { value: v, selected: v === enqState.status }, t)))),
+      h("label", { class: "inline" }, h("input", { type: "checkbox", checked: enqState.due, onchange: e => { enqState.due = e.target.checked; viewEnquiries(); } }), "Only calls due today or earlier"),
+      me.role !== "reception" && h("button", { class: "btn sec", disabled: !leads.length, onclick: () => downloadCsv("enquiries.csv", ["Name", "Mobile", "Source", "Interest", "Status", "Callback", "Permission"],
+        leads.map(l => [l.full_name, l.phone, LEAD_SRC[l.source], l.interest, LEAD_ST[l.status], l.callback_date, l.consent ? "yes" : "no"])) }, "Download CSV")),
+    leads.length ? h("div", { class: "tablewrap" }, h("table", {},
+      h("thead", {}, h("tr", {}, ["Person", "Asked about", "Status", "Given to", "Call back on", "Notes", ""].map(t => h("th", {}, t)))), h("tbody", {}, leads.map(row)))) : h("div", { class: "card empty" }, "No enquiries here."),
+    h("h2", {}, "Add an enquiry"),
+    h("form", { class: "row", onsubmit: ev => { ev.preventDefault(); run(() => sb.from("leads").insert({ full_name: nName.value.trim(), phone: nPhone.value.trim(), source: nCamp.value ? "camp" : nSrc.value, interest: nInt.value.trim() || null, camp_id: nCamp.value ? Number(nCamp.value) : null, consent: nCons.checked })); } },
+      h("label", {}, "Name", nName), h("label", {}, "Mobile", nPhone), h("label", {}, "Came from", nSrc), h("label", {}, "Health camp", nCamp), h("label", {}, "Asked about", nInt),
+      h("label", { class: "inline" }, nCons, "Agreed to be called back"), h("button", { class: "btn" }, "Add")),
+    h("h2", {}, "Health camps"),
+    camps.length ? h("div", { class: "tablewrap" }, h("table", { style: "min-width:0" }, h("thead", {}, h("tr", {}, ["Camp", "Date", "Place", "People registered"].map(t => h("th", {}, t)))),
+      h("tbody", {}, camps.map(c => h("tr", {}, h("td", {}, c.name), h("td", {}, fmtDay(c.camp_date)), h("td", {}, c.location || "—"), h("td", {}, leads.filter(l => l.camp_id === c.id).length)))))) : h("div", { class: "card empty" }, "No camps yet."),
+    canCamp && h("form", { class: "row", style: "margin-top:12px", onsubmit: ev => { ev.preventDefault(); run(() => sb.from("camps").insert({ name: cName.value.trim(), camp_date: cDate.value, location: cLoc.value.trim() || null })); } },
+      h("label", {}, "New camp", cName), h("label", {}, "Date", cDate), h("label", {}, "Place", cLoc), h("button", { class: "btn sec" }, "Add camp")),
+    h("p", { style: "color:var(--muted)" }, "To register someone at a camp, add an enquiry and choose the camp. Without their permission, a call-back date cannot be set.")));
+}
+
+/* ---------- staff & access (admin) ---------- */
+/* ---------- online desk: change requests, online payments, patient logins, messages ---------- */
+async function viewOnline() {
+  loading("online");
+  const front = isFront(), admin = me.role === "admin";
+  const [rq, oq, nq] = await Promise.all([
+    front ? sb.from("reschedule_requests").select("*").eq("status", "pending").order("id") : { data: [] },
+    sb.from("online_payments").select("*").order("id", { ascending: false }).limit(100),
+    front ? sb.from("notifications").select("id,type,channel,to_addr,status,attempts,last_error,created_at").order("id", { ascending: false }).limit(60) : { data: [] },
+  ]);
+  if (oq.error) fail(oq.error);
+  const reqs = rq.data || [], pays = oq.data || [], notes = nq.data || [];
+  const apptIds = [...new Set([...reqs.map(r => r.appointment_id), ...pays.map(p => p.appointment_id)])];
+  const aq = apptIds.length ? await sb.from("appointments").select("id,patient_id,doctor_id,appt_date,appt_time,status,booking_ref").in("id", apptIds) : { data: [] };
+  const appts = Object.fromEntries((aq.data || []).map(a => [a.id, a]));
+  const pids = [...new Set((aq.data || []).map(a => a.patient_id))];
+  const pq = pids.length && me.role !== "billing" ? await sb.from("patients").select("id,full_name,phone").in("id", pids) : { data: [] };
+  const pats = Object.fromEntries((pq.data || []).map(p => [p.id, p]));
+  const docName = id => (doctors.find(d => d.id === id) || {}).name || "";
+  const who = a => a ? ((pats[a.patient_id] || {}).full_name || uhid(a.patient_id)) : "";
+  const run = async fn => { const { error } = await fn(); if (error) fail(error); else setFlash("Saved."); viewOnline(); };
+
+  async function refund(p, amount, note) {
+    const { data: s } = await sb.auth.getSession();
+    try {
+      const r = await fetch(CFG.url.replace(/\/$/, "") + "/functions/v1/razorpay-refund", { method: "POST",
+        headers: { "Content-Type": "application/json", apikey: CFG.key, Authorization: "Bearer " + s.session.access_token },
+        body: JSON.stringify({ online_id: p.id, amount, note: note || undefined }) });
+      const j = await r.json();
+      setFlash(j.message || "Could not send the refund", j.success ? "ok" : "err");
+    } catch (e) { setFlash("Could not reach the payment service. Nothing was refunded.", "err"); }
+    viewOnline();
+  }
+
+  const reqCard = front && h("div", { class: "card" }, h("h2", {}, "Patients asking for another time"),
+    reqs.length ? h("div", { class: "tablewrap" }, h("table", {}, h("thead", {}, h("tr", {}, ["Patient", "Doctor", "Now", "Wants", "Note", ""].map(x => h("th", {}, x)))),
+      h("tbody", {}, reqs.map(r => { const a = appts[r.appointment_id];
+        return h("tr", {}, h("td", {}, who(a)), h("td", {}, a ? docName(a.doctor_id) : ""), h("td", {}, a ? fmtDay(a.appt_date) + " " + (a.appt_time || "") : ""),
+          h("td", {}, fmtDay(r.new_date) + (r.new_slot ? " " + fmtSlot(r.new_slot) : "")), h("td", {}, r.note || ""),
+          h("td", {}, h("button", { class: "btn sm", onclick: () => run(() => sb.rpc("decide_reschedule", { p_id: r.id, p_approve: true })) }, "Approve"), " ",
+            h("button", { class: "btn sm sec", onclick: () => run(() => sb.rpc("decide_reschedule", { p_id: r.id, p_approve: false })) }, "Keep old time"))); }))))
+      : h("div", { class: "empty" }, "No requests waiting."));
+
+  const payCard = h("div", { class: "card" }, h("h2", {}, "Online payments"),
+    pays.length ? h("div", { class: "tablewrap" }, h("table", {}, h("thead", {}, h("tr", {}, ["When", "Ref", "Patient", "Amount", "Status", "On bill", admin ? "Refund" : ""].map(x => h("th", {}, x)))),
+      h("tbody", {}, pays.map(p => { const a = appts[p.appointment_id], left = Number(p.amount) - Number(p.refunded_amount);
+        const amt = h("input", { type: "number", min: "1", max: String(left), step: "0.01", value: String(left), style: "width:90px", "aria-label": "Refund amount" });
+        return h("tr", {}, h("td", {}, fmtDT(p.paid_at || p.created_at)), h("td", {}, a ? a.booking_ref : ""), h("td", {}, who(a)),
+          h("td", {}, rs(p.amount) + (Number(p.refunded_amount) > 0 ? " (refunded " + rs(p.refunded_amount) + ")" : "")),
+          h("td", {}, p.status.replace("_", " "), p.needs_refund && h("strong", { style: "color:var(--red)" }, " · needs a look: visit cancelled or paid twice")),
+          h("td", {}, p.applied_payment_id ? "Yes" : p.status === "paid" ? "When the bill is made" : ""),
+          h("td", {}, admin && left > 0 && ["paid", "partially_refunded"].includes(p.status) && h("span", {}, amt, " ",
+            h("button", { class: "btn sm danger", onclick: ev => { if (ev.target.dataset.sure !== "1") { ev.target.dataset.sure = "1"; ev.target.textContent = "Press again to refund " + rs(amt.value); return; }
+              ev.target.disabled = true; refund(p, Number(amt.value), "Refund from portal"); } }, "Refund")))); }))))
+      : h("div", { class: "empty" }, "No online payments yet."));
+
+  const em = h("input", { type: "email", placeholder: "Email the patient signs in with", required: true }), pid = h("input", { type: "number", min: "1", placeholder: "Patient record number", required: true });
+  const linkCard = front && h("form", { class: "card", onsubmit: ev => { ev.preventDefault(); run(() => sb.rpc("link_patient_account", { p_patient: Number(pid.value), p_email: em.value })); } },
+    h("h2", {}, "Join a website login to an existing patient record"),
+    h("p", { class: "muted" }, "Do this only after checking the patient's identity at the desk. The record number is the digits of the patient ID (CMH000123 is 123)."),
+    h("div", { class: "row" }, pid, em, h("button", { class: "btn", type: "submit" }, "Join")));
+
+  const noteCard = front && h("div", { class: "card" }, h("h2", {}, "Messages to patients (latest 60)"),
+    notes.length ? h("div", { class: "tablewrap" }, h("table", {}, h("thead", {}, h("tr", {}, ["When", "About", "By", "To", "Status"].map(x => h("th", {}, x)))),
+      h("tbody", {}, notes.map(n => h("tr", {}, h("td", {}, fmtDT(n.created_at)), h("td", {}, n.type.replace("_", " ")), h("td", {}, n.channel), h("td", {}, n.to_addr),
+        h("td", {}, n.status + (n.status === "failed" || n.last_error ? " · " + (n.last_error || "") : "")))))))
+      : h("div", { class: "empty" }, "No messages yet."));
+
+  shell("online", h("div", {}, h("h1", {}, "Online desk"), reqCard, payCard, linkCard, noteCard));
+}
+
+/* ---------- chatbot answers, message wording, online payment switch ---------- */
+async function viewContent() {
+  loading("content");
+  const admin = me.role === "admin";
+  const [fq, tq, sq] = await Promise.all([
+    sb.from("chatbot_faqs").select("*").order("language").order("id"),
+    sb.from("message_templates").select("*").order("type").order("lang"),
+    admin ? sb.from("settings").select("*").in("key", ["online_pay_enabled"]) : { data: [] },
+  ]);
+  if (fq.error) fail(fq.error);
+  const faqs = fq.data || [], tmpl = tq.data || [], LANGS = { en: "English", hi: "Hindi", mr: "Marathi" };
+  const run = async fn => { const { error } = await fn(); if (error) fail(error); else setFlash("Saved."); viewContent(); };
+  const payOn = ((sq.data || []).find(s => s.key === "online_pay_enabled") || {}).value == 1;
+
+  const q = h("input", { type: "text", maxlength: 200, placeholder: "Question", required: true }), a = h("textarea", { maxlength: 800, rows: 2, placeholder: "Answer (facts only, no medical advice)", required: true });
+  const lg = h("select", {}, Object.entries(LANGS).map(([v, t]) => h("option", { value: v }, t)));
+  const addCard = h("form", { class: "card", onsubmit: ev => { ev.preventDefault(); run(() => sb.from("chatbot_faqs").insert({ question: q.value, answer: a.value, language: lg.value, reviewed: true })); } },
+    h("h2", {}, "Add an answer for the website chat"),
+    h("p", { class: "muted" }, "The chat assistant may only use what is written here, the doctor list and the hospital details. Never write a diagnosis or a medicine here."),
+    h("div", { class: "row" }, lg, q), a, h("div", {}, h("button", { class: "btn", type: "submit" }, "Add")));
+
+  const faqCard = h("div", { class: "card" }, h("h2", {}, "Chat answers"),
+    h("div", { class: "tablewrap" }, h("table", {}, h("thead", {}, h("tr", {}, ["Language", "Question", "Answer", "Checked", "Shown", ""].map(x => h("th", {}, x)))),
+      h("tbody", {}, faqs.map(f => { const ans = h("textarea", { rows: 2, maxlength: 800, value: f.answer });
+        return h("tr", {}, h("td", {}, LANGS[f.language]), h("td", {}, f.question), h("td", {}, ans),
+          h("td", {}, f.reviewed ? "Yes" : h("button", { class: "btn sm sec", onclick: () => run(() => sb.from("chatbot_faqs").update({ reviewed: true }).eq("id", f.id)) }, "Mark checked")),
+          h("td", {}, h("button", { class: "btn sm sec", onclick: () => run(() => sb.from("chatbot_faqs").update({ is_active: !f.is_active }).eq("id", f.id)) }, f.is_active ? "Hide" : "Show")),
+          h("td", {}, h("button", { class: "btn sm", onclick: () => run(() => sb.from("chatbot_faqs").update({ answer: ans.value }).eq("id", f.id)) }, "Save"))); })))));
+
+  const tmplCard = h("div", { class: "card" }, h("h2", {}, "Wording of appointment messages"),
+    h("p", { class: "muted" }, "Keep the words in curly brackets as they are: {name} {doctor} {date} {time} {ref}."),
+    h("div", { class: "tablewrap" }, h("table", {}, h("thead", {}, h("tr", {}, ["Message", "Language", "Wording", "Checked", ""].map(x => h("th", {}, x)))),
+      h("tbody", {}, tmpl.map(m => { const body = h("textarea", { rows: 3, maxlength: 600, value: m.body });
+        return h("tr", {}, h("td", {}, m.type.replace("_", " ")), h("td", {}, LANGS[m.lang]), h("td", {}, body), h("td", {}, m.reviewed ? "Yes" : "Not yet"),
+          h("td", {}, h("button", { class: "btn sm", onclick: () => run(() => sb.from("message_templates").update({ body: body.value, reviewed: true }).eq("type", m.type).eq("lang", m.lang)) }, "Save as checked"))); })))));
+
+  const payCard = admin && h("div", { class: "card" }, h("h2", {}, "Online fee payment"),
+    h("p", {}, "Online payment is ", h("strong", {}, payOn ? "ON" : "OFF"), ". Switch it on only after the Razorpay account is connected and a test payment has gone through."),
+    h("button", { class: "btn " + (payOn ? "danger" : ""), onclick: () => run(() => sb.from("settings").update({ value: payOn ? 0 : 1 }).eq("key", "online_pay_enabled")) }, payOn ? "Switch off" : "Switch on"));
+
+  shell("content", h("div", {}, h("h1", {}, "Website chat & messages"), payCard, addCard, faqCard, tmplCard));
+}
+
+async function viewStaff() {
+  loading("staff");
+  const { data, error } = await sb.from("staff").select("*").order("created_at");
+  if (error) fail(error);
+  const save = async (s, patch) => {
+    if (s.id === me.id && (patch.role || patch.active === false)) { setFlash("You cannot change your own admin access.", "err"); return viewStaff(); }
+    const { error } = await sb.from("staff").update(patch).eq("id", s.id); if (error) fail(error); else setFlash("Saved."); viewStaff(); };
+  shell("staff", h("div", {}, h("h1", {}, "Staff & access"),
+    h("p", { style: "color:var(--muted);max-width:760px" }, "New staff create their own login on the sign-in page. They can do nothing until you give them a role here. Reception: appointments, patients, billing. Doctor: only their own patients. Billing: bills and check-out only. Marketing: totals only, no patient names. Admin: everything, including this page and the activity log."),
+    h("div", { class: "tablewrap" }, h("table", {},
+      h("thead", {}, h("tr", {}, ["Name", "Email", "Role", "Linked doctor", "Shift", "Access"].map(t => h("th", {}, t)))),
+      h("tbody", {}, (data || []).map(s => h("tr", {},
+        h("td", {}, h("b", {}, s.full_name || "—"), s.role === "pending" && h("small", {}, h("span", { class: "badge s-pending" }, "Needs approval"))),
+        h("td", {}, s.email),
+        h("td", {}, h("select", { onchange: e => save(s, { role: e.target.value, ...(e.target.value !== "doctor" ? { doctor_id: null } : {}) }) },
+          ["pending", "reception", "doctor", "billing", "marketing", "admin"].map(r => h("option", { value: r, selected: r === s.role }, r)))),
+        h("td", {}, s.role === "doctor" ? h("select", { onchange: e => save(s, { doctor_id: e.target.value ? Number(e.target.value) : null }) },
+          h("option", { value: "" }, "Choose"), doctors.map(d => h("option", { value: d.id, selected: d.id === s.doctor_id }, d.name))) : "—"),
+        h("td", {}, (() => { const sh = h("input", { type: "text", maxlength: 40, value: s.shift || "", placeholder: "e.g. 8 am – 4 pm" });
+          return h("div", { class: "acts" }, sh, h("button", { class: "btn sm sec", onclick: () => save(s, { shift: sh.value.trim() || null }) }, "Save")); })()),
+        h("td", {}, h("button", { class: "btn sm " + (s.active ? "danger" : ""), onclick: () => save(s, { active: !s.active }) }, s.active ? "Turn off" : "Turn on")))))))));
+}
+
+/* ---------- staff activity (admin) ---------- */
+const actState = { from: istDate(), to: istDate(), staff: "" };
+const ENTITY = { appointments: "Appointment", patients: "Patient", bills: "Bill", bill_items: "Bill item", staff: "Staff access", doctors: "Doctor", session: "Login", export: "Download", admissions: "Admission", wards: "Ward", beds: "Bed", payments: "Payment", cash_shifts: "Cash shift", expenses: "Expense", leads: "Enquiry", camps: "Health camp", settings: "Setting", attendance: "Attendance", tasks: "Task", campaigns: "Campaign", services: "Price list", doctor_leave: "Doctor leave", doctor_sessions: "Doctor timing" };
+async function viewActivity(page = 0) {
+  if (page === 0) loading("activity");
+  const SIZE = 200, from = actState.from + "T00:00:00+05:30", to = actState.to + "T23:59:59.999+05:30";
+  let q = sb.from("activity_log").select("id,at,staff_id,staff_name,role,action,entity,entity_id,summary", { count: "exact" })
+    .gte("at", from).lte("at", to).order("at", { ascending: false }).order("id", { ascending: false }).range(page * SIZE, page * SIZE + SIZE - 1);
+  if (actState.staff === "web") q = q.is("staff_id", null); else if (actState.staff) q = q.eq("staff_id", actState.staff);
+  const [{ data, error, count }, sumQ, staffQ] = await Promise.all([q, sb.rpc("activity_summary", { p_from: from, p_to: to }), sb.from("staff").select("id,full_name,email").order("full_name")]);
+  if (error || sumQ.error) fail(error || sumQ.error);
+  const rows = data || [], total = count || rows.length, pages = Math.max(1, Math.ceil(total / SIZE));
+  // the same person filter drives both the summary and the detail list
+  const sum = (sumQ.data || []).filter(s => !actState.staff || (s.staff_id || "web") === actState.staff).sort((a, b) => b.total - a.total);
+  const people = [["web", "Website / system"], ...(staffQ.data || []).map(s => [s.id, s.full_name || s.email])];
+  const dIn = key => h("input", { type: "date", value: actState[key], onchange: e => { actState[key] = e.target.value || istDate(); viewActivity(); } });
+  shell("activity", h("div", {}, h("h1", {}, "Staff activity"),
+    h("div", { class: "row" }, h("label", {}, "From", dIn("from")), h("label", {}, "To", dIn("to")),
+      h("label", {}, "Staff", h("select", { onchange: e => { actState.staff = e.target.value; viewActivity(); } }, h("option", { value: "" }, "Everyone"),
+        people.map(([id, n]) => h("option", { value: id, selected: id === actState.staff }, n)))),
+      h("button", { class: "btn sec", disabled: !rows.length, onclick: () => downloadCsv("activity-" + actState.from + "-to-" + actState.to + ".csv", ["When", "Who", "Role", "What", "Record"],
+        rows.map(r => [fmtDT(r.at), r.staff_name, r.role, (ENTITY[r.entity] || r.entity) + ": " + (r.summary || r.action), r.entity_id])) }, "Download CSV")),
+    h("h2", {}, "Summary by person (whole period)"),
+    sum.length ? h("div", { class: "tablewrap" }, h("table", {},
+      h("thead", {}, h("tr", {}, ["Person", "Booked", "Check-ins", "Consults done", "Payments taken", "Check-outs", "All actions", "First \u2013 last action"].map((t, i) => h("th", { class: i > 0 && i < 7 ? "num" : "" }, t)))),
+      h("tbody", {}, sum.map(s => h("tr", {}, h("td", {}, h("b", {}, s.staff_name), h("small", {}, s.role || "")),
+        [s.booked, s.checkin, s.consult, s.paid, s.checkout, s.total].map(v => h("td", { class: "num" }, v)), h("td", {}, fmtDT(s.first_at) + " \u2013 " + fmtDT(s.last_at))))))) : h("div", { class: "card empty" }, "No activity in this period."),
+    h("h2", {}, "Every action, newest first (" + total + ")"),
+    rows.length ? h("div", { class: "tablewrap" }, h("table", {},
+      h("thead", {}, h("tr", {}, ["When", "Who", "What", "Record"].map(t => h("th", {}, t)))),
+      h("tbody", {}, rows.map(r => h("tr", {}, h("td", {}, fmtDT(r.at)), h("td", {}, r.staff_name, h("small", {}, r.role || "")),
+        h("td", {}, (ENTITY[r.entity] || r.entity) + ": " + (r.summary || r.action)), h("td", {}, r.entity_id ? "#" + r.entity_id : "")))))) : null,
+    h("div", { class: "row", style: "margin-top:12px;align-items:center" },
+      h("button", { class: "btn sec sm", disabled: page === 0, onclick: () => viewActivity(page - 1) }, "Newer"),
+      h("span", {}, "Page " + (page + 1) + " of " + pages),
+      h("button", { class: "btn sec sm", disabled: page + 1 >= pages, onclick: () => viewActivity(page + 1) }, "Older"))));
+}
+
+/* ---------- doctors, timings, leave, price list (admin) ---------- */
+async function viewSetup() {
+  loading("setup");
+  const [d, lv, ss, sv, cfg] = await Promise.all([sb.rpc("doctors_admin"), sb.from("doctor_leave").select("*").order("from_date"),
+    sb.from("doctor_sessions").select("*").order("doctor_id").order("weekday").order("start_time"), sb.from("services").select("*").order("name"), sb.from("settings").select("*")]);
+  const [wq, bq] = await Promise.all([sb.from("wards").select("*").order("id"), sb.from("beds").select("*").order("id")]);
+  const wName = h("input", { type: "text", required: true, minlength: 2, maxlength: 60 }), wRate = h("input", { type: "number", min: 0, step: 1, required: true, style: "width:110px" }), wKind = h("select", {}, ["general", "private", "icu"].map(k => h("option", { value: k }, k)));
+  const bWard = h("select", { required: true }, (wq.data || []).map(w => h("option", { value: w.id }, w.name))), bLabel = h("input", { type: "text", required: true, maxlength: 20, placeholder: "e.g. G11", style: "width:110px" });
+  doctors = d.data || doctors;
+  const limit = h("input", { type: "number", min: 0, max: 100, step: 1, value: Number(((cfg.data || []).find(x => x.key === "discount_limit_pct") || {}).value ?? 20), style: "width:90px" });
+  const dn = id => (doctors.find(x => x.id === id) || {}).name || "";
+  const run = async q => { const { error } = await q; if (error) fail(error); else setFlash("Saved."); viewSetup(); };
+  const docSel = () => h("select", { required: true }, h("option", { value: "" }, "Choose doctor"), doctors.map(x => h("option", { value: x.id }, x.name)));
+  const num = v => v === "" ? null : Number(v);
+
+  const live = doctors.filter(x => x.active), gone = doctors.filter(x => !x.active);
+  const specs = [...new Set(doctors.map(x => x.speciality))].sort();
+  // Remove asks once more on the same button, so a slip of the mouse does not hide a doctor
+  const removeBtn = x => { const b = h("button", { class: "btn sm danger", type: "button", style: "margin-left:6px" }, "Remove"); let armed = false, timer;
+    b.onclick = () => { if (!armed) { armed = true; b.textContent = "Tap again to remove"; timer = setTimeout(() => { armed = false; b.textContent = "Remove"; }, 4000); return; }
+      clearTimeout(timer); run(sb.from("doctors").update({ active: false }).eq("id", x.id)); }; return b; };
+  const docRows = live.map(x => {
+    const timing = h("input", { type: "text", value: x.timing || "", maxlength: 80 }), degree = h("input", { type: "text", value: x.qualification || "", maxlength: 120, placeholder: "Degrees" }), fee = h("input", { type: "number", min: 0, step: "1", value: Number(x.fee || 0) });
+    const cap = h("input", { type: "number", min: 1, step: "1", value: x.daily_capacity ?? "", placeholder: "no limit" });
+    const onc = h("input", { type: "checkbox", checked: !!x.on_call });
+    const share = h("input", { type: "number", min: 0, max: 100, step: 1, value: Number(x.payout_pct || 0) });
+    return h("tr", {}, h("td", {}, h("b", {}, x.name), h("small", {}, x.speciality)), h("td", {}, timing, degree), h("td", {}, fee), h("td", {}, share), h("td", {}, cap), h("td", {}, onc),
+      h("td", { style: "white-space:nowrap" }, h("button", { class: "btn sm", onclick: () => run(sb.from("doctors").update({ timing: timing.value.trim(), qualification: degree.value.trim(), fee: Number(fee.value || 0), payout_pct: Number(share.value || 0), daily_capacity: num(cap.value), on_call: onc.checked }).eq("id", x.id)) }, "Save"), removeBtn(x)));
+  });
+  const nName = h("input", { type: "text", required: true, minlength: 3, maxlength: 80, placeholder: "Dr. Full Name" }), nSpec = h("input", { type: "text", required: true, maxlength: 60, placeholder: "Pick or type a new one", list: "specList" });
+  const nDeg = h("input", { type: "text", maxlength: 120, placeholder: "e.g. MBBS, MD" }), nTime = h("input", { type: "text", maxlength: 80, placeholder: "e.g. Mon–Sat: 6–7 pm" }), nFee = h("input", { type: "number", min: 0, step: 1, value: 0, style: "width:110px" });
+  const newDoctor = () => { let name = nName.value.trim().replace(/\s+/g, " "); if (!/^dr\.?\s/i.test(name)) name = "Dr. " + name;
+    const spec = nSpec.value.trim().replace(/\s+/g, " "), match = specs.find(v => v.toLowerCase() === spec.toLowerCase()) || spec;
+    const same = doctors.filter(x => x.speciality === match).map(x => x.sort || 0), all = doctors.map(x => x.sort || 0);
+    // a doctor in an existing speciality sits with that group on the website; a new speciality goes to the end
+    return sb.from("doctors").insert({ name, speciality: match, qualification: nDeg.value.trim(), timing: nTime.value.trim(), fee: Number(nFee.value || 0), sort: same.length ? Math.max(...same) : Math.max(0, ...all) + 10 }); };
+  const lDoc = docSel(), lFrom = h("input", { type: "date", required: true, min: istDate() }), lTo = h("input", { type: "date", required: true, min: istDate() }), lNote = h("input", { type: "text", maxlength: 120 });
+  const sDoc = docSel(), sDay = h("select", {}, DAYS.map((t, i) => h("option", { value: i }, t))), sFrom = h("input", { type: "time", required: true }), sTo = h("input", { type: "time", required: true }), sLen = h("input", { type: "number", min: 5, max: 120, step: 5, value: 15, required: true, style: "width:90px" });
+  const vName = h("input", { type: "text", required: true, maxlength: 120, placeholder: "Service name" }), vRate = h("input", { type: "number", min: 0, step: "1", required: true, style: "width:110px" });
+  const sub = fn => ev => { ev.preventDefault(); run(fn()); };
+
+  shell("setup", h("div", {}, h("h1", {}, "Doctors & prices"),
+    h("h2", {}, "Doctors"),
+    h("div", { class: "card", style: "margin-bottom:16px" }, h("h3", { style: "margin:0 0 4px" }, "Add a doctor"),
+      h("p", { style: "color:var(--muted);margin:0 0 10px" }, "The doctor shows on the website and in booking as soon as you add them."),
+      h("form", { class: "row", onsubmit: sub(newDoctor) },
+        h("label", {}, "Name", nName), h("label", {}, "Speciality", nSpec), h("datalist", { id: "specList" }, specs.map(v => h("option", { value: v }))),
+        h("label", {}, "Degrees", nDeg), h("label", {}, "Timing", nTime), h("label", {}, "Fee (₹)", nFee), h("button", { class: "btn" }, "Add doctor"))),
+    h("p", { style: "color:var(--muted)" }, "Fee is added to every new bill for that doctor. Daily limit stops bookings once the day is full. Remove hides a doctor from the website and from booking; their past appointments and bills are kept."),
+    h("div", { class: "tablewrap" }, h("table", {}, h("thead", {}, h("tr", {}, ["Doctor", "Timing and degrees shown on website", "Fee (₹)", "Payout share %", "Daily limit", "On call", ""].map(t => h("th", {}, t)))), h("tbody", {}, docRows))),
+    gone.length ? h("div", { style: "margin-top:14px" }, h("h3", { style: "margin:0 0 4px" }, "Removed doctors (" + gone.length + ")"),
+      h("p", { style: "color:var(--muted);margin:0 0 8px" }, "Not shown on the website. Add one back at any time."),
+      h("div", { class: "tablewrap" }, h("table", { style: "min-width:0" }, h("tbody", {}, gone.map(x => h("tr", {}, h("td", {}, h("b", {}, x.name), h("small", {}, x.speciality)),
+        h("td", {}, h("button", { class: "btn sm sec", type: "button", onclick: () => run(sb.from("doctors").update({ active: true }).eq("id", x.id)) }, "Add back")))))))) : null,
+
+    h("h2", {}, "Sitting days"),
+    h("p", { style: "color:var(--muted)" }, "If a doctor has sitting days here, patients pick a fixed time slot and bookings on other days are refused. Leave it empty to allow any day and any time."),
+    (ss.data || []).length ? h("div", { class: "tablewrap" }, h("table", { style: "min-width:0" }, h("tbody", {}, ss.data.map(x => h("tr", {}, h("td", {}, dn(x.doctor_id)), h("td", {}, DAYS[x.weekday]), h("td", {}, x.start_time.slice(0, 5) + " – " + x.end_time.slice(0, 5) + " · " + (x.slot_minutes || 15) + " min per patient"),
+      h("td", {}, h("button", { class: "btn sm danger", onclick: () => run(sb.from("doctor_sessions").delete().eq("id", x.id)) }, "Remove"))))))) : null,
+    h("form", { class: "row", style: "margin-top:12px", onsubmit: sub(() => sb.from("doctor_sessions").insert({ doctor_id: Number(sDoc.value), weekday: Number(sDay.value), start_time: sFrom.value, end_time: sTo.value, slot_minutes: Number(sLen.value || 15) })) },
+      h("label", {}, "Doctor", sDoc), h("label", {}, "Day", sDay), h("label", {}, "From", sFrom), h("label", {}, "To", sTo), h("label", {}, "Minutes per patient", sLen), h("button", { class: "btn sec" }, "Add sitting")),
+
+    h("h2", {}, "Leave"),
+    (lv.data || []).length ? h("div", { class: "tablewrap" }, h("table", { style: "min-width:0" }, h("tbody", {}, lv.data.map(x => h("tr", {}, h("td", {}, dn(x.doctor_id)), h("td", {}, fmtDay(x.from_date) + " – " + fmtDay(x.to_date)), h("td", {}, x.note || ""),
+      h("td", {}, h("button", { class: "btn sm danger", onclick: () => run(sb.from("doctor_leave").delete().eq("id", x.id)) }, "Remove"))))))) : null,
+    h("form", { class: "row", style: "margin-top:12px", onsubmit: sub(() => sb.from("doctor_leave").insert({ doctor_id: Number(lDoc.value), from_date: lFrom.value, to_date: lTo.value, note: lNote.value.trim() || null })) },
+      h("label", {}, "Doctor", lDoc), h("label", {}, "From", lFrom), h("label", {}, "To", lTo), h("label", {}, "Note", lNote), h("button", { class: "btn sec" }, "Add leave")),
+
+    h("h2", {}, "Wards and beds"),
+    h("p", { style: "color:var(--muted)" }, "These wards, bed counts and rates were filled in as a starting guess. Change them to match the hospital."),
+    h("div", { class: "tablewrap" }, h("table", { style: "min-width:0" }, h("thead", {}, h("tr", {}, ["Ward", "Beds", "Rate per day (₹)", "Active", ""].map(t => h("th", {}, t)))),
+      h("tbody", {}, (wq.data || []).map(w => { const r = h("input", { type: "number", min: 0, step: 1, value: Number(w.daily_rate) }), a = h("input", { type: "checkbox", checked: !!w.active });
+        return h("tr", {}, h("td", {}, h("b", {}, w.name), h("small", {}, w.kind)), h("td", {}, (bq.data || []).filter(b => b.ward_id === w.id && b.active).map(b => b.label).join(", ") || "—"), h("td", {}, r), h("td", {}, a),
+          h("td", {}, h("button", { class: "btn sm", onclick: () => run(sb.from("wards").update({ daily_rate: Number(r.value || 0), active: a.checked }).eq("id", w.id)) }, "Save"))); })))),
+    h("form", { class: "row", style: "margin-top:12px", onsubmit: sub(() => sb.from("beds").insert({ ward_id: Number(bWard.value), label: bLabel.value.trim() })) },
+      h("label", {}, "Add a bed to", bWard), h("label", {}, "Bed name", bLabel), h("button", { class: "btn sec" }, "Add bed")),
+    h("form", { class: "row", onsubmit: sub(() => sb.from("wards").insert({ name: wName.value.trim(), kind: wKind.value, daily_rate: Number(wRate.value || 0) })) },
+      h("label", {}, "Add a ward", wName), h("label", {}, "Type", wKind), h("label", {}, "Rate per day", wRate), h("button", { class: "btn sec" }, "Add ward")),
+    h("h2", {}, "Discount limit"),
+    h("div", { class: "row" }, h("label", {}, "Staff can give a discount up to (% of bill)", limit),
+      h("button", { class: "btn sec", onclick: () => run(sb.from("settings").update({ value: Number(limit.value || 0) }).eq("key", "discount_limit_pct")) }, "Save"),
+      h("span", { style: "align-self:center;color:var(--muted)" }, "A bigger discount needs an admin.")),
+    h("h2", {}, "Price list"),
+    h("div", { class: "tablewrap" }, h("table", { style: "min-width:0" }, h("thead", {}, h("tr", {}, ["Service", "Rate (₹)", "Active", ""].map(t => h("th", {}, t)))),
+      h("tbody", {}, (sv.data || []).map(x => { const r = h("input", { type: "number", min: 0, step: "1", value: Number(x.rate) }), a = h("input", { type: "checkbox", checked: !!x.active });
+        return h("tr", {}, h("td", {}, x.name), h("td", {}, r), h("td", {}, a), h("td", {}, h("button", { class: "btn sm", onclick: () => run(sb.from("services").update({ rate: Number(r.value || 0), active: a.checked }).eq("id", x.id)) }, "Save"))); })))),
+    h("form", { class: "row", style: "margin-top:12px", onsubmit: sub(() => sb.from("services").insert({ name: vName.value.trim(), rate: Number(vRate.value || 0) })) },
+      h("label", {}, "Add a service", vName), h("label", {}, "Rate", vRate), h("button", { class: "btn sec" }, "Add service"))));
+}
+
+/* ---------- time slot field: a list of free slots when the doctor has fixed slots, free text otherwise ---------- */
+const fmtSlot = t => { const [hh, mm] = t.split(":").map(Number); return ((hh % 12) || 12) + ":" + String(mm).padStart(2, "0") + (hh < 12 ? " am" : " pm"); };
+function slotField(getDoc, getDate, textInput, current) {
+  const sel = h("select", { required: true }), wrap = h("span", {}, textInput);
+  let mode = "text";
+  async function load() {
+    const d = Number(getDoc()), dt = getDate();
+    let data = null;
+    if (d && dt) data = (await sb.rpc("doctor_slots", { p_doctor: d, p_date: dt })).data;
+    if (data && data.length) {
+      mode = "slot";
+      sel.replaceChildren(h("option", { value: "" }, "Choose time"), ...data.map(x => {
+        const mineNow = current && x.slot === current;
+        return h("option", { value: x.slot, disabled: !x.free && !mineNow, selected: mineNow }, fmtSlot(x.slot) + (x.free || mineNow ? "" : " (taken)"));
+      }));
+      wrap.replaceChildren(sel);
+    } else { mode = "text"; wrap.replaceChildren(textInput); }
+  }
+  return { el: wrap, load, get: () => mode === "slot" ? { slot_time: sel.value || null, appt_time: null } : { slot_time: null, appt_time: textInput.value.trim() || null } };
+}
+
+/* ---------- my day & team: attendance, shift, tasks ---------- */
+const teamState = { date: istDate() };
+async function viewTeam() {
+  loading("team");
+  const today = istDate(), admin = me.role === "admin", none = Promise.resolve({ data: [] });
+  const [mine, tasksQ, attQ, staffQ] = await Promise.all([
+    sb.from("attendance").select("*").eq("staff_id", me.id).eq("work_date", today).maybeSingle(),
+    sb.from("tasks").select("*").order("status", { ascending: false }).order("id", { ascending: false }).limit(200),
+    admin ? sb.from("attendance").select("*").eq("work_date", teamState.date) : none,
+    admin ? sb.from("staff").select("id,full_name,email,role,shift,active").order("full_name") : none]);
+  const att = mine.data, tasks = tasksQ.data || [], staff = (staffQ.data || []).filter(s => s.active && s.role !== "pending");
+  const who = id => { const s = (staffQ.data || []).find(x => x.id === id); return s ? (s.full_name || s.email) : "Me"; };
+  const call = async fn => { const { error } = await fn(); if (error) fail(error); viewTeam(); };
+  const hours = a => a && a.out_at ? ((new Date(a.out_at) - new Date(a.in_at)) / 36e5).toFixed(1) + " h" : "";
+  const taskRow = t => h("tr", {}, h("td", {}, h("b", {}, t.title), t.details && h("small", {}, t.details)),
+    admin && h("td", {}, who(t.assigned_to)), h("td", {}, t.due_date ? fmtDay(t.due_date) : "—"),
+    h("td", {}, h("span", { class: "badge " + (t.status === "done" ? "s-paid" : "s-unpaid") }, t.status === "done" ? "Done" : "Open"), t.done_at && h("small", {}, fmtDT(t.done_at))),
+    h("td", {}, (t.assigned_to === me.id || admin) && h("button", { class: "btn sm sec", onclick: () => call(() => sb.from("tasks").update({ status: t.status === "done" ? "open" : "done" }).eq("id", t.id)) }, t.status === "done" ? "Reopen" : "Mark done")));
+  const myTasks = tasks.filter(t => t.assigned_to === me.id);
+
+  const tTitle = h("input", { type: "text", required: true, maxlength: 160, style: "min-width:260px" }), tDue = h("input", { type: "date", min: today });
+  const tWho = h("select", { required: true }, h("option", { value: "" }, "Choose person"), staff.map(s => h("option", { value: s.id }, (s.full_name || s.email) + " · " + s.role)));
+  const tDet = h("input", { type: "text", maxlength: 600, style: "min-width:260px" });
+  const byStaff = new Map((attQ.data || []).map(a => [a.staff_id, a]));
+
+  shell("team", h("div", {}, h("h1", {}, "My day"),
+    h("div", { class: "card row", style: "align-items:center" },
+      h("span", {}, "Attendance today: ", h("b", {}, !att ? "Not marked" : att.out_at ? "In " + fmtTime(att.in_at) + " – Out " + fmtTime(att.out_at) + " (" + hours(att) + ")" : "In since " + fmtTime(att.in_at))),
+      !att && h("button", { class: "btn", onclick: () => call(() => sb.rpc("clock_in")) }, "Mark me in"),
+      att && !att.out_at && h("button", { class: "btn sec", onclick: () => call(() => sb.rpc("clock_out")) }, "Mark me out"),
+      me.shift && h("span", { style: "margin-left:auto;color:var(--muted)" }, "Shift: " + me.shift)),
+    h("h2", {}, "My tasks"),
+    myTasks.length ? h("div", { class: "tablewrap" }, h("table", { style: "min-width:0" }, h("tbody", {}, myTasks.map(taskRow)))) : h("div", { class: "card empty" }, "No tasks for you."),
+
+    admin && h("div", {},
+      h("h1", { style: "margin-top:28px" }, "Team"),
+      h("div", { class: "row" }, h("label", {}, "Attendance for", h("input", { type: "date", value: teamState.date, max: today, onchange: e => { teamState.date = e.target.value || today; viewTeam(); } })),
+        h("button", { class: "btn sec", onclick: () => downloadCsv("attendance-" + teamState.date + ".csv", ["Name", "Role", "Shift", "In", "Out", "Hours"],
+          staff.map(s => { const a = byStaff.get(s.id); return [s.full_name || s.email, s.role, s.shift, a ? fmtTime(a.in_at) : "", a && a.out_at ? fmtTime(a.out_at) : "", hours(a)]; })) }, "Download CSV")),
+      h("div", { class: "tablewrap" }, h("table", { style: "min-width:0" },
+        h("thead", {}, h("tr", {}, ["Name", "Shift", "In", "Out", "Hours"].map(t => h("th", {}, t)))),
+        h("tbody", {}, staff.map(s => { const a = byStaff.get(s.id); return h("tr", {}, h("td", {}, h("b", {}, s.full_name || s.email), h("small", {}, s.role)), h("td", {}, s.shift || "—"),
+          h("td", {}, a ? fmtTime(a.in_at) : h("span", { class: "late" }, "Not marked")), h("td", {}, a && a.out_at ? fmtTime(a.out_at) : "—"), h("td", {}, hours(a) || "—")); })))),
+      h("h2", {}, "All tasks"),
+      tasks.length ? h("div", { class: "tablewrap" }, h("table", { style: "min-width:0" },
+        h("thead", {}, h("tr", {}, ["Task", "Given to", "Due", "Status", ""].map(t => h("th", {}, t)))), h("tbody", {}, tasks.map(taskRow)))) : h("div", { class: "card empty" }, "No tasks yet."),
+      h("form", { class: "row", style: "margin-top:12px", onsubmit: ev => { ev.preventDefault(); call(() => sb.from("tasks").insert({ title: tTitle.value.trim(), details: tDet.value.trim() || null, assigned_to: tWho.value, due_date: tDue.value || null })); } },
+        h("label", {}, "New task", tTitle), h("label", {}, "Give to", tWho), h("label", {}, "Due", tDue), h("label", {}, "Details", tDet), h("button", { class: "btn" }, "Give task")))));
+}
+
+/* ---------- marketing: numbers only, plus campaign spend and cost per visit ---------- */
+const mkState = { from: istDate(new Date(Date.now() - 29 * 864e5)), to: istDate() };
+async function viewMarketing() {
+  loading("marketing");
+  const [chQ, srcQ, campQ] = await Promise.all([sb.rpc("marketing_channels", { p_from: mkState.from, p_to: mkState.to }),
+    sb.rpc("marketing_summary", { p_from: mkState.from, p_to: mkState.to }), sb.from("campaigns").select("*").order("from_date", { ascending: false })]);
+  if (chQ.error || srcQ.error) fail(chQ.error || srcQ.error);
+  const ch = (chQ.data || []).sort((a, b) => b.bookings - a.bookings), src = srcQ.data || [], camps = campQ.data || [];
+  const tot = k => ch.reduce((t, r) => t + Number(r[k] || 0), 0);
+  const bySrc = {}; src.forEach(r => { const s = bySrc[r.source] || (bySrc[r.source] = { b: 0, v: 0, c: 0 }); s.b += Number(r.bookings); s.v += Number(r.visits); s.c += Number(r.cancelled); });
+  const SRC = { website: "Website form", phone: "Phone call", walk_in: "Walk-in" };
+  const visits = tot("visits"), spend = tot("spend");
+  const run = async fn => { const { error } = await fn(); if (error) fail(error); else setFlash("Saved."); viewMarketing(); };
+  const dIn = key => h("input", { type: "date", value: mkState[key], onchange: e => { mkState[key] = e.target.value || istDate(); viewMarketing(); } });
+  const cName = h("input", { type: "text", required: true, maxlength: 80, placeholder: "e.g. Google search ads" }), cSpend = h("input", { type: "number", min: 0, step: "1", required: true, style: "width:120px" });
+  const cCh = h("select", { required: true }, Object.entries(HEARD).map(([v, t]) => h("option", { value: v }, t)));
+  const cFrom = h("input", { type: "date", required: true }), cTo = h("input", { type: "date", required: true });
+
+  shell("marketing", h("div", {}, h("h1", {}, "Marketing numbers"),
+    h("div", { class: "row" }, h("label", {}, "From", dIn("from")), h("label", {}, "To", dIn("to")),
+      h("button", { class: "btn sec", disabled: !ch.length, onclick: () => downloadCsv("marketing-" + mkState.from + "-to-" + mkState.to + ".csv", ["Channel", "Bookings", "Came to hospital", "Spend", "Cost per visit"],
+        ch.map(r => [HEARD[r.channel] || "Not asked", r.bookings, r.visits, r.spend, r.cost_per_visit])) }, "Download CSV")),
+    h("div", { class: "stats" }, [["Bookings", tot("bookings")], ["Came to hospital", visits], ["Spend", rs(spend)], ["Cost per visit", visits && spend ? rs(spend / visits) : "—"]].map(([l, v]) => h("div", { class: "stat" }, h("b", {}, v), h("span", {}, l)))),
+    h("h2", {}, "Where patients heard about us"),
+    ch.length ? h("div", { class: "tablewrap" }, h("table", { style: "min-width:0" },
+      h("thead", {}, h("tr", {}, ["Channel", "Enquiries", "Bookings", "Came to hospital", "Spend", "Cost per visit"].map((t, i) => h("th", { class: i ? "num" : "" }, t)))),
+      h("tbody", {}, ch.map(r => h("tr", {}, h("td", {}, HEARD[r.channel] || "Not asked"), h("td", { class: "num" }, r.enquiries || 0), h("td", { class: "num" }, r.bookings), h("td", { class: "num" }, r.visits),
+        h("td", { class: "num" }, Number(r.spend) ? rs(r.spend) : "—"), h("td", { class: "num" }, r.cost_per_visit != null ? rs(r.cost_per_visit) : "—")))))) : h("div", { class: "card empty" }, "No bookings in this period."),
+    h("h2", {}, "How they booked"),
+    h("div", { class: "tablewrap" }, h("table", { style: "min-width:0" },
+      h("thead", {}, h("tr", {}, ["Booked by", "Bookings", "Came to hospital", "Cancelled / no show"].map((t, i) => h("th", { class: i ? "num" : "" }, t)))),
+      h("tbody", {}, Object.entries(bySrc).map(([k, v]) => h("tr", {}, h("td", {}, SRC[k] || k), h("td", { class: "num" }, v.b), h("td", { class: "num" }, v.v), h("td", { class: "num" }, v.c)))))),
+    h("h2", {}, "Campaign spend"),
+    h("p", { style: "color:var(--muted)" }, "Enter what was spent on each campaign. The spend is spread evenly over its dates, and cost per visit is worked out from it."),
+    camps.length ? h("div", { class: "tablewrap" }, h("table", { style: "min-width:0" },
+      h("thead", {}, h("tr", {}, ["Campaign", "Channel", "Dates", "Spend", ""].map(t => h("th", {}, t)))),
+      h("tbody", {}, camps.map(c => h("tr", {}, h("td", {}, c.name), h("td", {}, HEARD[c.channel] || c.channel), h("td", {}, fmtDay(c.from_date) + " – " + fmtDay(c.to_date)), h("td", {}, rs(c.spend)),
+        h("td", {}, h("button", { class: "btn sm danger", onclick: () => run(() => sb.from("campaigns").delete().eq("id", c.id)) }, "Remove"))))))) : null,
+    h("form", { class: "row", style: "margin-top:12px", onsubmit: ev => { ev.preventDefault(); run(() => sb.from("campaigns").insert({ name: cName.value.trim(), channel: cCh.value, spend: Number(cSpend.value || 0), from_date: cFrom.value, to_date: cTo.value })); } },
+      h("label", {}, "Campaign", cName), h("label", {}, "Channel", cCh), h("label", {}, "Spend (₹)", cSpend), h("label", {}, "From", cFrom), h("label", {}, "To", cTo), h("button", { class: "btn" }, "Add campaign"))));
+}
+
+boot();
+</script>
+</body>
+</html>

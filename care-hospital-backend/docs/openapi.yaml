@@ -1,0 +1,160 @@
+openapi: 3.0.3
+info:
+  title: Care Multispeciality Hospital server functions
+  version: "2.0"
+  description: >
+    Supabase Edge Functions. Base address is https://PROJECT-REF.supabase.co/functions/v1.
+    Every reply is JSON: {success, message, data} or {success:false, message, error:{code}}.
+    Send the project's public key in the apikey header. Calls made for a signed-in person also
+    send their session token as "Authorization: Bearer TOKEN"; other calls send the public key there.
+    The rest of the API is database functions called through the Supabase client; see BACKEND.md.
+servers:
+  - url: https://PROJECT-REF.supabase.co/functions/v1
+components:
+  securitySchemes:
+    apiKey: { type: apiKey, in: header, name: apikey }
+    bearer: { type: http, scheme: bearer }
+    razorpaySignature: { type: apiKey, in: header, name: x-razorpay-signature }
+  schemas:
+    Ok:
+      type: object
+      required: [success, message, data]
+      properties: { success: { type: boolean, example: true }, message: { type: string }, data: { type: object } }
+    Error:
+      type: object
+      required: [success, message, error]
+      properties:
+        success: { type: boolean, example: false }
+        message: { type: string, example: Selected appointment slot is no longer available }
+        error: { type: object, properties: { code: { type: string, example: REQUEST_REFUSED } } }
+  responses:
+    Bad: { description: Request refused or not valid, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Limited: { description: Too many requests, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+security: [{ apiKey: [], bearer: [] }]
+paths:
+  /razorpay-order:
+    post:
+      summary: Create a Razorpay order for an appointment's consultation fee
+      description: The amount is read from the database. Limit 10 per visitor per 10 minutes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                  description: Signed-in patient, own appointment
+                  required: [appointment_id]
+                  properties: { appointment_id: { type: integer } }
+                - type: object
+                  description: Guest, using the booking reference and the mobile number used to book
+                  required: [ref, phone]
+                  properties: { ref: { type: string, example: CMH261201-4F9A2C }, phone: { type: string } }
+      responses:
+        "200":
+          description: Order created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Ok"
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          key_id: { type: string, description: Razorpay public key id }
+                          order_id: { type: string }
+                          amount: { type: integer, description: paise }
+                          currency: { type: string, example: INR }
+                          ref: { type: string }
+                          doctor: { type: string }
+                          prefill: { type: object }
+        "400": { $ref: "#/components/responses/Bad" }
+        "401": { $ref: "#/components/responses/Bad" }
+        "429": { $ref: "#/components/responses/Limited" }
+        "503": { description: Razorpay keys not set, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  /razorpay-verify:
+    post:
+      summary: Confirm a payment after Razorpay Checkout
+      description: Checks the signature and reads the payment back from Razorpay. Safe to repeat.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [razorpay_order_id, razorpay_payment_id, razorpay_signature]
+              properties:
+                razorpay_order_id: { type: string }
+                razorpay_payment_id: { type: string }
+                razorpay_signature: { type: string }
+      responses:
+        "200": { description: Paid, content: { application/json: { schema: { $ref: "#/components/schemas/Ok" } } } }
+        "202": { description: Authorised, waiting for capture; the webhook finishes it, content: { application/json: { schema: { $ref: "#/components/schemas/Ok" } } } }
+        "400": { $ref: "#/components/responses/Bad" }
+        "429": { $ref: "#/components/responses/Limited" }
+  /razorpay-webhook:
+    post:
+      summary: Razorpay calls this (payment.captured, payment.failed, order.paid, refund.*)
+      security: [{ razorpaySignature: [] }]
+      description: Signature over the raw body. Each x-razorpay-event-id is handled once.
+      responses:
+        "200": { description: Handled, or a repeat that was ignored }
+        "400": { description: Bad signature or missing event id }
+        "500": { description: Could not be handled; Razorpay will retry }
+  /razorpay-refund:
+    post:
+      summary: Refund all or part of an online payment (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [online_id, amount]
+              properties:
+                online_id: { type: integer }
+                amount: { type: number, description: rupees }
+                note: { type: string, maxLength: 200 }
+      responses:
+        "200": { description: Refund sent and recorded, content: { application/json: { schema: { $ref: "#/components/schemas/Ok" } } } }
+        "202": { description: Refund sent; record will follow from the webhook, content: { application/json: { schema: { $ref: "#/components/schemas/Ok" } } } }
+        "400": { $ref: "#/components/responses/Bad" }
+        "401": { $ref: "#/components/responses/Bad" }
+  /chatbot:
+    post:
+      summary: Ask the website assistant a question
+      description: Limit 20 per visitor per 10 minutes. Nothing typed is stored.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                message: { type: string, minLength: 1, maxLength: 500 }
+                lang: { type: string, enum: [en, hi, mr] }
+                history:
+                  type: array
+                  maxItems: 12
+                  items: { type: object, properties: { role: { type: string, enum: [user, assistant] }, content: { type: string } } }
+      responses:
+        "200":
+          description: Reply
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Ok"
+                  - properties: { data: { type: object, properties: { reply: { type: string }, emergency: { type: boolean } } } }
+        "400": { $ref: "#/components/responses/Bad" }
+        "429": { $ref: "#/components/responses/Limited" }
+  /send-notifications:
+    post:
+      summary: Send queued messages (scheduler only)
+      security: [{ bearer: [] }]
+      description: Bearer value is CRON_SECRET. Add ?reminders=1 to queue tomorrow's reminders first.
+      responses:
+        "200": { description: Counts of reminders queued, messages sent and failed }
+        "403": { description: Wrong or missing scheduler secret }
