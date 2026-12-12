@@ -199,6 +199,10 @@ function DoctorSheet({ doctor, layoutId, onClose, canBook, onBook }) {
 }
 
 export default function Doctors({ doctors, specs, active, setActive, canBook, onBook }) {
+  /* Order of the big speciality card: Gynecology first, then every speciality that has a doctor photo,
+     then the rest (the filter chips below keep their own order). */
+  const hasPhoto = n => doctors.some(d => d.speciality === n && doctorPhoto(d.name));
+  const showOrder = [...specs.filter(n => n === "Gynecology"), ...specs.filter(n => n !== "Gynecology" && hasPhoto(n)), ...specs.filter(n => n !== "Gynecology" && !hasPhoto(n))];
   const { t } = useLang();
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(null);                      // doctor whose detail sheet is showing
@@ -210,7 +214,7 @@ export default function Doctors({ doctors, specs, active, setActive, canBook, on
   return (
     <section id="doctors" className="has-deco"><Deco layout={0} id="doctors" /><div className="wrap">
       <Heading title={t("Find your doctor")} lead={t("Choose a speciality to see the consultants and their OPD timings.")} />
-      <SpecShowcase names={specs} doctors={doctors} index={index} setIndex={setIndex} onFind={find} onBook={onBook} canBook={canBook} onPerson={doctor => setOpen({ doctor, id: undefined })} />
+      <SpecShowcase names={showOrder} doctors={doctors} index={index} setIndex={setIndex} onFind={find} onBook={onBook} canBook={canBook} onPerson={doctor => setOpen({ doctor, id: undefined })} />
       <div className="doc-search" role="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
         <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={t("Search doctor or speciality")} aria-label={t("Search doctor or speciality")} autoComplete="off" enterKeyHint="search" />
