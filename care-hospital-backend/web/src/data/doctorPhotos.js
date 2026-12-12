@@ -15,6 +15,7 @@ const PHOTOS = [
   { match: ["aslam", "khan"], src: "/img/doctors/aslam-khan.jpg", focus: "50% 30%", cut: "/img/doctors/aslam-khan-cut.webp", zoom: 1 },
   { match: ["sachet", "chandak"], src: "/img/doctors/sachet-chandak.jpg", focus: "50% 30%", cut: "/img/doctors/sachet-chandak-cut.webp", zoom: 1 },
   { match: ["amey", "adate"], src: "/img/doctors/amey-adate.jpg", focus: "50% 30%", cut: "/img/doctors/amey-adate-cut.webp", zoom: 1 },
+  { match: ["vijaya"], src: "/img/doctors/vijaya.jpg", focus: "50% 30%", cut: "/img/doctors/vijaya-cut.webp", zoom: 1 },
 ];
 
 /** The photo entry for a doctor name, or null when the hospital has not supplied one. */
