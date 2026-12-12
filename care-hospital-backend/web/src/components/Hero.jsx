@@ -97,8 +97,6 @@ export default function Hero({ specCount, docCount }) {
             <div className="hero-media" aria-hidden="true">
               <video ref={videoRef} muted loop playsInline preload="none" tabIndex={-1} disablePictureInPicture disableRemotePlayback />
             </div>
-            <a className="chip-float c1" href={TEL}><i className="sos-dot" aria-hidden="true" /><span><b>{t("Open 24 hours")}</b><small>80979 96418</small></span></a>
-            <a className="chip-float c2" href="#doctors"><span><b>{t("Mon–Sat")}</b><small>{t("Daily OPD")}</small></span></a>
           </motion.div>
         )}
         <img className="hero-pic" src="img/building.jpg" width="1184" height="794" alt="Care Multispeciality Hospital building in Chirag Nagar, Ghatkopar West, with the 24x7 emergency service sign" />
