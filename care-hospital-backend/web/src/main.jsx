@@ -8,6 +8,7 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/noto-sans-devanagari";
 import "@fontsource-variable/playfair-display";       // hospital name in the header
 import "./styles/site.css";
+import "./styles/white.css";
 import { LangProvider } from "./lib/i18n.jsx";
 import { sb } from "./lib/config.js";
 import { DOCTORS } from "./data/doctors.js";
@@ -16,6 +17,9 @@ import Hero from "./components/Hero.jsx";
 import Ticker from "./components/Ticker.jsx";
 import Doctors from "./components/Doctors.jsx";
 import Booking from "./components/Booking.jsx";
+import OurDoctors from "./components/OurDoctors.jsx";
+import DoctorProfile from "./components/DoctorProfile.jsx";
+import { goHome, slugOf, useDoctorSlug } from "./lib/route.js";
 import { Contact, Facilities, Footer, Why } from "./components/Sections.jsx";
 import Chat from "./components/Chat.jsx";
 
@@ -40,28 +44,40 @@ function App() {
   }, []);
   const specs = useMemo(() => [...new Set(doctors.map(d => d.speciality))], [doctors]);
   useEffect(() => { if (active !== "All" && !specs.includes(active)) setActive("All"); }, [specs, active]);
+  const slug = useDoctorSlug();
+  const current = slug ? doctors.find(d => slugOf(d.name) === slug) : null;     // the doctor page being shown, if any
   const book = name => {
     setPreset({ name, at: Date.now() });
+    if (current) { goHome("book"); return; }
     const n = document.getElementById("book"); if (n) n.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+  /* On a doctor page the menu links (#book, #contact ...) take the visitor back to the home page first. */
+  const leaveFor = e => {
+    if (!current) return;
+    const a = e.target.closest && e.target.closest("a[href^='#']"); if (!a) return;
+    const id = a.getAttribute("href").slice(1); if (!id || id.startsWith("/")) return;
+    e.preventDefault(); goHome(id === "top" ? "" : id);
+  };
   return (
-    <>
+    <div onClickCapture={leaveFor}>
       <ProgressBar />
       <TopBar />
       <Header live={live} />
+      {current ? <main id="top"><DoctorProfile doctor={current} doctors={doctors} canBook={live} onBook={book} /></main> : (
       <main id="top">
         <Hero specCount={specs.length} docCount={doctors.length} />
         <Ticker names={specs} />
         <Doctors doctors={doctors} specs={specs} active={active} setActive={setActive} canBook={live} onBook={book} />
+        <OurDoctors doctors={doctors} canBook={live} onBook={book} />
         <Facilities />
         {live ? <Booking doctors={doctors} preset={preset} /> : null}
         <Why />
         <Contact />
-      </main>
+      </main>)}
       <Footer />
       <ToTop />
       <Chat />
-    </>
+    </div>
   );
 }
 

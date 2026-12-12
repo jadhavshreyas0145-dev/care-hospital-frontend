@@ -168,7 +168,12 @@ function BookForm({ doctors, preset }) {
   const [busy, setBusy] = useState(false), [result, setResult] = useState(null), [burst, setBurst] = useState(0);
   const specs = useMemo(() => [...new Set(doctors.map(d => d.speciality))], [doctors]);
 
-  useEffect(() => { if (preset && preset.name && specs.includes(preset.name)) { setSpec(preset.name); setDoctorId(""); } }, [preset, specs]);
+  useEffect(() => {
+    if (!preset || !preset.name) return;
+    const one = doctors.find(d => d.name === preset.name);                       // a single doctor was chosen (doctor page / Meet our doctors)
+    if (one) { setSpec(one.speciality); setDoctorId(one.id !== undefined ? String(one.id) : ""); }
+    else if (specs.includes(preset.name)) { setSpec(preset.name); setDoctorId(""); }
+  }, [preset, specs, doctors]);
   useEffect(() => {                                           // time slots for the chosen doctor and day, when that doctor has fixed slots
     let live = true; setSlots(null); setSlot("");
     if (!doctorId || !date) return undefined;

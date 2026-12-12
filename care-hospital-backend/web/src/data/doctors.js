@@ -7,6 +7,7 @@ export const DOCTORS = [
  [ "General Surgery", "Dr. Suyog Shetye", "MBBS, MS (Gen. Surgery), FICS, FIAGES", "Mon, Tue & Thu: 7–8 pm"],
  [ "General Surgery", "Dr. Swapnadeep S. Thale", "MBBS, MS (General Surgery); laparoscopic surgeon", "Mon–Sat: 4:30–6 pm; Tue: 1–2 pm"],
  [ "Gynecology", "Dr. Disha Jain", "MBBS, MS (OBGY), DNB (OBGY); laparoscopy surgeon", "Mon–Sat: 3–5 pm"],
+ [ "Gynecology", "Dr. Vijaya", "MBBS, DGO", "Mon–Sat: 11 am–1 pm"],
  [ "Gynecology", "Dr. Vinit R. Dhadke", "MS (Obstetrics & Gynecology), FMAS; laparoscopy surgeon", "2–3 pm by appointment"],
  [ "Dermatology", "Dr. Snehal Hadawale", "Skin, aesthetics & trichology", "Mon–Sat: 2–3 pm by appointment"],
  [ "Orthopedic Surgery", "Dr. Swapnil Tambe", "Orthopedic surgeon", "Mon–Sat: 9:30–10:30 pm"],
