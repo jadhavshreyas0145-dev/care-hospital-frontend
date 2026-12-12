@@ -5,6 +5,7 @@ import { Heading, PressButton, PressLink, SPRING, VIEW, usePopup } from "../lib/
 import { DOC_ILL, SPEC_ICON, SPEC_INFO } from "../data/specialities.js";
 import { TEL } from "../lib/config.js";
 import { doctorPhoto, pairPhoto } from "../data/doctorPhotos.js";
+import { profileHref } from "../lib/route.js";
 import Deco from "./Deco.jsx";
 import DoctorCarousel from "./DoctorCarousel.jsx";
 
@@ -189,7 +190,8 @@ function DoctorSheet({ doctor, layoutId, onClose, canBook, onBook }) {
           {(SPEC_INFO[doctor.speciality] || [])[1] ? <p>{t(SPEC_INFO[doctor.speciality][1])}</p> : null}
           <p className="sheet-note">{t("Please call and confirm the consultant's availability and timing before you visit.")}</p>
           <div className="sheet-actions">
-            <PressLink className="btn btn-primary" href={TEL}>{t("Call to book")}</PressLink>
+            <PressLink className="btn btn-primary" href={profileHref(doctor.name)} onClick={onClose}>{t("View profile")}</PressLink>
+            <PressLink className="btn btn-line" href={TEL}>{t("Call to book")}</PressLink>
             {canBook ? <PressButton className="btn btn-line" type="button" onClick={() => { onClose(); onBook(doctor.speciality); }}>{t("Book appointment")}</PressButton> : null}
           </div>
         </motion.div>
