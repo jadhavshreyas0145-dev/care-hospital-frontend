@@ -26,9 +26,7 @@ export function doctorPhoto(name) {
 
 /* One photo of two doctors together, supplied by the hospital. It is used wherever both of them are listed
    under the same speciality. `people` is in the order they stand in the picture, left to right. */
-const PAIRS = [
-  { src: "/img/doctors/swapnil-amey.jpg", people: [["swapnil", "tambe"], ["amey", "adate"]] },
-];
+const PAIRS = [];   // the old joint photo is retired: every doctor now has an individual photo
 
 /** The joint photo for a list of doctor names when it shows exactly those two, else null.
     Returns { src, order } where order holds the two names as they stand, left then right. */
