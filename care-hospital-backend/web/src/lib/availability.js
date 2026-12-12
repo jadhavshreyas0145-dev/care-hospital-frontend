@@ -34,7 +34,7 @@ function parseTimes(txt) {
 export function parseTiming(timing) {
   const pieces = []; let days = null;
   for (const seg of String(timing || "").split(";")) {
-    const lead = /^\s*((?:daily|mon|tue|wed|thu|fri|sat|sun)[^:\d]*):/i.exec(seg);
+    const lead = /^\s*((?:daily|mon|tue|wed|thu|fri|sat|sun)[^:\d]*):?/i.exec(seg);   // the colon is optional: "Mon - Sat 11-1 pm"
     if (lead) days = parseDays(lead[1]);
     const slots = parseTimes(lead ? seg.slice(lead[0].length) : seg);
     if (slots.length && days) pieces.push({ days, slots });

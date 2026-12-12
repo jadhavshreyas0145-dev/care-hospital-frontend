@@ -45,7 +45,7 @@ export default function DoctorProfile({ doctor, doctors, canBook, onBook }) {
             {info[2].length ? <div className="spec-tags">{info[2].map(tag => <span key={tag}>{t(tag)}</span>)}</div> : null}</div> : null}
         </motion.div>
         <motion.div className="dp-photo" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }}>
-          {photo ? <img src={photo.cut} alt={doctor.name} style={cutStyle(photo, 1.1, 1.05)} /> : <span className="dp-initials" aria-hidden="true">{doctor.name.replace(/^Dr\.?\s*/, "").split(/\s+/).slice(0, 2).map(w => w[0]).join("")}</span>}
+          {photo ? <img src={photo.cut} alt={doctor.name} style={cutStyle(photo, 1.1, 0.46, 0.17)} /> : <span className="dp-initials" aria-hidden="true">{doctor.name.replace(/^Dr\.?\s*/, "").split(/\s+/).slice(0, 2).map(w => w[0]).join("")}</span>}
         </motion.div>
       </div>
       {others.length ? (
