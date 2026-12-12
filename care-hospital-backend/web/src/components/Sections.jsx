@@ -164,7 +164,7 @@ export function Contact() {
           </PressLink>
           <PressLink className="btn btn-wa" href={WA} target="_blank" rel="noopener" variants={rise({ y: 22 })}>
             <svg {...ICON} aria-hidden="true" className="social-icon"><path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 8 19.5L3 21z" /><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2L9 8.5z" fill="currentColor" stroke="none" /></svg>
-            {t("WhatsApp 80979 96418")}
+            {t("WhatsApp")}
           </PressLink>
           <PressLink className="btn btn-instagram" href={INSTAGRAM} target="_blank" rel="noopener noreferrer" variants={rise({ y: 22 })}>
             <svg {...ICON} aria-hidden="true" className="social-icon"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.7" fill="currentColor" stroke="none" /></svg>
